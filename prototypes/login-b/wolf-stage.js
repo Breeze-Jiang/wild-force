@@ -80,6 +80,7 @@ export function createWolfStage(canvas, options = {}) {
   }
 
   function pulse(kind = 'mode') {
+    if (destroyed) return;
     pulseStrength = Math.max(pulseStrength, kind === 'success' ? 1 : 0.72);
     host.dataset.pulse = kind;
     const timer = window.setTimeout(() => {

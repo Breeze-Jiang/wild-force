@@ -83,11 +83,13 @@ export function createAuthDemo(root, options = {}) {
     onPulse('error');
   }
 
-  function setBusy(isBusy) {
+  function setBusy(isBusy, { unlockControls = !isBusy } = {}) {
     form.setAttribute('aria-busy', String(isBusy));
-    root.querySelectorAll('button, input').forEach((control) => {
-      control.disabled = isBusy;
-    });
+    const controls = root.querySelectorAll(
+      '[data-mode-group], [data-role="identity"], [data-role="secret"], [data-role="submit"], [data-action="send-code"], [data-action="reset"], [data-action="back"], [data-action="skip"], [data-action="contact"], [data-action="close-dialog"]',
+    );
+    if (isBusy) controls.forEach((control) => (control.disabled = true));
+    else if (unlockControls) controls.forEach((control) => (control.disabled = false));
     root.dataset.status = isBusy ? 'submitting' : state.status;
   }
 
@@ -179,7 +181,7 @@ export function createAuthDemo(root, options = {}) {
   }
 
   function chooseMode(event) {
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
     const button = event.currentTarget;
     const group = button.dataset.modeGroup;
     const value = button.dataset.value;
@@ -201,7 +203,7 @@ export function createAuthDemo(root, options = {}) {
   }
 
   function sendDemoCode() {
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
     liveRegion.textContent = `验证码已在演示环境中生成：${DEMO_CODE}。`;
     secretInput.value = DEMO_CODE;
     secretInput.focus({ preventScroll: true });
@@ -210,7 +212,7 @@ export function createAuthDemo(root, options = {}) {
 
   function submit(event) {
     event.preventDefault();
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
 
     const result = validate();
     if (!result.valid) {
@@ -233,7 +235,7 @@ export function createAuthDemo(root, options = {}) {
 
     later(() => {
       state.status = 'success';
-      setBusy(false);
+      setBusy(false, { unlockControls: submission.view === 'reset' });
       root.dataset.status = state.status;
       submitLabel.textContent = submission.view === 'reset' ? '验证完成' : '身份已确认';
       liveRegion.textContent =
@@ -253,21 +255,21 @@ export function createAuthDemo(root, options = {}) {
   }
 
   function skip() {
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
     state.status = 'submitting';
     setBusy(true);
     liveRegion.textContent = '将以游客身份继续，本次不会建立云端账号。';
     onPulse('skip');
     later(() => {
       state.status = 'success';
-      setBusy(false);
+      setBusy(false, { unlockControls: false });
       root.dataset.status = state.status;
       onEnter({ mode: 'guest' });
     }, 420);
   }
 
   function openReset() {
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
     state.view = 'reset';
     state.intent = 'login';
     state.authKind = 'code';
@@ -292,7 +294,7 @@ export function createAuthDemo(root, options = {}) {
   }
 
   function openContact() {
-    if (state.status === 'submitting') return;
+    if (!['idle', 'error'].includes(state.status)) return;
     if (typeof contactDialog.showModal === 'function') {
       contactDialog.showModal();
     } else {
