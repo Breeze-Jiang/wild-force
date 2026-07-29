@@ -132,7 +132,7 @@
                 aria-describedby="b-identity-error"
                 placeholder="demo@wildforce.local"
               />
-              <p id="b-identity-error" class="field-error" data-error-for="identity"></p>
+              <p id="b-identity-error" class="field-error" data-error-for="identity" role="alert"></p>
             </div>
 
             <div class="field-row secret-row">
@@ -149,7 +149,7 @@
                   获取演示码
                 </button>
               </div>
-              <p id="b-secret-error" class="field-error" data-error-for="secret"></p>
+              <p id="b-secret-error" class="field-error" data-error-for="secret" role="alert"></p>
               <p id="b-demo-code" class="demo-code" data-role="demo-code" hidden>
                 演示验证码 <strong>246810</strong>
               </p>
@@ -179,7 +179,7 @@
           </div>
         </div>
 
-        <section class="entry-state" data-role="entry-state" aria-live="polite" aria-hidden="true">
+        <section class="entry-state" data-role="entry-state" aria-live="polite" aria-hidden="true" inert>
           <p class="entry-index">ACCESS CONFIRMED / 03</p>
           <div class="entry-symbol" aria-hidden="true"><span></span></div>
           <p class="entry-kicker" data-role="entry-kicker">身份已确认</p>

@@ -89,11 +89,21 @@ assert.doesNotMatch(
   'B 版包含参考站品牌或原标语',
 );
 assert.doesNotMatch(sourceB, /https?:\/\//i, 'B 版包含远程资源或网络地址');
+assert.doesNotMatch(
+  sharedAuth,
+  /\b(fetch|XMLHttpRequest|localStorage|sessionStorage|indexedDB)\b/,
+  '模拟认证不应发送请求或持久化凭证',
+);
 assert.match(loginAHtml, /original\.html/, 'A 版没有接入完整原页面');
+assert.match(loginAJs, /referenceStage\.focus/, 'A 版解锁后没有把键盘焦点交给原页面');
 assert.match(wolfStage, /getContext\(['"]webgl/, 'B 版没有 WebGL 渲染边界');
 assert.match(loginBHtml, /wolf-desktop\.png/, 'B 版缺少静态狼图降级');
+assert.match(loginBHtml, /aria-hidden="true" inert/, 'B 版隐藏成功状态未退出键盘顺序');
+assert.match(sourceA, /data-error-for="identity" role="alert"/, 'A 版字段错误不会即时播报');
+assert.match(sourceB, /data-error-for="identity" role="alert"/, 'B 版字段错误不会即时播报');
 
 console.log('✓ 原始源码哈希未改变');
 console.log('✓ 四个狼图与深度图资产存在');
 console.log('✓ A/B 两版结构、演示文案与低动效规则齐全');
 console.log('✓ B 版无参考品牌文案和远程资源');
+console.log('✓ 模拟认证不发送请求、不持久化凭证，隐藏状态不进入键盘顺序');

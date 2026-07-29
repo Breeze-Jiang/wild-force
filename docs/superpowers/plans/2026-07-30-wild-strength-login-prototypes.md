@@ -33,7 +33,7 @@
 - Consumes: `scripts/extract-reference-assets.mjs`, `prototypes/login-a/original.html`.
 - Produces: four deterministic image files and a zero-dependency verification command: `node scripts/verify-login-prototypes.mjs`.
 
-- [ ] **Step 1: Write the verifier before the pages exist**
+- [x] **Step 1: Write the verifier before the pages exist**
 
 The verifier must use only `node:assert/strict`, `node:crypto`, `node:fs/promises`, and `node:path`. It must assert:
 
@@ -47,13 +47,13 @@ assert.doesNotMatch(loginBSource, /https?:\/\//i);
 
 It must also assert that both pages include the visible string `内测交互演示`, the four mode labels, the fixed demo code, and a reduced-motion media query.
 
-- [ ] **Step 2: Run the verifier and observe the expected baseline failure**
+- [x] **Step 2: Run the verifier and observe the expected baseline failure**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
 Expected: non-zero exit with the first missing page or asset path under `prototypes/login-b`.
 
-- [ ] **Step 3: Extract all four assets using the existing declared script**
+- [x] **Step 3: Extract all four assets using the existing declared script**
 
 Run:
 
@@ -65,7 +65,7 @@ node scripts/extract-reference-assets.mjs \
 
 Expected: JSON naming `wolf-desktop.png`, `wolf-depth-desktop.png`, `wolf-mobile.jpg`, and `wolf-depth-mobile.jpg`; each output has a positive byte count.
 
-- [ ] **Step 4: Confirm file signatures and dimensions**
+- [x] **Step 4: Confirm file signatures and dimensions**
 
 Run: `file prototypes/login-b/assets/*`
 
@@ -80,7 +80,7 @@ Expected: desktop files are 2048×1200 PNG; mobile files are 660×1434 JPEG.
 - Consumes: a root element with `data-auth-demo` and controls named `intent`, `identityKind`, `authKind`, `identity`, `secret`, `submit`, `sendCode`, `skip`, `reset`, and `contact`.
 - Produces: `createAuthDemo(root, { onEnter, onPulse }) -> { destroy() }`.
 
-- [ ] **Step 1: Define a small state machine with exact states**
+- [x] **Step 1: Define a small state machine with exact states**
 
 Use these stable values:
 
@@ -96,7 +96,7 @@ const initialState = {
 
 `view` can be `form`, `reset`, or `contact`; `status` can be `idle`, `submitting`, `error`, or `success`.
 
-- [ ] **Step 2: Implement deterministic validation**
+- [x] **Step 2: Implement deterministic validation**
 
 Rules:
 
@@ -110,7 +110,7 @@ whitelist: ['demo@wildforce.local', '13800138000'].includes(identity)
 
 Registration with a non-whitelisted identity returns `该账号尚未获得内测资格，请联系管理员`. Empty or malformed identity errors stay next to the identity field; password/code errors stay next to the secret field.
 
-- [ ] **Step 3: Implement actions without external side effects**
+- [x] **Step 3: Implement actions without external side effects**
 
 - `sendCode` sets a polite live-region message that the demo code is `246810` and calls `onPulse('code')`.
 - `submit` validates, waits 700ms, sets success, calls `onPulse('success')`, then calls `onEnter({ mode: 'account' })` after the success message becomes visible.
@@ -129,7 +129,7 @@ Registration with a non-whitelisted identity returns `该账号尚未获得内�
 - Consumes: `../shared/auth-demo.js`, `./original.html`.
 - Produces: a full-screen login gate whose `onEnter` reveals the untouched original page.
 
-- [ ] **Step 1: Create semantic page structure**
+- [x] **Step 1: Create semantic page structure**
 
 `index.html` must include:
 
@@ -146,15 +146,15 @@ Registration with a non-whitelisted identity returns `该账号尚未获得内�
 
 The visible copy includes `野性力量`, `阿野`, `唤醒你的野性力量`, `权威知识，不替你编造答案。`, and `内测交互演示，不会发送短信或邮件`.
 
-- [ ] **Step 2: Implement source-style layout without a floating card**
+- [x] **Step 2: Implement source-style layout without a floating card**
 
 Use a four-rail CSS grid, `1px solid var(--line)` separators, an oversized `clamp(4rem, 8vw, 9rem)` manifesto, pill switches, underlined field rows, and an orange focus marker. The reveal slit must use horizontal repeating bands and expose only a narrow portion of the running iframe.
 
-- [ ] **Step 3: Connect shared auth and exit choreography**
+- [x] **Step 3: Connect shared auth and exit choreography**
 
 `app.js` calls `createAuthDemo`. `onPulse` toggles a short `data-pulse` attribute. `onEnter` sets `data-state="leaving"`; CSS collapses alternating horizontal bands, then the script marks the gate hidden and enables iframe pointer interaction. Reduced motion skips the collapse and reveals immediately.
 
-- [ ] **Step 4: Check original integrity**
+- [x] **Step 4: Check original integrity**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
@@ -172,11 +172,11 @@ Expected: original SHA assertion passes; remaining failure points to B files tha
 - Consumes: `../shared/auth-demo.js` and the four local assets from Task 1.
 - Produces: a self-contained login page and `createWolfStage(canvas, options) -> { pulse(kind), destroy() }`.
 
-- [ ] **Step 1: Build a brand-owned semantic composition**
+- [x] **Step 1: Build a brand-owned semantic composition**
 
 Use one page grid with top/bottom rails, a left manifesto, a center `figure` containing canvas/static fallback, and a right auth zone. Do not iframe, copy original brand text, or use remote resources.
 
-- [ ] **Step 2: Implement the wolf rendering boundary**
+- [x] **Step 2: Implement the wolf rendering boundary**
 
 `createWolfStage` must:
 
@@ -189,15 +189,15 @@ return {
 
 The fragment shader samples the depth texture, offsets the color texture by at most 1.5% of UV space, and separates red/blue samples by less than 0.35% during a pulse. Pointer smoothing uses interpolation rather than direct jumps. If context creation, shader compile, texture load, or reduced-motion checks fail, set `data-renderer="static"` and leave the `<img>` fallback visible.
 
-- [ ] **Step 3: Recreate the scan-blind interaction in CSS and JS**
+- [x] **Step 3: Recreate the scan-blind interaction in CSS and JS**
 
 Place 10–14px horizontal mask bands with 8–12px gaps over the wolf. Ambient movement must remain under 3px; pointer response under 8px. Login-mode switches call `pulse('mode')`, code actions call `pulse('code')`, and success calls `pulse('success')`.
 
-- [ ] **Step 4: Connect auth behavior and success state**
+- [x] **Step 4: Connect auth behavior and success state**
 
 After account success, keep the reconstructed scene visible and replace the form with `身份已确认 / 进入阿野`. Guest mode shows `游客模式 / 本机体验`; both provide a `重新查看登录页` control so the user can continue comparing without reloading.
 
-- [ ] **Step 5: Verify content and network independence**
+- [x] **Step 5: Verify content and network independence**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
@@ -207,16 +207,16 @@ Expected: exit 0 and a summary listing all structural, content, asset, hash, and
 
 **Files:**
 - Modify only if evidence requires: `prototypes/login-a/styles.css`, `prototypes/login-a/app.js`, `prototypes/login-b/styles.css`, `prototypes/login-b/app.js`, `prototypes/login-b/wolf-stage.js`.
-- Create: `artifacts/login-a-desktop.png`
-- Create: `artifacts/login-a-mobile.png`
-- Create: `artifacts/login-b-desktop.png`
-- Create: `artifacts/login-b-mobile.png`
+- Create locally: `artifacts/screenshots/login-a-desktop.png`
+- Create locally: `artifacts/screenshots/login-a-mobile-final.png`
+- Create locally: `artifacts/screenshots/login-b-desktop-final.png`
+- Create locally: `artifacts/screenshots/login-b-mobile-full.png`
 
 **Interfaces:**
 - Consumes: both completed static prototypes.
 - Produces: screenshots and observed browser behavior for the user decision.
 
-- [ ] **Step 1: Start one static server**
+- [x] **Step 1: Start one static server**
 
 Run from repository root: `python -m http.server 8770 --bind 127.0.0.1`
 
@@ -225,19 +225,19 @@ Expected URLs:
 - `http://127.0.0.1:8770/prototypes/login-a/`
 - `http://127.0.0.1:8770/prototypes/login-b/`
 
-- [ ] **Step 2: Test both pages at 1440×1000**
+- [x] **Step 2: Test both pages at 1440×1000**
 
 For each URL: open, take a DOM snapshot, switch 登录/注册, switch 邮箱/手机号, switch 密码/验证码, submit an invalid value, submit the demo value, open/close contact details, and exercise skip. Assert that every click produces the specified visible state and that the browser reports no fatal page error.
 
-- [ ] **Step 3: Test both pages at 390×844**
+- [x] **Step 3: Test both pages at 390×844**
 
 Repeat the primary login and skip paths. Inspect screenshots for horizontal overflow, clipped labels, overlapping manifesto/auth content, controls below 44px, and focus outlines hidden by overflow.
 
-- [ ] **Step 4: Test reduced motion and fallback**
+- [x] **Step 4: Test reduced motion and fallback**
 
 Emulate or force reduced motion. Confirm static wolf composition, no pointer parallax, no long exit animation, and fully functional auth controls. Temporarily deny WebGL for B if the browser permits; otherwise invoke the page's explicit static-renderer query flag and confirm the same behavior.
 
-- [ ] **Step 5: Run final mechanical verification**
+- [x] **Step 5: Run final mechanical verification**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 

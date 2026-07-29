@@ -7,6 +7,16 @@ const canvas = stageElement.querySelector('canvas');
 const entryState = document.querySelector('[data-role="entry-state"]');
 const authShell = document.querySelector('.auth-shell');
 const replayButton = document.querySelector('[data-action="replay"]');
+const timers = new Set();
+
+function later(callback, delay) {
+  const timer = window.setTimeout(() => {
+    timers.delete(timer);
+    callback();
+  }, delay);
+  timers.add(timer);
+  return timer;
+}
 
 const useMobileAsset = window.matchMedia('(max-width: 899px)').matches;
 const staticQuery = new URLSearchParams(window.location.search).get('static') === '1';
@@ -24,12 +34,6 @@ const controller = createAuthDemo(app, {
     wolfStage.pulse(kind);
   },
   onEnter(payload) {
-    if (payload.mode === 'reset') {
-      app.dataset.resetComplete = 'true';
-      window.setTimeout(() => delete app.dataset.resetComplete, 1400);
-      return;
-    }
-
     const guest = payload.mode === 'guest';
     app.dataset.entry = guest ? 'guest' : 'account';
     entryState.querySelector('[data-role="entry-kicker"]').textContent = guest
@@ -40,11 +44,13 @@ const controller = createAuthDemo(app, {
       : '进入阿野';
     entryState.querySelector('[data-role="entry-copy"]').textContent = guest
       ? '这次不会建立账号或上传记录；刷新页面后可重新选择登录。'
-      : '正式版本将在这里继续到你的对话与云端历史。';
+      : '当前仍为本地演示，不会建立账号或上传记录；正式版本将在这里继续到你的对话。';
     authShell.setAttribute('aria-hidden', 'true');
+    authShell.inert = true;
     entryState.setAttribute('aria-hidden', 'false');
+    entryState.inert = false;
     wolfStage.pulse('success');
-    window.setTimeout(() => replayButton.focus({ preventScroll: true }), 520);
+    later(() => replayButton.focus({ preventScroll: true }), 520);
   },
 });
 
@@ -52,6 +58,8 @@ replayButton.addEventListener('click', () => window.location.reload());
 window.addEventListener(
   'pagehide',
   () => {
+    timers.forEach((timer) => window.clearTimeout(timer));
+    timers.clear();
     controller.destroy();
     wolfStage.destroy();
   },

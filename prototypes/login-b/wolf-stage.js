@@ -56,6 +56,7 @@ export function createWolfStage(canvas, options = {}) {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileLayout = window.matchMedia('(max-width: 899px)');
   const listeners = [];
+  const timers = new Set();
   let resizeObserver;
   let frame = 0;
   let destroyed = false;
@@ -81,9 +82,11 @@ export function createWolfStage(canvas, options = {}) {
   function pulse(kind = 'mode') {
     pulseStrength = Math.max(pulseStrength, kind === 'success' ? 1 : 0.72);
     host.dataset.pulse = kind;
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
+      timers.delete(timer);
       if (!destroyed && host.dataset.pulse === kind) delete host.dataset.pulse;
     }, reduceMotion.matches ? 0 : 680);
+    timers.add(timer);
   }
 
   function destroy() {
@@ -91,11 +94,14 @@ export function createWolfStage(canvas, options = {}) {
     cancelAnimationFrame(frame);
     resizeObserver?.disconnect();
     listeners.splice(0).forEach((remove) => remove());
+    timers.forEach((timer) => window.clearTimeout(timer));
+    timers.clear();
     if (!gl) return;
     if (imageTexture) gl.deleteTexture(imageTexture);
     if (depthTexture) gl.deleteTexture(depthTexture);
     if (positionBuffer) gl.deleteBuffer(positionBuffer);
     if (program) gl.deleteProgram(program);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
   }
 
   const forceStatic =
@@ -152,6 +158,7 @@ export function createWolfStage(canvas, options = {}) {
       frame = requestAnimationFrame(render);
     })
     .catch((error) => {
+      if (destroyed) return;
       console.info('野性力量狼头纹理加载失败，使用静态降级。', error);
       setRenderer('static', 'STATIC FALLBACK');
     });
