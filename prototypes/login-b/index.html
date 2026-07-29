@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="野性力量登录页 B 版：以可维护结构重制狼头扫描视觉系统。"
+    />
+    <title>野性力量 · B 版系统重制</title>
+    <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="wild-app" class="wild-app" data-auth-demo data-entry="locked">
+      <header class="top-rail">
+        <a class="brand-lockup" href="./" aria-label="野性力量登录页 B 版">
+          <svg class="brand-sigil" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M3 6.5 10.5 3l5.5 7 5.5-7L29 6.5l-5 20H8z" />
+            <path d="m11 14 5 10 5-10-5 3z" />
+          </svg>
+          <span class="brand-cn">野性力量</span>
+          <span class="brand-en">WILD FORCE</span>
+        </a>
+        <p class="rail-note">AYEE / FITNESS KNOWLEDGE AGENT</p>
+        <p class="rail-status"><span></span> LOCAL PROTOTYPE</p>
+        <p class="rail-index">B / 02</p>
+      </header>
+
+      <section class="thesis" aria-labelledby="thesis-title">
+        <div class="thesis-copy">
+          <p class="eyebrow">EVIDENCE BEFORE EGO / 系统重制</p>
+          <h1 id="thesis-title">
+            <span>练得</span>
+            <span>明白</span>
+            <span class="last-line">更有力<i aria-hidden="true"></i></span>
+          </h1>
+          <p class="thesis-support">
+            当说法互相冲突，阿野先帮你看证据。<br />
+            不堆术语，不塞广告，也不假装适合所有人。
+          </p>
+        </div>
+
+        <div class="principle-rail" aria-label="阿野的回答原则">
+          <p><span>01</span> 看清结论</p>
+          <p><span>02</span> 找到依据</p>
+          <p><span>03</span> 明确边界</p>
+        </div>
+
+        <div class="force-orbit" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <i class="shard shard-one" aria-hidden="true"></i>
+        <i class="shard shard-two" aria-hidden="true"></i>
+      </section>
+
+      <figure class="wolf-stage" data-wolf-stage data-renderer="loading">
+        <div class="stage-topline">
+          <span>VISUAL SIGNAL</span>
+          <span>DEPTH / 01</span>
+        </div>
+
+        <picture class="wolf-fallback">
+          <source media="(max-width: 899px)" srcset="./assets/wolf-mobile.jpg" />
+          <img src="./assets/wolf-desktop.png" alt="佩戴橙色扫描镜的黑色狼头" />
+        </picture>
+        <canvas class="wolf-canvas" aria-hidden="true"></canvas>
+
+        <div class="blind-layer" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="energy-axis" aria-hidden="true"><span></span></div>
+        <div class="target-reticle" aria-hidden="true"><i></i></div>
+
+        <figcaption>
+          <span>MOVE TO READ DEPTH</span>
+          <span data-renderer-label>INITIALIZING</span>
+        </figcaption>
+      </figure>
+
+      <section class="auth-zone" aria-labelledby="auth-title">
+        <div class="auth-shell">
+          <div class="auth-header">
+            <p data-role="form-index">SIGN IN / 01</p>
+            <h2 id="auth-title" data-role="form-title">进入阿野</h2>
+            <p class="prototype-notice">
+              内测交互演示，不会发送短信或邮件。
+            </p>
+          </div>
+
+          <div class="mode-row intent-row" aria-label="登录或注册">
+            <button type="button" data-mode-group="intent" data-value="login" aria-pressed="true">
+              登录
+            </button>
+            <button type="button" data-mode-group="intent" data-value="register" aria-pressed="false">
+              白名单注册
+            </button>
+          </div>
+
+          <form class="auth-form" data-role="auth-form" novalidate>
+            <fieldset class="segmented-fieldset">
+              <legend>账号类型</legend>
+              <div class="mode-row compact-row">
+                <button type="button" data-mode-group="identity" data-value="email" aria-pressed="true">
+                  邮箱
+                </button>
+                <button type="button" data-mode-group="identity" data-value="phone" aria-pressed="false">
+                  手机号
+                </button>
+              </div>
+            </fieldset>
+
+            <fieldset class="segmented-fieldset">
+              <legend>验证方式</legend>
+              <div class="mode-row compact-row">
+                <button type="button" data-mode-group="auth" data-value="password" aria-pressed="true">
+                  密码
+                </button>
+                <button type="button" data-mode-group="auth" data-value="code" aria-pressed="false">
+                  验证码
+                </button>
+              </div>
+            </fieldset>
+
+            <div class="field-row">
+              <label for="b-identity" data-role="identity-label">邮箱地址</label>
+              <input
+                id="b-identity"
+                data-role="identity"
+                aria-describedby="b-identity-error"
+                placeholder="demo@wildforce.local"
+              />
+              <p id="b-identity-error" class="field-error" data-error-for="identity"></p>
+            </div>
+
+            <div class="field-row secret-row">
+              <label for="b-secret" data-role="secret-label">密码</label>
+              <div class="secret-control">
+                <input
+                  id="b-secret"
+                  data-role="secret"
+                  aria-describedby="b-secret-error b-demo-code"
+                  type="password"
+                  placeholder="至少 6 个字符"
+                />
+                <button type="button" class="send-code" data-action="send-code" hidden>
+                  获取演示码
+                </button>
+              </div>
+              <p id="b-secret-error" class="field-error" data-error-for="secret"></p>
+              <p id="b-demo-code" class="demo-code" data-role="demo-code" hidden>
+                演示验证码 <strong>246810</strong>
+              </p>
+            </div>
+
+            <div class="form-tools">
+              <button type="button" class="text-action" data-action="reset">忘记密码</button>
+              <button type="button" class="text-action" data-action="back" hidden>返回登录</button>
+              <span>模拟认证 / 本机运行</span>
+            </div>
+
+            <button class="submit-button" type="submit" data-role="submit">
+              <span data-role="submit-label">验证并进入</span>
+              <span class="submit-arrow" aria-hidden="true">↗</span>
+            </button>
+
+            <p class="live-status" data-role="live-status" aria-live="polite"></p>
+          </form>
+
+          <div class="secondary-actions">
+            <button type="button" class="skip-button" data-action="skip">
+              <span>跳过登录</span><span aria-hidden="true">游客进入 →</span>
+            </button>
+            <button type="button" class="contact-button" data-action="contact">
+              未在白名单？联系管理员
+            </button>
+          </div>
+        </div>
+
+        <section class="entry-state" data-role="entry-state" aria-live="polite" aria-hidden="true">
+          <p class="entry-index">ACCESS CONFIRMED / 03</p>
+          <div class="entry-symbol" aria-hidden="true"><span></span></div>
+          <p class="entry-kicker" data-role="entry-kicker">身份已确认</p>
+          <h2 data-role="entry-title">进入阿野</h2>
+          <p data-role="entry-copy">正式版本将在这里继续到你的对话与云端历史。</p>
+          <button type="button" data-action="replay">重新查看登录页</button>
+        </section>
+
+        <dialog class="contact-dialog" data-role="contact-dialog" aria-labelledby="b-dialog-title">
+          <p class="dialog-index">ACCESS REQUEST / 04</p>
+          <h3 id="b-dialog-title">联系管理员</h3>
+          <p>
+            当前是本地设计原型，尚未接入真实客服。正式内测时，这里会显示管理员批准的联系方式与白名单申请说明。
+          </p>
+          <button type="button" data-action="close-dialog">知道了</button>
+        </dialog>
+      </section>
+
+      <footer class="bottom-rail">
+        <p>野性力量 / AYEE</p>
+        <p>TRAIN WITH EVIDENCE</p>
+        <p>SIMULATED ACCESS</p>
+      </footer>
+    </main>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

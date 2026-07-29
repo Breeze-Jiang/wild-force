@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      name="description"
+      content="野性力量登录页 A 版：保留参考源码并加入同风格内测入口。"
+    />
+    <title>野性力量 · A 版原作接入</title>
+    <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <iframe
+      id="reference-stage"
+      class="reference-stage"
+      src="./original.html"
+      title="参考源码完整页面"
+      tabindex="-1"
+      aria-hidden="true"
+    ></iframe>
+
+    <main
+      id="access-gate"
+      class="access-gate"
+      data-auth-demo
+      data-state="locked"
+      aria-label="野性力量内测入口"
+    >
+      <header class="top-rail">
+        <a class="brand-lockup" href="./" aria-label="野性力量登录页 A 版">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-cn">野性力量</span>
+          <span class="brand-en">WILD FORCE</span>
+        </a>
+        <p class="rail-note">FITNESS KNOWLEDGE AGENT</p>
+        <p class="rail-status"><span></span> INTERNAL PREVIEW</p>
+        <p class="rail-index">A / 01</p>
+      </header>
+
+      <section class="manifesto" aria-labelledby="manifesto-title">
+        <p class="eyebrow">ACCESS GATE / 原作接入</p>
+        <h1 id="manifesto-title">
+          <span>唤醒</span>
+          <span>你的</span>
+          <span class="energy-line">野性力量<i aria-hidden="true"></i></span>
+        </h1>
+        <p class="manifesto-copy">
+          权威知识，不替你编造答案。<br />
+          和阿野一起，识别噪音，理解训练。
+        </p>
+        <div class="manifesto-meta" aria-label="原型说明">
+          <span>01 / KNOWLEDGE</span>
+          <span>02 / EVIDENCE</span>
+          <span>03 / ACTION</span>
+        </div>
+        <span class="fragment fragment-one" aria-hidden="true"></span>
+        <span class="fragment fragment-two" aria-hidden="true"></span>
+        <span class="fragment fragment-three" aria-hidden="true"></span>
+      </section>
+
+      <section class="reveal-slit" aria-label="参考源码动态预览">
+        <div class="slit-label slit-label-top">ORIGINAL SIGNAL</div>
+        <div class="slit-axis" aria-hidden="true"><span></span></div>
+        <div class="scan-curtain" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="slit-reticle" aria-hidden="true"></div>
+        <div class="slit-label slit-label-bottom">DRAG / SCROLL AFTER ENTRY</div>
+      </section>
+
+      <section class="auth-zone" aria-labelledby="auth-title">
+        <div class="auth-header">
+          <p data-role="form-index">SIGN IN / 01</p>
+          <h2 id="auth-title" data-role="form-title">进入阿野</h2>
+          <p class="prototype-notice">
+            内测交互演示，不会发送短信或邮件。
+          </p>
+        </div>
+
+        <div class="mode-row intent-row" aria-label="登录或注册">
+          <button type="button" data-mode-group="intent" data-value="login" aria-pressed="true">
+            登录
+          </button>
+          <button type="button" data-mode-group="intent" data-value="register" aria-pressed="false">
+            白名单注册
+          </button>
+        </div>
+
+        <form class="auth-form" data-role="auth-form" novalidate>
+          <fieldset class="segmented-fieldset">
+            <legend>账号类型</legend>
+            <div class="mode-row compact-row">
+              <button type="button" data-mode-group="identity" data-value="email" aria-pressed="true">
+                邮箱
+              </button>
+              <button type="button" data-mode-group="identity" data-value="phone" aria-pressed="false">
+                手机号
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset class="segmented-fieldset">
+            <legend>验证方式</legend>
+            <div class="mode-row compact-row">
+              <button type="button" data-mode-group="auth" data-value="password" aria-pressed="true">
+                密码
+              </button>
+              <button type="button" data-mode-group="auth" data-value="code" aria-pressed="false">
+                验证码
+              </button>
+            </div>
+          </fieldset>
+
+          <div class="field-row">
+            <label for="a-identity" data-role="identity-label">邮箱地址</label>
+            <input
+              id="a-identity"
+              data-role="identity"
+              aria-describedby="a-identity-error"
+              placeholder="demo@wildforce.local"
+            />
+            <p id="a-identity-error" class="field-error" data-error-for="identity"></p>
+          </div>
+
+          <div class="field-row secret-row">
+            <label for="a-secret" data-role="secret-label">密码</label>
+            <div class="secret-control">
+              <input
+                id="a-secret"
+                data-role="secret"
+                aria-describedby="a-secret-error a-demo-code"
+                type="password"
+                placeholder="至少 6 个字符"
+              />
+              <button type="button" class="send-code" data-action="send-code" hidden>
+                获取演示码
+              </button>
+            </div>
+            <p id="a-secret-error" class="field-error" data-error-for="secret"></p>
+            <p id="a-demo-code" class="demo-code" data-role="demo-code" hidden>
+              演示验证码 <strong>246810</strong>
+            </p>
+          </div>
+
+          <div class="form-tools">
+            <button type="button" class="text-action" data-action="reset">忘记密码</button>
+            <button type="button" class="text-action" data-action="back" hidden>返回登录</button>
+            <span>模拟认证 / 本机运行</span>
+          </div>
+
+          <button class="submit-button" type="submit" data-role="submit">
+            <span data-role="submit-label">验证并进入</span>
+            <span class="submit-arrow" aria-hidden="true">↗</span>
+          </button>
+
+          <p class="live-status" data-role="live-status" aria-live="polite"></p>
+        </form>
+
+        <div class="secondary-actions">
+          <button type="button" class="skip-button" data-action="skip">
+            <span>跳过登录</span><span aria-hidden="true">游客进入 →</span>
+          </button>
+          <button type="button" class="contact-button" data-action="contact">
+            未在白名单？联系管理员
+          </button>
+        </div>
+
+        <dialog class="contact-dialog" data-role="contact-dialog" aria-labelledby="a-dialog-title">
+          <p class="dialog-index">ACCESS REQUEST / 04</p>
+          <h3 id="a-dialog-title">联系管理员</h3>
+          <p>
+            当前是本地设计原型，尚未接入真实客服。正式内测时，这里会显示管理员批准的联系方式与白名单申请说明。
+          </p>
+          <button type="button" data-action="close-dialog">知道了</button>
+        </dialog>
+      </section>
+
+      <footer class="bottom-rail">
+        <p>阿野 / AYEE</p>
+        <p>BUILD THE BODY · QUESTION THE NOISE</p>
+        <p>SIMULATED ACCESS</p>
+      </footer>
+
+      <div class="exit-blinds" aria-hidden="true">
+        <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      </div>
+    </main>
+
+    <button id="return-to-gate" class="return-to-gate" type="button" hidden>
+      返回登录页 A
+    </button>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

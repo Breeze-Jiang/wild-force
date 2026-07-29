@@ -1,1 +1,8 @@
 .superpowers/
+
+# Local design references with unknown production licensing.
+prototypes/login-a/original.html
+prototypes/login-b/assets/
+
+# Browser QA output.
+artifacts/
