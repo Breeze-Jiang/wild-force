@@ -49,4 +49,23 @@ assert.doesNotMatch(
   '聊天原型不得发送请求或持久化聊天数据',
 );
 
+for (const token of ['#f1f0eb', '#121210', '#75604d', '#85847d', '#d9542b']) {
+  assert.ok(css.toLowerCase().includes(token), `聊天原型缺少批准色值：${token}`);
+}
+
+for (const contract of [
+  '--sidebar-expanded: 272px',
+  '--sidebar-collapsed: 72px',
+  '--reading-width: 840px',
+  '--composer-width: 960px',
+  'data-sidebar-state="collapsed"',
+  'prefers-reduced-motion',
+  ':focus-visible',
+]) {
+  assert.ok(css.includes(contract), `聊天原型缺少视觉契约：${contract}`);
+}
+
+assert.doesNotMatch(css, /box-shadow:\s*0\s+\d+px\s+\d+px/i, '聊天正文不得使用厚重卡片阴影');
+
 console.log('✓ 聊天原型结构、批准文案和本地数据边界齐全');
+console.log('✓ 聊天原型 Design Token、桌面布局与低动效契约齐全');
