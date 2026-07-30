@@ -16,6 +16,9 @@
   --display: "Arial Narrow", "Roboto Condensed", "Microsoft YaHei UI", sans-serif;
   --body: "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif;
   --utility: "Arial Narrow", "Roboto Condensed", "Microsoft YaHei UI", sans-serif;
+  --portal-shell-delay: 160ms;
+  --portal-bridge-duration: 760ms;
+  --portal-lock-duration: 1100ms;
 }
 
 * {
@@ -89,6 +92,44 @@ button:disabled {
   isolation: isolate;
   overflow: hidden;
   background: var(--paper);
+}
+
+.access-gate[data-phase="bridge"] {
+  background: transparent;
+}
+
+.access-gate[data-phase="bridge"] .top-rail,
+.access-gate[data-phase="bridge"] .manifesto,
+.access-gate[data-phase="bridge"] .auth-zone,
+.access-gate[data-phase="bridge"] .bottom-rail {
+  opacity: 0;
+}
+
+.access-gate[data-phase="bridge"][data-shell="visible"] .top-rail,
+.access-gate[data-phase="bridge"][data-shell="visible"] .manifesto,
+.access-gate[data-phase="bridge"][data-shell="visible"] .auth-zone,
+.access-gate[data-phase="bridge"][data-shell="visible"] .bottom-rail,
+.access-gate[data-phase="content"] .top-rail,
+.access-gate[data-phase="content"] .manifesto,
+.access-gate[data-phase="content"] .auth-zone,
+.access-gate[data-phase="content"] .bottom-rail,
+.access-gate[data-phase="locked"] .top-rail,
+.access-gate[data-phase="locked"] .manifesto,
+.access-gate[data-phase="locked"] .auth-zone,
+.access-gate[data-phase="locked"] .bottom-rail {
+  opacity: 1;
+  transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.access-gate[data-phase="bridge"] .wolf-stage {
+  opacity: 0;
+  background: transparent;
+}
+
+.access-gate[data-phase="content"] .wolf-stage,
+.access-gate[data-phase="locked"] .wolf-stage {
+  opacity: 1;
+  transition: opacity 340ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .top-rail {
@@ -326,7 +367,7 @@ button:disabled {
   z-index: 1;
   margin: 0;
   opacity: 1;
-  transition: opacity 500ms ease;
+  transition: opacity 160ms linear;
 }
 
 .wolf-fallback img {
@@ -334,14 +375,15 @@ button:disabled {
   object-position: 50% 50%;
   filter: saturate(0.76) contrast(1.05) sepia(0.035);
   mix-blend-mode: multiply;
-  animation: wolf-breathe 9s ease-in-out infinite;
+  animation: none;
 }
 
 .wolf-canvas {
   z-index: 2;
   opacity: 0;
   mix-blend-mode: multiply;
-  transition: opacity 500ms ease;
+  filter: saturate(0.76) contrast(1.05) sepia(0.035);
+  transition: opacity 160ms linear;
 }
 
 .wolf-stage[data-renderer="webgl"] .wolf-canvas {
@@ -394,14 +436,9 @@ button:disabled {
   display: block;
   border-block: 1px solid rgb(18 18 16 / 5%);
   background: rgb(241 240 235 / 10%);
-  transform: translateX(-1px);
-  animation: blind-drift 8s ease-in-out infinite alternate;
-}
-
-.blind-layer i:nth-child(even) {
-  transform: translateX(1px);
-  animation-delay: -4s;
-  animation-direction: alternate-reverse;
+  transform: translate3d(var(--louver-x, 0), 0, 0);
+  transition: none;
+  animation: none;
 }
 
 .shard-field {
@@ -478,8 +515,8 @@ button:disabled {
   right: 0;
   left: 0;
   height: 1px;
-  background: rgb(217 84 43 / 58%);
-  box-shadow: 0 0 12px rgb(217 84 43 / 25%);
+  background: rgb(217 84 43 / 48%);
+  box-shadow: 0 0 10px rgb(217 84 43 / 16%);
   transform-origin: center;
 }
 
@@ -511,9 +548,18 @@ button:disabled {
   height: 5px;
   border-radius: 50%;
   background: var(--energy);
-  box-shadow: 0 0 15px var(--energy);
+  box-shadow: 0 0 10px rgb(217 84 43 / 38%);
   translate: -50% 0;
-  animation: eye-signal 6s ease-in-out infinite;
+  opacity: 0.56;
+  animation: none;
+}
+
+.access-gate[data-phase="locked"] .energy-axis span {
+  animation: eye-signal 10s ease-in-out infinite;
+}
+
+.access-gate .wolf-stage[data-renderer="static"] .energy-axis span {
+  animation: none;
 }
 
 .auth-zone {
@@ -989,45 +1035,35 @@ button:disabled {
   animation: gate-fade 960ms 260ms ease forwards;
 }
 
-[data-state="entering"] .manifesto > * {
-  animation: portal-copy-in 920ms cubic-bezier(0.22, 1, 0.36, 1) both;
+[data-phase="content"] .manifesto > * {
+  animation: portal-copy-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-[data-state="entering"] .manifesto h1 {
-  animation-delay: 120ms;
+[data-phase="content"] .manifesto h1 {
+  animation-delay: 20ms;
 }
 
-[data-state="entering"] .manifesto-copy,
-[data-state="entering"] .manifesto-foot {
-  animation-delay: 240ms;
+[data-phase="content"] .manifesto-copy,
+[data-phase="content"] .manifesto-foot {
+  animation-delay: 40ms;
 }
 
-[data-state="entering"] .auth-zone > :not(dialog) {
-  animation: portal-panel-in 940ms 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+[data-phase="content"] .auth-zone > :not(dialog) {
+  animation: portal-panel-in 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-[data-state="entering"] .wolf-fallback,
-[data-state="entering"] .wolf-canvas {
-  animation: wolf-assemble 1400ms cubic-bezier(0.22, 1, 0.36, 1) both;
+[data-phase="content"] .wolf-fallback,
+[data-phase="content"] .wolf-canvas {
+  animation: wolf-assemble 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-[data-state="entering"] .shard-field i {
-  animation: shard-assemble 1320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+[data-phase="content"] .shard-field i {
+  animation: shard-assemble 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .wolf-stage[data-pulse] .energy-axis,
 [data-pulse] .wolf-stage .energy-axis {
   animation: axis-pulse 680ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.wolf-stage[data-pulse] .blind-layer i:nth-child(odd),
-[data-pulse] .wolf-stage .blind-layer i:nth-child(odd) {
-  transform: translateX(-10px);
-}
-
-.wolf-stage[data-pulse] .blind-layer i:nth-child(even),
-[data-pulse] .wolf-stage .blind-layer i:nth-child(even) {
-  transform: translateX(10px);
 }
 
 .wolf-stage[data-pulse="success"] .wolf-canvas,
@@ -1103,14 +1139,14 @@ body[data-view="login"] .rail-status {
 
 @keyframes eye-signal {
   0%,
-  92%,
+  94%,
   100% {
-    opacity: 0.55;
+    opacity: 0.56;
     transform: scale(1);
   }
-  95% {
-    opacity: 1;
-    transform: scale(1.7);
+  97% {
+    opacity: 0.72;
+    transform: scale(1.12);
   }
 }
 
@@ -1138,12 +1174,9 @@ body[data-view="login"] .rail-status {
 
 @keyframes wolf-assemble {
   0% {
-    opacity: 0;
-    filter: saturate(0.2) contrast(1.35) blur(9px);
-    transform: scale(1.09);
-  }
-  42% {
-    opacity: 0.76;
+    opacity: 1;
+    filter: saturate(0.72) contrast(1.04) blur(2px);
+    transform: scale(1.015);
   }
   100% {
     opacity: 1;
@@ -1170,9 +1203,9 @@ body[data-view="login"] .rail-status {
     transform: scaleX(1);
   }
   44% {
-    opacity: 1;
-    transform: scaleX(1.14);
-    box-shadow: 0 0 22px rgb(217 84 43 / 72%);
+    opacity: 0.82;
+    transform: scaleX(1.06);
+    box-shadow: 0 0 12px rgb(217 84 43 / 35%);
   }
 }
 
@@ -1183,8 +1216,8 @@ body[data-view="login"] .rail-status {
     transform: scale(1);
   }
   42% {
-    filter: saturate(1.12) contrast(1.14);
-    transform: scale(1.018);
+    filter: saturate(0.88) contrast(1.08);
+    transform: scale(1.008);
   }
 }
 
@@ -1334,6 +1367,28 @@ body[data-view="login"] .rail-status {
     min-height: clamp(320px, 92vw, 390px);
     border-right: 0;
     border-bottom: 1px solid var(--line);
+  }
+
+  .access-gate .top-rail,
+  .access-gate .manifesto,
+  .access-gate .wolf-stage,
+  .access-gate .auth-zone,
+  .access-gate .bottom-rail {
+    opacity: 1;
+    transition: none;
+  }
+
+  .access-gate[data-phase="bridge"] {
+    background: var(--paper);
+  }
+
+  .access-gate[data-phase="bridge"] .wolf-stage {
+    background: var(--paper);
+  }
+
+  .energy-axis span,
+  .shard-field i {
+    animation: none !important;
   }
 
   .wolf-fallback img {

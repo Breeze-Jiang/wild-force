@@ -13,6 +13,7 @@ const files = {
   loginAHtml: fromRoot('prototypes', 'login-a', 'index.html'),
   loginACss: fromRoot('prototypes', 'login-a', 'styles.css'),
   loginAJs: fromRoot('prototypes', 'login-a', 'app.js'),
+  loginALouver: fromRoot('prototypes', 'login-a', 'louver-motion.js'),
   loginBHtml: fromRoot('prototypes', 'login-b', 'index.html'),
   loginBCss: fromRoot('prototypes', 'login-b', 'styles.css'),
   loginBJs: fromRoot('prototypes', 'login-b', 'app.js'),
@@ -107,19 +108,30 @@ for (const asset of assets) {
   assert.deepEqual(actual, expected, `${filename} 的格式或尺寸不符合原型基线`);
 }
 
-const [sharedAuth, loginAHtml, loginACss, loginAJs, loginBHtml, loginBCss, loginBJs, wolfStage] =
+const [
+  sharedAuth,
+  loginAHtml,
+  loginACss,
+  loginAJs,
+  loginALouver,
+  loginBHtml,
+  loginBCss,
+  loginBJs,
+  wolfStage,
+] =
   await Promise.all([
     readFile(files.sharedAuth, 'utf8'),
     readFile(files.loginAHtml, 'utf8'),
     readFile(files.loginACss, 'utf8'),
     readFile(files.loginAJs, 'utf8'),
+    readFile(files.loginALouver, 'utf8'),
     readFile(files.loginBHtml, 'utf8'),
     readFile(files.loginBCss, 'utf8'),
     readFile(files.loginBJs, 'utf8'),
     readFile(files.wolfStage, 'utf8'),
   ]);
 
-const sourceA = [loginAHtml, loginACss, loginAJs, sharedAuth].join('\n');
+const sourceA = [loginAHtml, loginACss, loginAJs, loginALouver, sharedAuth].join('\n');
 const sourceB = [loginBHtml, loginBCss, loginBJs, wolfStage, sharedAuth].join('\n');
 
 for (const [name, source] of [
@@ -236,6 +248,14 @@ assert.doesNotMatch(
 assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验证码');
 assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
 assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
+assert.match(loginAJs, /createLouverMotion/, 'A 版没有建立独立百叶运动边界');
+assert.match(loginALouver, /neighborForce/, 'A 版百叶没有邻片传播');
+assert.match(loginALouver, /velocity[^;]*0\.65/, 'A 版百叶没有批准的阻尼关系');
+assert.match(loginACss, /--portal-bridge-duration:\s*760ms/, 'A 版缺少桥接时长变量');
+assert.match(loginACss, /--louver-x/, 'A 版百叶位移没有使用受控变量');
+assert.match(loginACss, /blur\(2px\)/, 'A 版入场模糊没有降至 2px');
+assert.doesNotMatch(loginACss, /blur\(9px\)/, 'A 版仍保留突兀的 9px 入场模糊');
+assert.doesNotMatch(loginACss, /0 0 22px[^;]*72%/, 'A 版仍保留过强橙色轴线峰值');
 for (const token of ['#f1f0eb', '#121210', '#24231f', '#75604d', '#85847d', '#d9542b']) {
   assert.ok(loginACss.toLowerCase().includes(token), `A 版缺少批准色值：${token}`);
 }

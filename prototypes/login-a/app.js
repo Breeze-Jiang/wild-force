@@ -1,5 +1,6 @@
 import { createAuthDemo } from '../shared/auth-demo.js';
 import { createWolfStage } from '../login-b/wolf-stage.js';
+import { createLouverMotion } from './louver-motion.js';
 
 const gate = document.querySelector('#access-gate');
 const referenceStage = document.querySelector('#reference-stage');
@@ -7,6 +8,7 @@ const returnButton = document.querySelector('#return-to-gate');
 const identityInput = gate.querySelector('[data-role="identity"]');
 const wolfCanvas = gate.querySelector('.wolf-canvas');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const mobileLayout = window.matchMedia('(max-width: 899px)');
 const staticMode = new URLSearchParams(window.location.search).has('static');
 const timers = new Set();
 const portalTimers = new Set();
@@ -17,6 +19,9 @@ const wolfStage = createWolfStage(wolfCanvas, {
   forceStatic: staticMode,
   motionProfile: 'landing',
   startPaused: true,
+});
+const louverMotion = createLouverMotion(gate, {
+  reducedMotion: reduceMotion.matches || mobileLayout.matches || staticMode,
 });
 
 const PORTAL_TIMINGS = Object.freeze({
@@ -79,6 +84,7 @@ function setLoginHash(enabled) {
 function showReference({ focus = false, replay = false } = {}) {
   clearPortalTimers();
   wolfStage.setActive(false);
+  delete gate.dataset.shell;
   gate.hidden = true;
   gate.inert = true;
   gate.setAttribute('aria-hidden', 'true');
@@ -101,10 +107,15 @@ function showReference({ focus = false, replay = false } = {}) {
 
 function showLoginGate({ focus = true } = {}) {
   clearPortalTimers();
+  delete gate.dataset.shell;
   gate.hidden = false;
   gate.inert = false;
   gate.removeAttribute('aria-hidden');
-  const canBridge = !reduceMotion.matches && document.body.dataset.referenceReady === 'true';
+  const canBridge =
+    !reduceMotion.matches &&
+    !mobileLayout.matches &&
+    !staticMode &&
+    document.body.dataset.referenceReady === 'true';
   gate.dataset.state = canBridge ? 'entering' : 'locked';
 
   referenceStage.tabIndex = -1;
@@ -416,6 +427,7 @@ const controller = createAuthDemo(gate, {
   entryLabel: '进入阿野',
   onPulse(kind) {
     if (kind === 'success') wolfStage.pulse(kind);
+    louverMotion.pulse(kind);
     setGatePulse(kind);
   },
   onEnter(payload) {
@@ -464,6 +476,7 @@ window.addEventListener(
     brandObserver?.disconnect();
     referenceDocument?.removeEventListener('click', handleReferenceClick, true);
     gate.removeEventListener('focusin', handleGateFocus);
+    louverMotion.destroy();
     wolfStage.destroy();
     controller.destroy();
   },
