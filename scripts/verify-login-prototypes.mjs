@@ -253,9 +253,20 @@ assert.match(loginALouver, /neighborForce/, 'A 版百叶没有邻片传播');
 assert.match(loginALouver, /velocity[^;]*0\.65/, 'A 版百叶没有批准的阻尼关系');
 assert.match(loginACss, /--portal-bridge-duration:\s*760ms/, 'A 版缺少桥接时长变量');
 assert.match(loginACss, /--louver-x/, 'A 版百叶位移没有使用受控变量');
-assert.match(loginACss, /blur\(2px\)/, 'A 版入场模糊没有降至 2px');
+assert.doesNotMatch(loginACss, /wolf-assemble/, 'A 版狼头入场仍在改变材质或缩放');
 assert.doesNotMatch(loginACss, /blur\(9px\)/, 'A 版仍保留突兀的 9px 入场模糊');
 assert.doesNotMatch(loginACss, /0 0 22px[^;]*72%/, 'A 版仍保留过强橙色轴线峰值');
+assert.match(
+  loginACss,
+  /\.wolf-stage\s*\{[^}]*isolation:\s*isolate/s,
+  'A 版狼头舞台没有隔离混合模式，落地页画面会透入登录狼头',
+);
+assert.doesNotMatch(
+  loginACss,
+  /\[data-phase="bridge"\]\s+\.wolf-stage\s*\{[^}]*opacity:\s*0/s,
+  'A 版桥接仍通过透明度制造暗狼中间帧',
+);
+assert.match(loginACss, /clip-path:\s*inset\(0 50% 0 50%\)/, 'A 版缺少恒亮几何揭幕');
 for (const token of ['#f1f0eb', '#121210', '#24231f', '#75604d', '#85847d', '#d9542b']) {
   assert.ok(loginACss.toLowerCase().includes(token), `A 版缺少批准色值：${token}`);
 }
