@@ -90,6 +90,7 @@ export function createWolfStage(canvas, options = {}) {
   let destroyed = false;
   let requestedActive = options.startPaused !== true;
   let rendererReady = false;
+  let mediaForcedStatic = false;
   let readyResolved = false;
   let pulseStrength = 0;
   let gl;
@@ -133,7 +134,8 @@ export function createWolfStage(canvas, options = {}) {
   }
 
   function syncRenderLoop() {
-    const shouldRender = requestedActive && !document.hidden && rendererReady && !destroyed;
+    const shouldRender =
+      requestedActive && !document.hidden && rendererReady && !mediaForcedStatic && !destroyed;
     if (!shouldRender) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -144,6 +146,16 @@ export function createWolfStage(canvas, options = {}) {
 
   function setActive(nextActive) {
     requestedActive = Boolean(nextActive);
+    syncRenderLoop();
+  }
+
+  function syncMotionPreference() {
+    mediaForcedStatic = reduceMotion.matches || mobileLayout.matches;
+    if (mediaForcedStatic) {
+      setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
+    } else if (rendererReady) {
+      setRenderer('webgl', 'DEPTH ACTIVE');
+    }
     syncRenderLoop();
   }
 
@@ -233,9 +245,8 @@ export function createWolfStage(canvas, options = {}) {
       resize();
       drawFrame(performance.now());
       rendererReady = true;
-      setRenderer('webgl', 'DEPTH ACTIVE');
-      settleReady('webgl');
-      syncRenderLoop();
+      syncMotionPreference();
+      settleReady(mediaForcedStatic ? 'static' : 'webgl');
     })
     .catch((error) => {
       if (destroyed) return;
@@ -246,6 +257,8 @@ export function createWolfStage(canvas, options = {}) {
     });
 
   listen(document, 'visibilitychange', syncRenderLoop);
+  listen(reduceMotion, 'change', syncMotionPreference);
+  listen(mobileLayout, 'change', syncMotionPreference);
 
   function attachInteraction() {
     listen(host, 'pointermove', (event) => {

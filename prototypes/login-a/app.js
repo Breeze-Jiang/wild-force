@@ -24,6 +24,13 @@ const louverMotion = createLouverMotion(gate, {
   reducedMotion: reduceMotion.matches || mobileLayout.matches || staticMode,
 });
 
+function syncLouverMotionPreference() {
+  louverMotion.setReducedMotion(reduceMotion.matches || mobileLayout.matches || staticMode);
+}
+
+reduceMotion.addEventListener('change', syncLouverMotionPreference);
+mobileLayout.addEventListener('change', syncLouverMotionPreference);
+
 const PORTAL_TIMINGS = Object.freeze({
   shell: 160,
   content: 760,
@@ -476,6 +483,8 @@ window.addEventListener(
     brandObserver?.disconnect();
     referenceDocument?.removeEventListener('click', handleReferenceClick, true);
     gate.removeEventListener('focusin', handleGateFocus);
+    reduceMotion.removeEventListener('change', syncLouverMotionPreference);
+    mobileLayout.removeEventListener('change', syncLouverMotionPreference);
     louverMotion.destroy();
     wolfStage.destroy();
     controller.destroy();

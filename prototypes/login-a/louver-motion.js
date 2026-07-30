@@ -3,10 +3,11 @@ export function createLouverMotion(host, { reducedMotion = false } = {}) {
   const states = louvers.map(() => ({ position: 0, velocity: 0 }));
   let frame = 0;
   let destroyed = false;
+  let motionDisabled = Boolean(reducedMotion);
 
   function render() {
     frame = 0;
-    if (destroyed || reducedMotion) return;
+    if (destroyed || motionDisabled) return;
 
     let moving = false;
     states.forEach((state, index) => {
@@ -23,7 +24,7 @@ export function createLouverMotion(host, { reducedMotion = false } = {}) {
   }
 
   function pulse(kind = 'mode') {
-    if (destroyed || reducedMotion || !states.length) return;
+    if (destroyed || motionDisabled || !states.length) return;
     const direction = kind === 'error' ? -1 : 1;
     const strength = kind === 'success' ? 4.6 : 2.8;
     const center = (states.length - 1) / 2;
@@ -36,6 +37,18 @@ export function createLouverMotion(host, { reducedMotion = false } = {}) {
     if (!frame) frame = requestAnimationFrame(render);
   }
 
+  function setReducedMotion(nextValue) {
+    motionDisabled = Boolean(nextValue);
+    if (!motionDisabled) return;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    states.forEach((state) => {
+      state.position = 0;
+      state.velocity = 0;
+    });
+    louvers.forEach((louver) => louver.style.removeProperty('--louver-x'));
+  }
+
   function destroy() {
     destroyed = true;
     cancelAnimationFrame(frame);
@@ -43,5 +56,5 @@ export function createLouverMotion(host, { reducedMotion = false } = {}) {
     louvers.forEach((louver) => louver.style.removeProperty('--louver-x'));
   }
 
-  return { pulse, destroy };
+  return { pulse, setReducedMotion, destroy };
 }

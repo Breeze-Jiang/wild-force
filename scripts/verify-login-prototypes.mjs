@@ -249,8 +249,10 @@ assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验�
 assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
 assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
 assert.match(loginAJs, /createLouverMotion/, 'A 版没有建立独立百叶运动边界');
+assert.match(loginAJs, /syncLouverMotionPreference/, 'A 版百叶没有响应动态低动效或移动布局');
 assert.match(loginALouver, /neighborForce/, 'A 版百叶没有邻片传播');
 assert.match(loginALouver, /velocity[^;]*0\.65/, 'A 版百叶没有批准的阻尼关系');
+assert.match(loginALouver, /function setReducedMotion\(/, 'A 版百叶缺少运行时暂停接口');
 assert.match(loginACss, /--portal-bridge-duration:\s*760ms/, 'A 版缺少桥接时长变量');
 assert.match(loginACss, /--louver-x/, 'A 版百叶位移没有使用受控变量');
 assert.doesNotMatch(loginACss, /wolf-assemble/, 'A 版狼头入场仍在改变材质或缩放');
@@ -290,6 +292,7 @@ for (const [pattern, message] of [
   [/baseDisplacement:\s*0\.03/, '落地页运动配置没有对齐基础深度位移'],
   [/breathDisplacement:\s*0\.012/, '落地页运动配置没有对齐呼吸位移'],
   [/function setActive\(/, '狼头渲染器缺少暂停接口'],
+  [/function syncMotionPreference\(/, '狼头渲染器没有响应动态低动效或移动布局'],
   [/const ready = new Promise/, '狼头渲染器缺少纹理就绪信号'],
 ]) {
   assert.match(wolfStage, pattern, message);
