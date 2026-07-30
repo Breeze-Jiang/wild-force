@@ -126,6 +126,19 @@ assert.match(loginAJs, /createWolfStage/, 'A 版未复用狼头渲染边界');
 assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验证码');
 assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
 assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
+for (const token of ['#f1f0eb', '#121210', '#24231f', '#75604d', '#85847d', '#d9542b']) {
+  assert.ok(loginACss.toLowerCase().includes(token), `A 版缺少批准色值：${token}`);
+}
+assert.match(
+  loginACss,
+  /grid-template-columns:\s*minmax\(0,\s*24fr\)\s+minmax\(0,\s*48fr\)\s+minmax\(340px,\s*28fr\)/,
+  'A 版桌面比例不是 24/48/28',
+);
+assert.match(
+  loginACss,
+  /\[data-renderer="webgl"\][\s\S]*\.wolf-canvas/,
+  'A 版缺少 WebGL 渐进增强样式',
+);
 assert.match(wolfStage, /getContext\(['"]webgl/, 'B 版没有 WebGL 渲染边界');
 assert.match(loginBHtml, /wolf-desktop\.png/, 'B 版缺少静态狼图降级');
 assert.match(loginBHtml, /aria-hidden="true" inert/, 'B 版隐藏成功状态未退出键盘顺序');
