@@ -43,6 +43,7 @@ function sha256(buffer) {
 function readImageMetadata(buffer, filename) {
   const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   if (buffer.subarray(0, pngSignature.length).equals(pngSignature)) {
+    assert.ok(buffer.length >= 24, `${filename} 的 PNG 头不完整`);
     return {
       format: 'png',
       width: buffer.readUInt32BE(16),
@@ -51,7 +52,7 @@ function readImageMetadata(buffer, filename) {
   }
 
   assert.ok(
-    buffer[0] === 0xff && buffer[1] === 0xd8,
+    buffer.length >= 4 && buffer[0] === 0xff && buffer[1] === 0xd8,
     `${filename} 不是 PNG 或 JPEG 文件`,
   );
   const startOfFrameMarkers = new Set([
@@ -59,14 +60,18 @@ function readImageMetadata(buffer, filename) {
   ]);
   let offset = 2;
   while (offset + 8 < buffer.length) {
-    while (buffer[offset] === 0xff) offset += 1;
+    while (offset < buffer.length && buffer[offset] === 0xff) offset += 1;
+    if (offset >= buffer.length) break;
     const marker = buffer[offset];
     offset += 1;
     if (marker === 0xd9 || marker === 0xda) break;
     if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    assert.ok(offset + 2 <= buffer.length, `${filename} 的 JPEG 段头不完整`);
     const segmentLength = buffer.readUInt16BE(offset);
     assert.ok(segmentLength >= 2, `${filename} 包含无效 JPEG 段`);
+    assert.ok(offset + segmentLength <= buffer.length, `${filename} 的 JPEG 段超出文件边界`);
     if (startOfFrameMarkers.has(marker)) {
+      assert.ok(segmentLength >= 7, `${filename} 的 JPEG 尺寸段不完整`);
       return {
         format: 'jpeg',
         height: buffer.readUInt16BE(offset + 3),

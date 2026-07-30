@@ -190,7 +190,7 @@ returnButton.addEventListener('click', () => {
   showReference({ focus: true });
 });
 
-if (window.location.hash === '#login') showLoginGate({ focus: false });
+if (window.location.hash === '#login') showLoginGate();
 else showReference();
 
 window.addEventListener(

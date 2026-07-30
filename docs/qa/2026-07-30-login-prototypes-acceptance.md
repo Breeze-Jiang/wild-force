@@ -47,7 +47,7 @@ node --check prototypes/login-b/wolf-stage.js
 | 空提交 | 错误聚焦到身份字段，并显示“请输入邮箱或手机号”。 |
 | 非白名单注册 | 显示“该账号尚未获得内测资格，请联系管理员”。 |
 | 白名单手机号 + 验证码 | `13800138000` 与 `246810` 进入本地成功状态。 |
-| 邮箱 + 密码 | `demo@wildforce.local` 与六位演示密码进入本地成功状态。 |
+| 邮箱 + 密码 | `demo@wildforce.local` 与至少 6 个字符的演示密码进入本地成功状态。 |
 | 源码 CTA | A 版 `OPEN THE TRAIL` 指针点击和 `ENTER HERE` 键盘 Enter 均阻止原 `/contact` 导航，并在当前地址显示登录门；hash 变为 `#login`，原 iframe 进入 inert。 |
 | 跳过登录 | A 版退出登录门并恢复可操作原页面；B 版进入明确的游客状态。 |
 | 联系管理员 | 对话框可打开；Escape 可关闭并把焦点返回入口。 |
