@@ -235,6 +235,17 @@ assert.match(
 assert.match(wolfStage, /getContext\(['"]webgl/, 'B 版没有 WebGL 渲染边界');
 assert.match(wolfStage, /canvas\?\.closest/, '狼头渲染器没有保护缺失的 canvas');
 assert.match(wolfStage, /releaseWebGL/, '狼头渲染器没有统一释放 WebGL 资源');
+for (const [pattern, message] of [
+  [/motionProfile/, '狼头渲染器缺少可选运动配置'],
+  [/pointerEase:\s*0\.07/, '落地页运动配置没有对齐指针响应'],
+  [/breathRate:\s*0\.0012/, '落地页运动配置没有对齐呼吸节奏'],
+  [/baseDisplacement:\s*0\.03/, '落地页运动配置没有对齐基础深度位移'],
+  [/breathDisplacement:\s*0\.012/, '落地页运动配置没有对齐呼吸位移'],
+  [/function setActive\(/, '狼头渲染器缺少暂停接口'],
+  [/const ready = new Promise/, '狼头渲染器缺少纹理就绪信号'],
+]) {
+  assert.match(wolfStage, pattern, message);
+}
 assert.match(loginBHtml, /wolf-desktop\.png/, 'B 版缺少静态狼图降级');
 assert.match(loginBHtml, /aria-hidden="true" inert/, 'B 版隐藏成功状态未退出键盘顺序');
 assert.match(sourceA, /data-error-for="identity" role="alert"/, 'A 版字段错误不会即时播报');

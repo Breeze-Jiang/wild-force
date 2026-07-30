@@ -1,3 +1,22 @@
+const MOTION_PROFILES = {
+  legacy: {
+    pointerEase: 0.055,
+    breathRate: 0.00055,
+    baseDisplacement: 0.015,
+    breathDisplacement: 0,
+    verticalBreath: 0.0013,
+    rgbShift: 0.0035,
+  },
+  landing: {
+    pointerEase: 0.07,
+    breathRate: 0.0012,
+    baseDisplacement: 0.03,
+    breathDisplacement: 0.012,
+    verticalBreath: 0,
+    rgbShift: 0.0018,
+  },
+};
+
 const VERTEX_SHADER = `
   attribute vec2 aPosition;
   varying vec2 vUv;
@@ -18,6 +37,11 @@ const FRAGMENT_SHADER = `
   uniform vec2 uPointer;
   uniform float uTime;
   uniform float uPulse;
+  uniform float uBreathRate;
+  uniform float uBaseDisplacement;
+  uniform float uBreathDisplacement;
+  uniform float uVerticalBreath;
+  uniform float uRgbShift;
   varying vec2 vUv;
 
   vec2 coverUv(vec2 uv) {
@@ -35,10 +59,13 @@ const FRAGMENT_SHADER = `
   void main() {
     vec2 uv = coverUv(vec2(vUv.x, 1.0 - vUv.y));
     float depth = texture2D(uDepth, uv).r - 0.5;
-    float breath = sin(uTime * 0.00055) * 0.0013;
-    vec2 parallax = depth * (uPointer * 0.015 + vec2(0.0, breath));
+    float breathWave = sin(uTime * uBreathRate);
+    float breathing = breathWave * 0.5 + 0.5;
+    float pointerScale = uBaseDisplacement + uBreathDisplacement * breathing;
+    float verticalBreath = breathWave * uVerticalBreath;
+    vec2 parallax = depth * (uPointer * pointerScale + vec2(0.0, verticalBreath));
     vec2 warpedUv = clamp(uv + parallax, 0.002, 0.998);
-    float rgbShift = uPulse * 0.0035;
+    float rgbShift = uPulse * uRgbShift;
 
     float red = texture2D(uImage, clamp(warpedUv + vec2(rgbShift, 0.0), 0.002, 0.998)).r;
     float green = texture2D(uImage, warpedUv).g;
@@ -57,9 +84,13 @@ export function createWolfStage(canvas, options = {}) {
   const mobileLayout = window.matchMedia('(max-width: 899px)');
   const listeners = [];
   const timers = new Set();
+  const profile = MOTION_PROFILES[options.motionProfile] ?? MOTION_PROFILES.legacy;
   let resizeObserver;
   let frame = 0;
   let destroyed = false;
+  let requestedActive = options.startPaused !== true;
+  let rendererReady = false;
+  let readyResolved = false;
   let pulseStrength = 0;
   let gl;
   let program;
@@ -68,6 +99,16 @@ export function createWolfStage(canvas, options = {}) {
   let depthTexture;
   let imageSize = [1, 1];
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
+  let resolveReady;
+  const ready = new Promise((resolve) => {
+    resolveReady = resolve;
+  });
+
+  function settleReady(value) {
+    if (readyResolved) return;
+    readyResolved = true;
+    resolveReady(value);
+  }
 
   function setRenderer(value, label) {
     if (!host || !rendererLabel) return;
@@ -91,6 +132,21 @@ export function createWolfStage(canvas, options = {}) {
     timers.add(timer);
   }
 
+  function syncRenderLoop() {
+    const shouldRender = requestedActive && !document.hidden && rendererReady && !destroyed;
+    if (!shouldRender) {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      return;
+    }
+    if (!frame) frame = requestAnimationFrame(render);
+  }
+
+  function setActive(nextActive) {
+    requestedActive = Boolean(nextActive);
+    syncRenderLoop();
+  }
+
   function releaseWebGL() {
     if (!gl) return;
     if (imageTexture) gl.deleteTexture(imageTexture);
@@ -108,18 +164,21 @@ export function createWolfStage(canvas, options = {}) {
   function destroy() {
     destroyed = true;
     cancelAnimationFrame(frame);
+    frame = 0;
     resizeObserver?.disconnect();
     listeners.splice(0).forEach((remove) => remove());
     timers.forEach((timer) => window.clearTimeout(timer));
     timers.clear();
     releaseWebGL();
+    settleReady('static');
   }
 
   const forceStatic =
     options.forceStatic || reduceMotion.matches || mobileLayout.matches || !canvas || !host || !rendererLabel;
   if (forceStatic) {
     setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
-    return { pulse, destroy };
+    settleReady('static');
+    return { ready, pulse, setActive, destroy };
   }
 
   try {
@@ -136,7 +195,8 @@ export function createWolfStage(canvas, options = {}) {
     console.info('野性力量狼头舞台使用静态降级。', error);
     releaseWebGL();
     setRenderer('static', 'STATIC FALLBACK');
-    return { pulse, destroy };
+    settleReady('static');
+    return { ready, pulse, setActive, destroy };
   }
 
   const locations = {
@@ -148,6 +208,11 @@ export function createWolfStage(canvas, options = {}) {
     pointer: gl.getUniformLocation(program, 'uPointer'),
     time: gl.getUniformLocation(program, 'uTime'),
     pulse: gl.getUniformLocation(program, 'uPulse'),
+    breathRate: gl.getUniformLocation(program, 'uBreathRate'),
+    baseDisplacement: gl.getUniformLocation(program, 'uBaseDisplacement'),
+    breathDisplacement: gl.getUniformLocation(program, 'uBreathDisplacement'),
+    verticalBreath: gl.getUniformLocation(program, 'uVerticalBreath'),
+    rgbShift: gl.getUniformLocation(program, 'uRgbShift'),
   };
 
   positionBuffer = gl.createBuffer();
@@ -164,17 +229,23 @@ export function createWolfStage(canvas, options = {}) {
       imageSize = [image.naturalWidth, image.naturalHeight];
       imageTexture = createTexture(gl, image, 0);
       depthTexture = createTexture(gl, depth, 1);
-      setRenderer('webgl', 'DEPTH ACTIVE');
       attachInteraction();
       resize();
-      frame = requestAnimationFrame(render);
+      drawFrame(performance.now());
+      rendererReady = true;
+      setRenderer('webgl', 'DEPTH ACTIVE');
+      settleReady('webgl');
+      syncRenderLoop();
     })
     .catch((error) => {
       if (destroyed) return;
       console.info('野性力量狼头纹理加载失败，使用静态降级。', error);
       releaseWebGL();
       setRenderer('static', 'STATIC FALLBACK');
+      settleReady('static');
     });
+
+  listen(document, 'visibilitychange', syncRenderLoop);
 
   function attachInteraction() {
     listen(host, 'pointermove', (event) => {
@@ -201,10 +272,10 @@ export function createWolfStage(canvas, options = {}) {
     gl.viewport(0, 0, width, height);
   }
 
-  function render(time) {
-    if (destroyed) return;
-    pointer.x += (pointer.targetX - pointer.x) * 0.055;
-    pointer.y += (pointer.targetY - pointer.y) * 0.055;
+  function drawFrame(time) {
+    if (destroyed || !gl || !imageTexture || !depthTexture) return;
+    pointer.x += (pointer.targetX - pointer.x) * profile.pointerEase;
+    pointer.y += (pointer.targetY - pointer.y) * profile.pointerEase;
     pulseStrength *= 0.94;
 
     gl.useProgram(program);
@@ -218,12 +289,22 @@ export function createWolfStage(canvas, options = {}) {
     gl.uniform2f(locations.pointer, pointer.x, pointer.y);
     gl.uniform1f(locations.time, time);
     gl.uniform1f(locations.pulse, pulseStrength);
+    gl.uniform1f(locations.breathRate, profile.breathRate);
+    gl.uniform1f(locations.baseDisplacement, profile.baseDisplacement);
+    gl.uniform1f(locations.breathDisplacement, profile.breathDisplacement);
+    gl.uniform1f(locations.verticalBreath, profile.verticalBreath);
+    gl.uniform1f(locations.rgbShift, profile.rgbShift);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
-
-    frame = requestAnimationFrame(render);
   }
 
-  return { pulse, destroy };
+  function render(time) {
+    frame = 0;
+    if (destroyed || !requestedActive || document.hidden || !rendererReady) return;
+    drawFrame(time);
+    syncRenderLoop();
+  }
+
+  return { ready, pulse, setActive, destroy };
 }
 
 function createShader(gl, type, source) {
