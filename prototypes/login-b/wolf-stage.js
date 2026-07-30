@@ -51,8 +51,8 @@ const FRAGMENT_SHADER = `
 `;
 
 export function createWolfStage(canvas, options = {}) {
-  const host = canvas.closest('[data-wolf-stage]');
-  const rendererLabel = host.querySelector('[data-renderer-label]');
+  const host = canvas?.closest?.('[data-wolf-stage]') ?? null;
+  const rendererLabel = host?.querySelector('[data-renderer-label]') ?? null;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const mobileLayout = window.matchMedia('(max-width: 899px)');
   const listeners = [];
@@ -70,6 +70,7 @@ export function createWolfStage(canvas, options = {}) {
   const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 };
 
   function setRenderer(value, label) {
+    if (!host || !rendererLabel) return;
     host.dataset.renderer = value;
     rendererLabel.textContent = label;
   }
@@ -80,7 +81,7 @@ export function createWolfStage(canvas, options = {}) {
   }
 
   function pulse(kind = 'mode') {
-    if (destroyed) return;
+    if (destroyed || !host) return;
     pulseStrength = Math.max(pulseStrength, kind === 'success' ? 1 : 0.72);
     host.dataset.pulse = kind;
     const timer = window.setTimeout(() => {
@@ -90,6 +91,20 @@ export function createWolfStage(canvas, options = {}) {
     timers.add(timer);
   }
 
+  function releaseWebGL() {
+    if (!gl) return;
+    if (imageTexture) gl.deleteTexture(imageTexture);
+    if (depthTexture) gl.deleteTexture(depthTexture);
+    if (positionBuffer) gl.deleteBuffer(positionBuffer);
+    if (program) gl.deleteProgram(program);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    imageTexture = null;
+    depthTexture = null;
+    positionBuffer = null;
+    program = null;
+    gl = null;
+  }
+
   function destroy() {
     destroyed = true;
     cancelAnimationFrame(frame);
@@ -97,16 +112,11 @@ export function createWolfStage(canvas, options = {}) {
     listeners.splice(0).forEach((remove) => remove());
     timers.forEach((timer) => window.clearTimeout(timer));
     timers.clear();
-    if (!gl) return;
-    if (imageTexture) gl.deleteTexture(imageTexture);
-    if (depthTexture) gl.deleteTexture(depthTexture);
-    if (positionBuffer) gl.deleteBuffer(positionBuffer);
-    if (program) gl.deleteProgram(program);
-    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    releaseWebGL();
   }
 
   const forceStatic =
-    options.forceStatic || reduceMotion.matches || mobileLayout.matches || !canvas;
+    options.forceStatic || reduceMotion.matches || mobileLayout.matches || !canvas || !host || !rendererLabel;
   if (forceStatic) {
     setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
     return { pulse, destroy };
@@ -124,6 +134,7 @@ export function createWolfStage(canvas, options = {}) {
     program = createProgram(gl, VERTEX_SHADER, FRAGMENT_SHADER);
   } catch (error) {
     console.info('野性力量狼头舞台使用静态降级。', error);
+    releaseWebGL();
     setRenderer('static', 'STATIC FALLBACK');
     return { pulse, destroy };
   }
@@ -161,6 +172,7 @@ export function createWolfStage(canvas, options = {}) {
     .catch((error) => {
       if (destroyed) return;
       console.info('野性力量狼头纹理加载失败，使用静态降级。', error);
+      releaseWebGL();
       setRenderer('static', 'STATIC FALLBACK');
     });
 

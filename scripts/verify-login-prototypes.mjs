@@ -26,11 +26,56 @@ const assets = [
   fromRoot('prototypes', 'login-b', 'assets', 'wolf-depth-mobile.jpg'),
 ];
 
+const expectedAssetMetadata = new Map([
+  ['wolf-desktop.png', { format: 'png', width: 2048, height: 1200 }],
+  ['wolf-depth-desktop.png', { format: 'png', width: 2048, height: 1200 }],
+  ['wolf-mobile.jpg', { format: 'jpeg', width: 660, height: 1434 }],
+  ['wolf-depth-mobile.jpg', { format: 'jpeg', width: 660, height: 1434 }],
+]);
+
 const expectedOriginalHash =
   '48b7508615bd272db534cc06dd65428d1991b9d3c2b5e0a2c4426e0800714175';
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
+}
+
+function readImageMetadata(buffer, filename) {
+  const pngSignature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  if (buffer.subarray(0, pngSignature.length).equals(pngSignature)) {
+    return {
+      format: 'png',
+      width: buffer.readUInt32BE(16),
+      height: buffer.readUInt32BE(20),
+    };
+  }
+
+  assert.ok(
+    buffer[0] === 0xff && buffer[1] === 0xd8,
+    `${filename} 不是 PNG 或 JPEG 文件`,
+  );
+  const startOfFrameMarkers = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7, 0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf,
+  ]);
+  let offset = 2;
+  while (offset + 8 < buffer.length) {
+    while (buffer[offset] === 0xff) offset += 1;
+    const marker = buffer[offset];
+    offset += 1;
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) continue;
+    const segmentLength = buffer.readUInt16BE(offset);
+    assert.ok(segmentLength >= 2, `${filename} 包含无效 JPEG 段`);
+    if (startOfFrameMarkers.has(marker)) {
+      return {
+        format: 'jpeg',
+        height: buffer.readUInt16BE(offset + 3),
+        width: buffer.readUInt16BE(offset + 5),
+      };
+    }
+    offset += segmentLength;
+  }
+  assert.fail(`${filename} 缺少 JPEG 尺寸信息`);
 }
 
 for (const file of [...Object.values(files), ...assets]) {
@@ -51,6 +96,10 @@ for (const selectorId of ['header-logo', 'header-talk', 's1-cta']) {
 for (const asset of assets) {
   const details = await stat(asset);
   assert.ok(details.size > 10_000, `${path.basename(asset)} 不是有效的原型资产`);
+  const filename = path.basename(asset);
+  const expected = expectedAssetMetadata.get(filename);
+  const actual = readImageMetadata(await readFile(asset), filename);
+  assert.deepEqual(actual, expected, `${filename} 的格式或尺寸不符合原型基线`);
 }
 
 const [sharedAuth, loginAHtml, loginACss, loginAJs, loginBHtml, loginBCss, loginBJs, wolfStage] =
@@ -140,6 +189,8 @@ assert.match(
   'A 版缺少 WebGL 渐进增强样式',
 );
 assert.match(wolfStage, /getContext\(['"]webgl/, 'B 版没有 WebGL 渲染边界');
+assert.match(wolfStage, /canvas\?\.closest/, '狼头渲染器没有保护缺失的 canvas');
+assert.match(wolfStage, /releaseWebGL/, '狼头渲染器没有统一释放 WebGL 资源');
 assert.match(loginBHtml, /wolf-desktop\.png/, 'B 版缺少静态狼图降级');
 assert.match(loginBHtml, /aria-hidden="true" inert/, 'B 版隐藏成功状态未退出键盘顺序');
 assert.match(sourceA, /data-error-for="identity" role="alert"/, 'A 版字段错误不会即时播报');
@@ -147,7 +198,7 @@ assert.match(sourceB, /data-error-for="identity" role="alert"/, 'B 版字段错�
 
 console.log('✓ 原始源码哈希未改变');
 console.log('✓ A 版以原落地页开场并接管源码入口与品牌');
-console.log('✓ 四个狼图与深度图资产存在');
+console.log('✓ 四个狼图与深度图资产格式和尺寸正确');
 console.log('✓ A/B 两版结构、演示文案与低动效规则齐全');
 console.log('✓ B 版无参考品牌文案和远程资源');
 console.log('✓ 模拟认证不发送请求、不持久化凭证，隐藏状态不进入键盘顺序');

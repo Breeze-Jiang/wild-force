@@ -9,6 +9,8 @@
 
 ## 2. 自动检查
 
+性质：本节是可重复执行的源码、文件、哈希、图片格式/尺寸和语法检查，不声称代替浏览器行为测试。CTA、焦点、响应式、WebGL 和认证流程由第 3 节的真实 Chromium 操作验收。
+
 执行：
 
 ```bash
@@ -33,6 +35,8 @@ node --check prototypes/login-b/wolf-stage.js
 
 环境：Chromium（agent-browser 0.31.1），本地静态服务器，Node.js 24.15.0。
 
+复现入口：从项目根目录运行 `python -m http.server 8770 --bind 127.0.0.1`；桌面使用 `http://127.0.0.1:8770/prototypes/login-a/#login` 与 1440×1000，移动端在导航前设置 390×844，低动效在导航前设置 `media light reduced-motion`。本节结果来自实际浏览器操作和本地截图，不由 `verify-login-prototypes.mjs` 自动宣称。
+
 | 场景 | 观察结果 |
 | --- | --- |
 | A 版 1440×1000 落地页 | 完整源码落地页先显示；加载完成后左上品牌为 `WILD FORCE`；`OPEN THE TRAIL` 与 `ENTER HERE` 保持可访问；控制台无致命错误。 |
@@ -52,6 +56,7 @@ node --check prototypes/login-b/wolf-stage.js
 | 键盘主流程 | 身份字段 Tab 后焦点进入验证码字段，输入 `246810` 后 Enter 可提交；Escape 关闭管理员弹层并把焦点返回入口。 |
 | 低动效 | A 版显示 `REDUCED MOTION`，canvas 为 `display:none`，静态狼图 opacity 为 1，长进入/退出动画被跳过；认证功能不受影响。 |
 | 强制静态 `?static=1` | A/B 两版均显示静态降级，表单正常工作。 |
+| 渲染器异常边界 | `createWolfStage(null)` 不抛错；临时注入无效纹理地址后舞台进入 `static`，随后可安全 `destroy()`。 |
 
 ## 4. 本地视觉证据
 
