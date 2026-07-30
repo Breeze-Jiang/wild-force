@@ -65,6 +65,10 @@
           <img
             src="../login-b/assets/wolf-desktop.png"
             alt="佩戴熔岩橙色扫描镜的黑色狼头"
+            width="2048"
+            height="1200"
+            decoding="async"
+            fetchpriority="high"
           />
         </picture>
         <canvas class="wolf-canvas" aria-hidden="true"></canvas>
@@ -129,8 +133,11 @@
             <label for="a-identity" data-role="identity-label">邮箱地址</label>
             <input
               id="a-identity"
+              name="identity"
               data-role="identity"
               aria-describedby="a-identity-error"
+              autocapitalize="none"
+              spellcheck="false"
               placeholder="demo@wildforce.local"
             />
             <p id="a-identity-error" class="field-error" data-error-for="identity" role="alert"></p>
@@ -141,6 +148,7 @@
             <div class="secret-control">
               <input
                 id="a-secret"
+                name="credential"
                 data-role="secret"
                 aria-describedby="a-secret-error a-demo-code"
                 type="text"

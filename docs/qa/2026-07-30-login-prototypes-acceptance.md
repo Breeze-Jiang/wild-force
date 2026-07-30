@@ -1,10 +1,10 @@
-# 野性力量登录页双版本验收记录
+# 野性力量登录页原型验收记录
 
 ## 1. 验收结论
 
 - 日期：2026-07-30
-- 结果：通过本轮设计原型验收，可交给产品负责人进行 A/B 视觉选择。
-- 范围：静态结构、模拟认证状态、桌面与移动布局、键盘主流程、WebGL/静态降级、低动效和原始参考文件完整性。
+- 结果：A/B 首轮比较完成后，用户已选定 A 版；A 版“狼首门廊”重构通过本轮实现验收。
+- 范围：原落地页入口、动态狼头、模拟认证状态、桌面与移动布局、键盘主流程、WebGL/静态降级、低动效和原始参考文件完整性。
 - 不代表：真实账号、短信、邮件、白名单服务、云端历史或生产素材授权已经完成。
 
 ## 2. 自动检查
@@ -24,6 +24,7 @@ node --check prototypes/login-b/wolf-stage.js
 - 原始参考页面 SHA-256 保持为 `48b7508615bd272db534cc06dd65428d1991b9d3c2b5e0a2c4426e0800714175`。
 - 四个本地狼图与深度图存在且格式正确。
 - A/B 两版所需文案、模式、低动效规则和无障碍错误播报存在。
+- A 版包含可降级狼头舞台、批准色板、24/48/28 桌面构图、邮箱验证码默认路径和渲染资源释放边界。
 - B 版无参考站品牌文字、远程脚本、远程字体或远程图片。
 - 模拟认证未使用请求或浏览器持久化接口。
 - 所有 JavaScript 文件通过 Node 语法检查。
@@ -34,20 +35,23 @@ node --check prototypes/login-b/wolf-stage.js
 
 | 场景 | 观察结果 |
 | --- | --- |
-| A 版 1440×1000 首屏 | 完整源码落地页先显示；左上品牌为 `WILD FORCE`；登录门和比较辅助按钮均隐藏；控制台无致命错误。 |
+| A 版 1440×1000 落地页 | 完整源码落地页先显示；加载完成后左上品牌为 `WILD FORCE`；`OPEN THE TRAIL` 与 `ENTER HERE` 保持可访问；控制台无致命错误。 |
+| A 版 1440×1000 狼首门廊 | 页面宽度和视口均为 1440px；桌面构图为 24/48/28；WebGL 显示 `DEPTH ACTIVE`；狼头、完整宣言和表单无遮挡；右栏 `scrollHeight === clientHeight === 908`。 |
 | B 版 1440×1000 首屏 | WebGL 深度舞台启用，狼头扫描、表单和大标题无遮挡；所有本地资源返回 200。 |
-| A 版 390×844 | 源码落地页先显示且 `OPEN THE TRAIL` 可操作；外层页面宽度与视口均为 390px；进入登录后无横向溢出。 |
+| A 版 390×844 狼首门廊 | 页面宽度与视口均为 390px，无横向溢出；顺序为品牌、宣言、359px 狼头、登录区；首屏可见完整狼眼和 `ENTER THE WILD`；自动使用 `STATIC SIGNAL`。 |
 | B 版 390×844 | 页面宽度与视口均为 390px；自动使用静态狼图降级；主按钮和辅助操作完整可见。 |
 | 空提交 | 错误聚焦到身份字段，并显示“请输入邮箱或手机号”。 |
 | 非白名单注册 | 显示“该账号尚未获得内测资格，请联系管理员”。 |
 | 白名单手机号 + 验证码 | `13800138000` 与 `246810` 进入本地成功状态。 |
 | 邮箱 + 密码 | `demo@wildforce.local` 与六位演示密码进入本地成功状态。 |
-| 源码 CTA | A 版 `OPEN THE TRAIL` 和 `ENTER HERE` 均阻止原 `/contact` 导航，并在当前地址显示登录门。 |
+| 源码 CTA | A 版 `OPEN THE TRAIL` 指针点击和 `ENTER HERE` 键盘 Enter 均阻止原 `/contact` 导航，并在当前地址显示登录门；hash 变为 `#login`，原 iframe 进入 inert。 |
 | 跳过登录 | A 版退出登录门并恢复可操作原页面；B 版进入明确的游客状态。 |
 | 联系管理员 | 对话框可打开；Escape 可关闭并把焦点返回入口。 |
-| 键盘主流程 | 可从身份字段 Tab 到密码字段并用 Enter 提交；成功后焦点进入新状态。 |
-| 低动效 | B 版使用静态渲染；A 版登录完成后跳过长退出过渡；认证功能不受影响。 |
-| 强制静态 `?static=1` | B 版显示 `STATIC SIGNAL`，表单正常工作。 |
+| A 版默认路径 | 初始状态为邮箱 + 验证码，主按钮为“进入阿野”；手机号 + 密码切换后标签和输入语义同步更新。 |
+| A 版成功返回 | `demo@wildforce.local` + `246810` 成功后恢复原落地页，清除 hash，恢复 iframe 交互并显示“重新查看登录页 A”。 |
+| 键盘主流程 | 身份字段 Tab 后焦点进入验证码字段，输入 `246810` 后 Enter 可提交；Escape 关闭管理员弹层并把焦点返回入口。 |
+| 低动效 | A 版显示 `REDUCED MOTION`，canvas 为 `display:none`，静态狼图 opacity 为 1，长进入/退出动画被跳过；认证功能不受影响。 |
+| 强制静态 `?static=1` | A/B 两版均显示静态降级，表单正常工作。 |
 
 ## 4. 本地视觉证据
 
@@ -60,6 +64,11 @@ node --check prototypes/login-b/wolf-stage.js
 - `artifacts/screenshots/login-a-gate-after-cta-mobile.png`
 - `artifacts/screenshots/login-a-mobile-final.png`
 - `artifacts/screenshots/login-a-revealed.png`
+- `artifacts/screenshots/login-a-wolf-landing-desktop-ready.png`
+- `artifacts/screenshots/login-a-wolf-portal-desktop-approved.png`
+- `artifacts/screenshots/login-a-wolf-portal-mobile-final.png`
+- `artifacts/screenshots/login-a-wolf-portal-mobile-full-final.png`
+- `artifacts/screenshots/login-a-wolf-portal-reduced-motion.png`
 - `artifacts/screenshots/login-b-desktop-final.png`
 - `artifacts/screenshots/login-b-mobile-full.png`
 - `artifacts/screenshots/login-b-success-final.png`
@@ -67,6 +76,9 @@ node --check prototypes/login-b/wolf-stage.js
 ## 5. 已知限制与后续门槛
 
 - A 版原页面和 B 版狼图是未知生产授权的本地参考，已通过 `.gitignore` 排除；公开发布前必须替换或取得授权。
+- A 版移动端刻意复用桌面狼图；已排除内容不一致的旧移动素材，正式生产仍需准备自有移动裁切和深度图。
 - A 版原页面仍依赖其自身的外部字体，断网时会使用字体回退；A 版登录门本身不依赖外部资源。
+- `agent-browser` 对原页面顶部 `ENTER HERE` 的坐标点击给出“固定 header 覆盖”提示；该入口通过键盘 Enter 和同源事件接管验证成功，生产化前仍需在真实触屏与鼠标设备上做一次手工指针复核。
+- `web-design-guidelines` 要求的最新版远程规则在本次环境中两次连接重置且本机无缓存；本轮仍完成了真实浏览器、键盘、焦点、对比度、控件尺寸、低动效、语义标签和溢出复审。
 - 当前服务器地址只用于本机查看，关闭本地服务后不可访问。
 - 用户选择视觉版本后，才进入正式 TypeScript/Next.js 设计系统和认证架构；不得把本原型认证逻辑带入生产。

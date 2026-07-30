@@ -6,6 +6,7 @@
   --wolf-dark: #24231f;
   --wolf-brown: #75604d;
   --wolf-gray: #85847d;
+  --utility-gray: #65645f;
   --energy: #d9542b;
   --danger: #ff8068;
   --line: rgb(18 18 16 / 16%);
@@ -136,7 +137,7 @@ button:disabled {
 }
 
 .brand-cn {
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
   font-family: var(--body);
   font-size: 10px;
   font-weight: 600;
@@ -155,7 +156,7 @@ button:disabled {
   align-items: center;
   padding: 0 clamp(18px, 2vw, 30px);
   border-right: 1px solid var(--line);
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
 }
 
 .rail-status {
@@ -180,7 +181,7 @@ button:disabled {
   display: grid;
   place-items: center;
   border-left: 1px solid var(--line);
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
 }
 
 .manifesto {
@@ -221,7 +222,7 @@ button:disabled {
 
 .eyebrow {
   margin: 0;
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
   line-height: 1.5;
 }
 
@@ -230,12 +231,12 @@ button:disabled {
   z-index: 1;
   margin: clamp(76px, 13vh, 148px) -0.08em 0 0;
   font-family: var(--display);
-  font-size: clamp(56px, 5.9vw, 112px);
+  font-size: clamp(48px, 4.75vw, 90px);
   font-stretch: condensed;
   font-weight: 900;
   letter-spacing: -0.075em;
   line-height: 0.78;
-  transform: scaleX(0.82);
+  transform: scaleX(0.76);
   transform-origin: left center;
 }
 
@@ -273,7 +274,7 @@ button:disabled {
 
 .manifesto-foot {
   margin: 34px 0 0;
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
 }
 
 .wolf-stage {
@@ -360,7 +361,7 @@ button:disabled {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
   pointer-events: none;
 }
 
@@ -566,7 +567,7 @@ button:disabled {
 .prototype-notice {
   margin: 12px 0 0;
   color: var(--muted-on-dark);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.6;
 }
 
@@ -668,7 +669,7 @@ button:disabled {
 
 .field-row label {
   color: var(--muted-on-dark);
-  font-size: 10px;
+  font-size: 11px;
 }
 
 .field-row input {
@@ -684,6 +685,15 @@ button:disabled {
 
 .field-row input::placeholder {
   color: rgb(241 240 235 / 32%);
+}
+
+.field-row input:focus-visible {
+  outline: 0;
+  box-shadow: none;
+}
+
+.field-row:focus-within {
+  box-shadow: inset -2px 0 var(--energy);
 }
 
 .field-row:focus-within::before {
@@ -767,7 +777,7 @@ button:disabled {
 .persistence-note {
   margin: 9px 0 0;
   color: var(--muted-on-dark);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -830,7 +840,7 @@ button:disabled {
   min-height: 28px;
   margin: 7px 3px 0;
   color: var(--muted-on-dark);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -921,7 +931,7 @@ button:disabled {
   padding: 0 clamp(18px, 2.2vw, 34px);
   border-top: 1px solid var(--line);
   background: var(--paper);
-  color: var(--wolf-gray);
+  color: var(--utility-gray);
 }
 
 .bottom-rail p {
@@ -1053,9 +1063,13 @@ body[data-view="login"] .return-to-gate {
   background: transparent;
   box-shadow: none;
   font-family: var(--utility);
-  font-size: 9px;
+  font-size: 10px;
   letter-spacing: 0.11em;
   text-transform: uppercase;
+}
+
+body[data-view="login"] .rail-status {
+  visibility: hidden;
 }
 
 @keyframes wolf-breathe {
@@ -1206,7 +1220,7 @@ body[data-view="login"] .return-to-gate {
   }
 
   .manifesto h1 {
-    font-size: clamp(54px, 6.2vw, 78px);
+    font-size: clamp(50px, 5.2vw, 64px);
   }
 
   .auth-zone {
@@ -1277,7 +1291,7 @@ body[data-view="login"] .return-to-gate {
   }
 
   .manifesto {
-    min-height: 238px;
+    min-height: 252px;
     padding: 24px 20px 22px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
@@ -1288,9 +1302,9 @@ body[data-view="login"] .return-to-gate {
   }
 
   .manifesto h1 {
-    margin-top: 29px;
-    font-size: clamp(52px, 16.8vw, 72px);
-    line-height: 0.79;
+    margin-top: 20px;
+    font-size: clamp(48px, 14.7vw, 60px);
+    line-height: 0.72;
   }
 
   .manifesto h1 span {
@@ -1304,8 +1318,9 @@ body[data-view="login"] .return-to-gate {
   }
 
   .manifesto-copy {
-    margin-top: 24px;
+    margin-top: 15px;
     font-size: 11px;
+    line-height: 1.65;
   }
 
   .manifesto-foot {
@@ -1398,11 +1413,11 @@ body[data-view="login"] .return-to-gate {
   }
 
   .manifesto h1 {
-    font-size: clamp(48px, 16.5vw, 68px);
+    font-size: clamp(46px, 14.5vw, 58px);
   }
 
   .manifesto-copy {
-    max-width: 22ch;
+    max-width: 30ch;
   }
 
   .segmented-fieldset,
