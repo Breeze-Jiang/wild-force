@@ -3,8 +3,8 @@
 ## 1. 验收结论
 
 - 日期：2026-07-30
-- 结果：A/B 首轮比较完成后，用户已选定 A 版；A 版“狼首门廊”重构通过本轮实现验收。
-- 范围：原落地页入口、动态狼头、模拟认证状态、桌面与移动布局、键盘主流程、WebGL/静态降级、低动效和原始参考文件完整性。
+- 结果：A/B 首轮比较完成后，用户已选定 A 版；A 版“狼首门廊”和 `WILD FORCE` 品牌加载序列均通过本轮实现验收。
+- 范围：品牌加载序列、原落地页入口、动态狼头、模拟认证状态、桌面与移动布局、键盘主流程、WebGL/静态降级、低动效和原始参考文件完整性。
 - 不代表：真实账号、短信、邮件、白名单服务、云端历史或生产素材授权已经完成。
 
 ## 2. 自动检查
@@ -27,6 +27,7 @@ node --check prototypes/login-b/wolf-stage.js
 - 四个本地狼图与深度图存在且格式正确。
 - A/B 两版所需文案、模式、低动效规则和无障碍错误播报存在。
 - A 版包含可降级狼头舞台、批准色板、24/48/28 桌面构图、邮箱验证码默认路径和渲染资源释放边界。
+- A 版包含运行时加载品牌接管、明确的 `ready/pending/missed` 状态、幂等顶部品牌写入和非圆锥渐变降级；观察器不监听原动画的逐帧属性变化。
 - B 版无参考站品牌文字、远程脚本、远程字体或远程图片。
 - 模拟认证未使用请求或浏览器持久化接口。
 - 所有 JavaScript 文件通过 Node 语法检查。
@@ -40,9 +41,11 @@ node --check prototypes/login-b/wolf-stage.js
 | 场景 | 观察结果 |
 | --- | --- |
 | A 版 1440×1000 落地页 | 完整源码落地页先显示；加载完成后左上品牌为 `WILD FORCE`；`OPEN THE TRAIL` 与 `ENTER HERE` 保持可访问；控制台无致命错误。 |
+| A 版 1440×1000 品牌加载 | 计数运行时中央显示 `WILD FORCE` 与 `AWAKEN · THE FORCE`，220px 方框、四个校准点和三位计数清晰；原 `feylin` 不可见；页面宽度与视口均为 1440px。加载完成后状态为 `referenceLoader=branded`，顶部仍为 `WILD FORCE`。 |
 | A 版 1440×1000 狼首门廊 | 页面宽度和视口均为 1440px；桌面构图为 24/48/28；WebGL 显示 `DEPTH ACTIVE`；狼头、完整宣言和表单无遮挡；右栏 `scrollHeight === clientHeight === 908`。 |
 | B 版 1440×1000 首屏 | WebGL 深度舞台启用，狼头扫描、表单和大标题无遮挡；所有本地资源返回 200。 |
 | A 版 390×844 狼首门廊 | 页面宽度与视口均为 390px，无横向溢出；顺序为品牌、宣言、359px 狼头、登录区；首屏可见完整狼眼和 `ENTER THE WILD`；自动使用 `STATIC SIGNAL`。 |
+| A 版 390×844 品牌加载 | 220px 方框位于 x=85–305，`WILD FORCE`、副标、四个校准点和三位计数无遮挡；iframe 与外层页面的 `scrollWidth === clientWidth === 390`。 |
 | B 版 390×844 | 页面宽度与视口均为 390px；自动使用静态狼图降级；主按钮和辅助操作完整可见。 |
 | 空提交 | 错误聚焦到身份字段，并显示“请输入邮箱或手机号”。 |
 | 非白名单注册 | 显示“该账号尚未获得内测资格，请联系管理员”。 |
@@ -54,7 +57,7 @@ node --check prototypes/login-b/wolf-stage.js
 | A 版默认路径 | 初始状态为邮箱 + 验证码，主按钮为“进入阿野”；手机号 + 密码切换后标签和输入语义同步更新。 |
 | A 版成功返回 | `demo@wildforce.local` + `246810` 成功后恢复原落地页，清除 hash，恢复 iframe 交互并显示“重新查看登录页 A”。 |
 | 键盘主流程 | 身份字段 Tab 后焦点进入验证码字段，输入 `246810` 后 Enter 可提交；Escape 关闭管理员弹层并把焦点返回入口。 |
-| 低动效 | A 版显示 `REDUCED MOTION`，canvas 为 `display:none`，静态狼图 opacity 为 1，长进入/退出动画被跳过；认证功能不受影响。 |
+| 低动效 | 品牌加载的字距、校准点和能量轨迹动画分别为 `none`、`none`、`display:none`，原完成时机保持且状态为 `branded`；登录门显示 `REDUCED MOTION`，canvas 为 `display:none`，静态狼图 opacity 为 1，认证功能不受影响。 |
 | 强制静态 `?static=1` | A/B 两版均显示静态降级，表单正常工作。 |
 | 渲染器异常边界 | `createWolfStage(null)` 不抛错；临时注入无效纹理地址后舞台进入 `static`，随后可安全 `destroy()`。 |
 
@@ -74,6 +77,8 @@ node --check prototypes/login-b/wolf-stage.js
 - `artifacts/screenshots/login-a-wolf-portal-mobile-final.png`
 - `artifacts/screenshots/login-a-wolf-portal-mobile-full-final.png`
 - `artifacts/screenshots/login-a-wolf-portal-reduced-motion.png`
+- `artifacts/screenshots/login-a-loader-wild-force-desktop.png`
+- `artifacts/screenshots/login-a-loader-wild-force-mobile.png`
 - `artifacts/screenshots/login-b-desktop-final.png`
 - `artifacts/screenshots/login-b-mobile-full.png`
 - `artifacts/screenshots/login-b-success-final.png`

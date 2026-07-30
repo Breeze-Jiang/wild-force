@@ -181,6 +181,27 @@ assert.match(
   /prefers-reduced-motion:\s*reduce/,
   'A 版品牌加载增强缺少低动效降级',
 );
+assert.doesNotMatch(
+  loginAJs,
+  /dataset\.trionnReady\s*===\s*'true'\)\s*return true/,
+  'A 版不能把原加载完成误判为品牌加载成功',
+);
+assert.match(loginAJs, /characterData:\s*true/, 'A 版品牌观察器没有覆盖文本异步更新');
+assert.doesNotMatch(loginAJs, /attributes:\s*true/, 'A 版品牌观察器不能监听原动画的逐帧属性更新');
+assert.match(loginAJs, /querySelectorAll\('span'\)/, 'A 版加载品牌选择器过度依赖源码工具类');
+assert.doesNotMatch(
+  loginAJs,
+  /closest\('\.fixed\.inset-0\.overflow-hidden'\)/,
+  'A 版加载根节点仍过度依赖源码工具类',
+);
+assert.match(
+  loginAJs,
+  /const overlay = \[\.\.\.doc\.querySelectorAll\('\.pl-overlay'\)\]\.find/,
+  'A 版没有使用原加载组件的稳定 overlay 锚点定位根节点',
+);
+assert.match(loginAJs, /setReferenceAttribute/, 'A 版品牌属性写入不是幂等操作');
+assert.match(loginAJs, /background:\s*linear-gradient/, 'A 版能量轨迹缺少非圆锥渐变降级');
+assert.match(loginAJs, /dataset\.referenceLoader/, 'A 版没有暴露加载品牌接管结果');
 assert.match(loginAJs, /preventDefault\(\)/, 'A 版没有阻止源码 CTA 导航离开登录流程');
 assert.match(loginAJs, /MutationObserver/, 'A 版没有等待原页面异步挂载品牌节点');
 assert.match(loginAJs, /referenceStage\.inert = true/, 'A 版登录时没有彻底禁用原页面焦点');

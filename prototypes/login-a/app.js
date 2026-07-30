@@ -17,7 +17,6 @@ const wolfStage = createWolfStage(wolfCanvas, {
 });
 
 const referenceEntrySelector = '#header-talk, #s1-cta > a';
-const referenceLoaderBrandSelector = '.font-display.text-3xl.font-bold.tracking-tight';
 const referenceLoaderStyleSelector = 'style[data-wild-force-loader-style]';
 let referenceDocument = null;
 let brandObserver = null;
@@ -134,6 +133,20 @@ function installReferenceLoaderStyles(doc) {
       z-index: 2;
       padding: 2px;
       pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0 72%,
+        rgba(117, 96, 77, 0.54) 88%,
+        #d9542b 96%,
+        transparent 100%
+      );
+      background: conic-gradient(
+        from -105deg,
+        transparent 0 78%,
+        rgba(117, 96, 77, 0.7) 87%,
+        #d9542b 94%,
+        transparent 100%
+      );
       background: conic-gradient(
         from var(--wf-loader-angle),
         transparent 0 78%,
@@ -209,16 +222,20 @@ function installReferenceLoaderStyles(doc) {
 }
 
 function applyReferenceLoaderBrand(doc) {
-  if (doc.documentElement?.dataset.wildForceLoaderReady === 'true') return true;
-  if (doc.documentElement?.dataset.trionnReady === 'true') return true;
+  if (doc.documentElement?.dataset.wildForceLoaderReady === 'true') return 'ready';
 
-  const brand = [...doc.querySelectorAll(referenceLoaderBrandSelector)].find(
-    (node) => node.textContent?.trim().toLowerCase() === 'feylin',
-  );
-  if (!brand) return false;
+  const brand = [...doc.querySelectorAll('span')].find((node) => {
+    return node.textContent?.trim().toLowerCase() === 'feylin';
+  });
+  if (!brand) {
+    return doc.documentElement?.dataset.trionnReady === 'true' ? 'missed' : 'pending';
+  }
 
+  const overlay = [...doc.querySelectorAll('.pl-overlay')].find((node) => {
+    return node.parentElement?.contains(brand);
+  });
+  const root = overlay?.parentElement;
   const frame = brand.parentElement?.parentElement;
-  const root = frame?.closest('.fixed.inset-0.overflow-hidden');
   const tagline = frame?.nextElementSibling;
   const taglineParts = tagline ? [...tagline.children] : [];
   const strips = root ? [...root.querySelectorAll('.pl-slot-strip')] : [];
@@ -227,8 +244,10 @@ function applyReferenceLoaderBrand(doc) {
     ? [...frame.querySelectorAll('span')].filter((node) => node.textContent?.trim() === '+')
     : [];
 
-  if (!root || !frame || taglineParts.length !== 3 || !counter || points.length !== 4) return false;
-  if (!installReferenceLoaderStyles(doc)) return false;
+  if (!root || !frame || !overlay || taglineParts.length !== 3 || !counter || points.length !== 4) {
+    return 'pending';
+  }
+  if (!installReferenceLoaderStyles(doc)) return 'pending';
 
   root.setAttribute('data-wild-force-loader-root', '');
   frame.setAttribute('data-wild-force-loader-frame', '');
@@ -244,48 +263,68 @@ function applyReferenceLoaderBrand(doc) {
     point.style.setProperty('--wf-point-index', String(index));
   });
   doc.documentElement.dataset.wildForceLoaderReady = 'true';
-  return true;
+  return 'ready';
+}
+
+function setReferenceAttribute(element, name, value) {
+  if (element.getAttribute(name) === value) return;
+  element.setAttribute(name, value);
 }
 
 function applyReferenceHeaderBrand(doc) {
   const logo = doc.querySelector('#header-logo');
   if (!logo) return false;
 
-  logo.setAttribute('aria-label', 'Wild Force Home');
+  setReferenceAttribute(logo, 'aria-label', 'Wild Force Home');
   const logoText = logo.querySelector('svg text');
   if (!logoText) return false;
 
-  logoText.textContent = 'WILD FORCE';
-  logoText.setAttribute('font-size', '15');
-  logoText.setAttribute('letter-spacing', '1');
-  logoText.setAttribute('textLength', '90');
-  logoText.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+  if (logoText.textContent !== 'WILD FORCE') logoText.textContent = 'WILD FORCE';
+  setReferenceAttribute(logoText, 'font-size', '15');
+  setReferenceAttribute(logoText, 'letter-spacing', '1');
+  setReferenceAttribute(logoText, 'textLength', '90');
+  setReferenceAttribute(logoText, 'lengthAdjust', 'spacingAndGlyphs');
   return true;
 }
 
 function applyReferenceBrand(doc) {
-  const loaderReady = applyReferenceLoaderBrand(doc);
+  const loaderStatus = applyReferenceLoaderBrand(doc);
   const headerReady = applyReferenceHeaderBrand(doc);
-  return loaderReady && headerReady;
+  return headerReady ? loaderStatus : 'pending';
+}
+
+function completeReferenceBranding(status) {
+  const previousStatus = document.body.dataset.referenceLoader;
+  document.body.dataset.referenceReady = 'true';
+  document.body.dataset.referenceLoader = status === 'ready' ? 'branded' : 'missed';
+  if (status === 'missed' && previousStatus !== 'missed') {
+    console.warn('Wild Force loader branding missed the source loading window.');
+  }
 }
 
 function waitForReferenceBrand(doc) {
   brandObserver?.disconnect();
   brandObserver = null;
 
-  if (applyReferenceBrand(doc)) {
-    document.body.dataset.referenceReady = 'true';
+  const initialStatus = applyReferenceBrand(doc);
+  if (initialStatus !== 'pending') {
+    completeReferenceBranding(initialStatus);
     return;
   }
   if (!doc.documentElement) return;
 
   brandObserver = new MutationObserver(() => {
-    if (!applyReferenceBrand(doc)) return;
+    const status = applyReferenceBrand(doc);
+    if (status === 'pending') return;
     brandObserver?.disconnect();
     brandObserver = null;
-    document.body.dataset.referenceReady = 'true';
+    completeReferenceBranding(status);
   });
-  brandObserver.observe(doc.documentElement, { childList: true, subtree: true });
+  brandObserver.observe(doc.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
 }
 
 function handleReferenceClick(event) {

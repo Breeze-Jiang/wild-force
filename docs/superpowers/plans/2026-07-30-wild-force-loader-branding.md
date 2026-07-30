@@ -29,7 +29,7 @@
 - Consumes: `loginAJs` 字符串与既有 `expectedOriginalHash` 哈希基线。
 - Produces: 对 `applyReferenceLoaderBrand`、`data-wild-force-loader-style`、加载文案、稳定选择器和低动效样式的静态契约。
 
-- [ ] **Step 1: 写入会失败的加载序列断言**
+- [x] **Step 1: 写入会失败的加载序列断言**
 
 在现有 A 版入口断言之后加入：
 
@@ -54,13 +54,13 @@ assert.match(
 );
 ```
 
-- [ ] **Step 2: 运行检查并确认新契约失败**
+- [x] **Step 2: 运行检查并确认新契约失败**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
 Expected: FAIL，首个错误为 `A 版缺少品牌加载契约：applyReferenceLoaderBrand`。
 
-- [ ] **Step 3: 提交测试契约与后续实现一起进入同一评审单元**
+- [x] **Step 3: 提交测试契约与后续实现一起进入同一评审单元**
 
 本任务暂不单独提交；Task 2 实现通过后与实现一起提交，避免主分支保留必然失败的检查。
 
@@ -72,14 +72,13 @@ Expected: FAIL，首个错误为 `A 版缺少品牌加载契约：applyReference
 
 **Interfaces:**
 - Consumes: iframe `Document`、加载品牌 span、`.pl-slot-strip`、现有顶部 `#header-logo`。
-- Produces: `installReferenceLoaderStyles(doc): boolean`、`applyReferenceLoaderBrand(doc): boolean`、`applyReferenceHeaderBrand(doc): boolean` 与聚合的 `applyReferenceBrand(doc): boolean`。
+- Produces: `installReferenceLoaderStyles(doc): boolean`、`applyReferenceLoaderBrand(doc): 'ready' | 'pending' | 'missed'`、`applyReferenceHeaderBrand(doc): boolean` 与聚合的 `applyReferenceBrand(doc): 'ready' | 'pending' | 'missed'`。
 
-- [ ] **Step 1: 增加稳定选择器和 iframe 局部样式注入函数**
+- [x] **Step 1: 增加稳定选择器和 iframe 局部样式注入函数**
 
 在 `referenceEntrySelector` 后加入常量，并在现有品牌函数前加入下面的完整实现：
 
 ```js
-const referenceLoaderBrandSelector = '.font-display.text-3xl.font-bold.tracking-tight';
 const referenceLoaderStyleSelector = 'style[data-wild-force-loader-style]';
 
 function installReferenceLoaderStyles(doc) {
@@ -123,6 +122,20 @@ function installReferenceLoaderStyles(doc) {
       z-index: 2;
       padding: 2px;
       pointer-events: none;
+      background: linear-gradient(
+        90deg,
+        transparent 0 72%,
+        rgba(117, 96, 77, 0.54) 88%,
+        #d9542b 96%,
+        transparent 100%
+      );
+      background: conic-gradient(
+        from -105deg,
+        transparent 0 78%,
+        rgba(117, 96, 77, 0.7) 87%,
+        #d9542b 94%,
+        transparent 100%
+      );
       background: conic-gradient(
         from var(--wf-loader-angle),
         transparent 0 78%,
@@ -198,22 +211,26 @@ function installReferenceLoaderStyles(doc) {
 }
 ```
 
-- [ ] **Step 2: 标记并替换原加载节点，保持函数幂等**
+- [x] **Step 2: 标记并替换原加载节点，保持函数幂等**
 
 加入：
 
 ```js
 function applyReferenceLoaderBrand(doc) {
-  if (doc.documentElement?.dataset.wildForceLoaderReady === 'true') return true;
-  if (doc.documentElement?.dataset.trionnReady === 'true') return true;
+  if (doc.documentElement?.dataset.wildForceLoaderReady === 'true') return 'ready';
 
-  const brand = [...doc.querySelectorAll(referenceLoaderBrandSelector)].find(
-    (node) => node.textContent?.trim().toLowerCase() === 'feylin',
-  );
-  if (!brand) return false;
+  const brand = [...doc.querySelectorAll('span')].find((node) => {
+    return node.textContent?.trim().toLowerCase() === 'feylin';
+  });
+  if (!brand) {
+    return doc.documentElement?.dataset.trionnReady === 'true' ? 'missed' : 'pending';
+  }
 
+  const overlay = [...doc.querySelectorAll('.pl-overlay')].find((node) => {
+    return node.parentElement?.contains(brand);
+  });
+  const root = overlay?.parentElement;
   const frame = brand.parentElement?.parentElement;
-  const root = frame?.closest('.fixed.inset-0.overflow-hidden');
   const tagline = frame?.nextElementSibling;
   const taglineParts = tagline ? [...tagline.children] : [];
   const strips = root ? [...root.querySelectorAll('.pl-slot-strip')] : [];
@@ -222,8 +239,10 @@ function applyReferenceLoaderBrand(doc) {
     ? [...frame.querySelectorAll('span')].filter((node) => node.textContent?.trim() === '+')
     : [];
 
-  if (!root || !frame || taglineParts.length !== 3 || !counter || points.length !== 4) return false;
-  if (!installReferenceLoaderStyles(doc)) return false;
+  if (!root || !frame || !overlay || taglineParts.length !== 3 || !counter || points.length !== 4) {
+    return 'pending';
+  }
+  if (!installReferenceLoaderStyles(doc)) return 'pending';
 
   root.setAttribute('data-wild-force-loader-root', '');
   frame.setAttribute('data-wild-force-loader-frame', '');
@@ -239,39 +258,53 @@ function applyReferenceLoaderBrand(doc) {
     point.style.setProperty('--wf-point-index', String(index));
   });
   doc.documentElement.dataset.wildForceLoaderReady = 'true';
-  return true;
+  return 'ready';
 }
 ```
 
-- [ ] **Step 3: 把顶部品牌与加载品牌分别处理，再聚合完成条件**
+- [x] **Step 3: 把顶部品牌与加载品牌分别处理，再聚合完成条件**
 
 把原 `applyReferenceBrand` 改为：
 
 ```js
+function setReferenceAttribute(element, name, value) {
+  if (element.getAttribute(name) === value) return;
+  element.setAttribute(name, value);
+}
+
 function applyReferenceHeaderBrand(doc) {
   const logo = doc.querySelector('#header-logo');
   if (!logo) return false;
 
-  logo.setAttribute('aria-label', 'Wild Force Home');
+  setReferenceAttribute(logo, 'aria-label', 'Wild Force Home');
   const logoText = logo.querySelector('svg text');
   if (!logoText) return false;
 
-  logoText.textContent = 'WILD FORCE';
-  logoText.setAttribute('font-size', '15');
-  logoText.setAttribute('letter-spacing', '1');
-  logoText.setAttribute('textLength', '90');
-  logoText.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+  if (logoText.textContent !== 'WILD FORCE') logoText.textContent = 'WILD FORCE';
+  setReferenceAttribute(logoText, 'font-size', '15');
+  setReferenceAttribute(logoText, 'letter-spacing', '1');
+  setReferenceAttribute(logoText, 'textLength', '90');
+  setReferenceAttribute(logoText, 'lengthAdjust', 'spacingAndGlyphs');
   return true;
 }
 
 function applyReferenceBrand(doc) {
-  const loaderReady = applyReferenceLoaderBrand(doc);
+  const loaderStatus = applyReferenceLoaderBrand(doc);
   const headerReady = applyReferenceHeaderBrand(doc);
-  return loaderReady && headerReady;
+  return headerReady ? loaderStatus : 'pending';
+}
+
+function completeReferenceBranding(status) {
+  const previousStatus = document.body.dataset.referenceLoader;
+  document.body.dataset.referenceReady = 'true';
+  document.body.dataset.referenceLoader = status === 'ready' ? 'branded' : 'missed';
+  if (status === 'missed' && previousStatus !== 'missed') {
+    console.warn('Wild Force loader branding missed the source loading window.');
+  }
 }
 ```
 
-- [ ] **Step 4: 在 iframe 尚处于加载阶段时开始观察**
+- [x] **Step 4: 在 iframe 尚处于加载阶段时开始观察**
 
 在 `waitForReferenceBrand` 中先保护 `doc.documentElement`，并把启动逻辑改为对现有文档立即调用：
 
@@ -280,19 +313,25 @@ function waitForReferenceBrand(doc) {
   brandObserver?.disconnect();
   brandObserver = null;
 
-  if (applyReferenceBrand(doc)) {
-    document.body.dataset.referenceReady = 'true';
+  const initialStatus = applyReferenceBrand(doc);
+  if (initialStatus !== 'pending') {
+    completeReferenceBranding(initialStatus);
     return;
   }
   if (!doc.documentElement) return;
 
   brandObserver = new MutationObserver(() => {
-    if (!applyReferenceBrand(doc)) return;
+    const status = applyReferenceBrand(doc);
+    if (status === 'pending') return;
     brandObserver?.disconnect();
     brandObserver = null;
-    document.body.dataset.referenceReady = 'true';
+    completeReferenceBranding(status);
   });
-  brandObserver.observe(doc.documentElement, { childList: true, subtree: true });
+  brandObserver.observe(doc.documentElement, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+  });
 }
 ```
 
@@ -308,7 +347,7 @@ if (referenceStage.contentDocument?.readyState === 'complete') wireReferencePage
 if (referenceStage.contentDocument) wireReferencePage();
 ```
 
-- [ ] **Step 5: 运行自动检查**
+- [x] **Step 5: 运行自动检查**
 
 Run:
 
@@ -319,7 +358,7 @@ node --check prototypes/login-a/app.js
 
 Expected: 两条命令退出码均为 0；输出继续包含 `✓ 原始源码哈希未改变`。
 
-- [ ] **Step 6: 提交运行时实现**
+- [x] **Step 6: 提交运行时实现**
 
 ```bash
 git add prototypes/login-a/app.js scripts/verify-login-prototypes.mjs
@@ -338,7 +377,7 @@ git commit -m "feat: brand the Wild Force loading sequence"
 - Consumes: Task 2 注入的 `data-wild-force-loader-*` 标记与原加载完成事件。
 - Produces: 桌面、移动、低动效和原始哈希的验收记录及本地截图。
 
-- [ ] **Step 1: 桌面加载态检查**
+- [x] **Step 1: 桌面加载态检查**
 
 以 1440×1000 打开 A 版并在计数运行时截图。iframe 内断言：
 
@@ -360,11 +399,11 @@ const style = doc.querySelector('style[data-wild-force-loader-style]');
 
 Expected: `brand === 'WILD FORCE'`、副标等价于 `AWAKEN · THE FORCE`、`points === 4`、`hasStyle === true`、`viewportWidth === scrollWidth === 1440`。
 
-- [ ] **Step 2: 移动端与低动效检查**
+- [x] **Step 2: 移动端与低动效检查**
 
 以 390×844 重复刷新并截图；随后在导航前启用 `prefers-reduced-motion: reduce`。Expected：品牌和副标不挤压、页面无横向溢出；低动效时品牌、十字和轨迹没有新增 CSS 动画，加载完成后仍正常进入落地页。
 
-- [ ] **Step 3: 更新验收记录并运行最终检查**
+- [x] **Step 3: 更新验收记录并运行最终检查**
 
 在 QA 表格加入品牌加载序列的桌面、移动和低动效结果，在截图清单加入两个本地证据文件。运行：
 
@@ -376,7 +415,7 @@ git diff --check
 
 Expected: 全部退出码为 0，且 `original.html` 哈希仍为固定值。
 
-- [ ] **Step 4: 提交验收记录**
+- [x] **Step 4: 提交验收记录**
 
 ```bash
 git add docs/qa/2026-07-30-login-prototypes-acceptance.md
