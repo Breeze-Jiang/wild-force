@@ -9,11 +9,20 @@ const wolfCanvas = gate.querySelector('.wolf-canvas');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const staticMode = new URLSearchParams(window.location.search).has('static');
 const timers = new Set();
+const portalTimers = new Set();
 
 const wolfStage = createWolfStage(wolfCanvas, {
   imageUrl: '../login-b/assets/wolf-desktop.png',
   depthUrl: '../login-b/assets/wolf-depth-desktop.png',
   forceStatic: staticMode,
+  motionProfile: 'landing',
+  startPaused: true,
+});
+
+const PORTAL_TIMINGS = Object.freeze({
+  shell: 160,
+  content: 760,
+  locked: 1100,
 });
 
 const referenceEntrySelector = '#header-talk, #s1-cta > a';
@@ -21,6 +30,10 @@ const referenceLoaderStyleSelector = 'style[data-wild-force-loader-style]';
 let referenceDocument = null;
 let brandObserver = null;
 let authCompleted = false;
+
+wolfStage.ready.then((renderer) => {
+  gate.dataset.wolfReady = renderer;
+});
 
 function later(callback, delay) {
   const timer = window.setTimeout(() => {
@@ -31,6 +44,32 @@ function later(callback, delay) {
   return timer;
 }
 
+function portalLater(callback, delay) {
+  const timer = window.setTimeout(() => {
+    portalTimers.delete(timer);
+    callback();
+  }, delay);
+  portalTimers.add(timer);
+  return timer;
+}
+
+function clearPortalTimers() {
+  portalTimers.forEach((timer) => window.clearTimeout(timer));
+  portalTimers.clear();
+}
+
+function setPortalPhase(phase) {
+  document.body.dataset.portalPhase = phase;
+  gate.dataset.phase = phase;
+}
+
+function setGatePulse(kind) {
+  gate.dataset.pulse = kind;
+  later(() => {
+    if (gate.dataset.pulse === kind) delete gate.dataset.pulse;
+  }, reduceMotion.matches ? 0 : 680);
+}
+
 function setLoginHash(enabled) {
   const url = new URL(window.location.href);
   url.hash = enabled ? 'login' : '';
@@ -38,6 +77,8 @@ function setLoginHash(enabled) {
 }
 
 function showReference({ focus = false, replay = false } = {}) {
+  clearPortalTimers();
+  wolfStage.setActive(false);
   gate.hidden = true;
   gate.inert = true;
   gate.setAttribute('aria-hidden', 'true');
@@ -48,7 +89,9 @@ function showReference({ focus = false, replay = false } = {}) {
   referenceStage.inert = false;
   referenceStage.removeAttribute('aria-hidden');
   referenceStage.style.pointerEvents = 'auto';
+  referenceStage.style.visibility = 'visible';
   document.body.dataset.view = 'reference';
+  setPortalPhase('reference');
 
   returnButton.hidden = !replay;
   returnButton.dataset.destination = replay ? 'login' : '';
@@ -57,25 +100,46 @@ function showReference({ focus = false, replay = false } = {}) {
 }
 
 function showLoginGate({ focus = true } = {}) {
+  clearPortalTimers();
   gate.hidden = false;
   gate.inert = false;
   gate.removeAttribute('aria-hidden');
-  gate.dataset.state = reduceMotion.matches ? 'locked' : 'entering';
+  const canBridge = !reduceMotion.matches && document.body.dataset.referenceReady === 'true';
+  gate.dataset.state = canBridge ? 'entering' : 'locked';
 
   referenceStage.tabIndex = -1;
   referenceStage.inert = true;
   referenceStage.setAttribute('aria-hidden', 'true');
   referenceStage.style.pointerEvents = 'none';
+  referenceStage.style.visibility = 'visible';
   document.body.dataset.view = 'login';
 
   returnButton.hidden = false;
   returnButton.dataset.destination = 'reference';
   returnButton.textContent = '返回落地页 A';
-  wolfStage.pulse('entrance');
-  later(() => {
+  wolfStage.setActive(true);
+
+  if (!canBridge) {
+    setPortalPhase('locked');
+    referenceStage.style.visibility = 'hidden';
+    if (focus) window.requestAnimationFrame(() => identityInput.focus({ preventScroll: true }));
+    return;
+  }
+
+  setPortalPhase('bridge');
+  portalLater(() => {
+    gate.dataset.shell = 'visible';
+  }, PORTAL_TIMINGS.shell);
+  portalLater(() => {
+    setPortalPhase('content');
+    if (focus) identityInput.focus({ preventScroll: true });
+  }, PORTAL_TIMINGS.content);
+  portalLater(() => {
+    setPortalPhase('locked');
+    referenceStage.style.visibility = 'hidden';
+    delete gate.dataset.shell;
     if (gate.dataset.state === 'entering') gate.dataset.state = 'locked';
-  }, reduceMotion.matches ? 0 : 1400);
-  if (focus) window.requestAnimationFrame(() => identityInput.focus({ preventScroll: true }));
+  }, PORTAL_TIMINGS.locked);
 }
 
 function reloadIntoLogin() {
@@ -351,17 +415,13 @@ const controller = createAuthDemo(gate, {
   initialAuthKind: 'code',
   entryLabel: '进入阿野',
   onPulse(kind) {
-    wolfStage.pulse(kind);
-    gate.dataset.pulse = kind;
-    later(() => {
-      if (gate.dataset.pulse === kind) delete gate.dataset.pulse;
-    }, reduceMotion.matches ? 0 : 680);
+    if (kind === 'success') wolfStage.pulse(kind);
+    setGatePulse(kind);
   },
   onEnter(payload) {
     authCompleted = true;
     gate.dataset.entryMode = payload.mode;
     gate.dataset.state = 'leaving';
-    wolfStage.pulse('success');
     const delay = reduceMotion.matches ? 0 : 1180;
     later(() => {
       setLoginHash(false);
@@ -372,7 +432,7 @@ const controller = createAuthDemo(gate, {
 
 function handleGateFocus(event) {
   if (!event.target.matches('[data-role="identity"], [data-role="secret"]')) return;
-  wolfStage.pulse('focus');
+  setGatePulse('focus');
 }
 
 gate.addEventListener('focusin', handleGateFocus);
@@ -398,6 +458,7 @@ else showReference();
 window.addEventListener(
   'pagehide',
   () => {
+    clearPortalTimers();
     timers.forEach((timer) => window.clearTimeout(timer));
     timers.clear();
     brandObserver?.disconnect();

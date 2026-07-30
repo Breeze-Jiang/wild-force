@@ -216,6 +216,23 @@ assert.match(
   'A 版宣言未采用批准文案',
 );
 assert.match(loginAJs, /createWolfStage/, 'A 版未复用狼头渲染边界');
+for (const [pattern, message] of [
+  [/motionProfile:\s*'landing'/, 'A 版没有使用落地页运动配置'],
+  [/startPaused:\s*true/, 'A 版没有在落地页阶段暂停登录狼头'],
+  [/const PORTAL_TIMINGS/, 'A 版缺少连续镜头时序'],
+  [/function setPortalPhase\(/, 'A 版缺少可观察的镜头阶段'],
+  [/function clearPortalTimers\(/, 'A 版没有隔离连续镜头计时器'],
+  [/wolfStage\.setActive\(true\)/, 'A 版进入登录时没有恢复狼头渲染'],
+  [/wolfStage\.setActive\(false\)/, 'A 版返回落地页时没有暂停狼头渲染'],
+  [/portalPhase/, 'A 版没有暴露连续镜头状态'],
+]) {
+  assert.match(loginAJs, pattern, message);
+}
+assert.doesNotMatch(
+  loginAJs,
+  /wolfStage\.pulse\(['"]entrance['"]\)/,
+  'A 版登录入场仍会触发整个狼头强脉冲',
+);
 assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验证码');
 assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
 assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
