@@ -735,29 +735,6 @@ button {
 }
 
 @media (max-width: 760px) {
-  .chat-shell {
-    grid-template-columns: var(--sidebar-collapsed) minmax(0, 1fr);
-  }
-
-  .sidebar .brand__copy,
-  .sidebar .new-chat span:last-child,
-  .sidebar .history,
-  .sidebar .sidebar__account > span:last-child {
-    display: none;
-  }
-
-  .sidebar__brand {
-    min-height: 122px;
-    flex-direction: column;
-    justify-content: flex-start;
-  }
-
-  .new-chat {
-    width: 40px;
-    margin-inline: auto;
-    padding: 0;
-  }
-
   .topbar {
     padding-inline: 18px;
   }

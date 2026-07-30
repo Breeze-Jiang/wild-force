@@ -67,5 +67,25 @@ for (const contract of [
 
 assert.doesNotMatch(css, /box-shadow:\s*0\s+\d+px\s+\d+px/i, '聊天正文不得使用厚重卡片阴影');
 
+for (const contract of [
+  "new Set(['welcome', 'answer'])",
+  'function setView',
+  "history.replaceState(null, '', '#welcome')",
+  "window.addEventListener('hashchange'",
+  'requestSubmit()',
+  "event.key === 'Enter'",
+  '!event.shiftKey',
+  '!event.isComposing',
+  'sourceToggle.setAttribute',
+  "sidebarState === 'expanded' ? 'collapsed' : 'expanded'",
+  'liveRegion.textContent',
+  '当前原型只演示',
+]) {
+  assert.ok(js.includes(contract), `聊天原型缺少交互契约：${contract}`);
+}
+
+assert.match(js, /view\.inert\s*=\s*!active/, '隐藏视图没有退出键盘顺序');
+
 console.log('✓ 聊天原型结构、批准文案和本地数据边界齐全');
 console.log('✓ 聊天原型 Design Token、桌面布局与低动效契约齐全');
+console.log('✓ 聊天原型路由、键盘、侧边栏、来源和本地反馈契约齐全');
