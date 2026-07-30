@@ -114,6 +114,18 @@ assert.match(loginAJs, /MutationObserver/, 'A 版没有等待原页面异步挂�
 assert.match(loginAJs, /referenceStage\.inert = true/, 'A 版登录时没有彻底禁用原页面焦点');
 assert.match(loginAJs, /referenceStage\.inert = false/, 'A 版返回落地页时没有恢复原页面交互');
 assert.match(loginAJs, /referenceStage\.focus/, 'A 版解锁后没有把键盘焦点交给原页面');
+assert.match(loginAHtml, /data-wolf-stage/, 'A 版缺少动态狼头舞台');
+assert.match(loginAHtml, /wolf-desktop\.png/, 'A 版缺少静态狼头降级');
+assert.doesNotMatch(loginAHtml, /wolf-mobile\.jpg/, 'A 版移动端不能使用错误的动物素材');
+assert.match(
+  loginAHtml,
+  /AWAKEN[\s\S]*THE FORCE[\s\S]*WITHIN/,
+  'A 版宣言未采用批准文案',
+);
+assert.match(loginAJs, /createWolfStage/, 'A 版未复用狼头渲染边界');
+assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验证码');
+assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
+assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
 assert.match(wolfStage, /getContext\(['"]webgl/, 'B 版没有 WebGL 渲染边界');
 assert.match(loginBHtml, /wolf-desktop\.png/, 'B 版缺少静态狼图降级');
 assert.match(loginBHtml, /aria-hidden="true" inert/, 'B 版隐藏成功状态未退出键盘顺序');

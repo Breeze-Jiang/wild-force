@@ -34,49 +34,58 @@
       <header class="top-rail">
         <a class="brand-lockup" href="./" aria-label="野性力量登录页 A 版">
           <span class="brand-mark" aria-hidden="true"></span>
-          <span class="brand-cn">野性力量</span>
           <span class="brand-en">WILD FORCE</span>
+          <span class="brand-cn">野性力量</span>
         </a>
-        <p class="rail-note">FITNESS KNOWLEDGE AGENT</p>
-        <p class="rail-status"><span></span> INTERNAL PREVIEW</p>
-        <p class="rail-index">A / 01</p>
+        <p class="rail-note">AYEE / FITNESS KNOWLEDGE AGENT</p>
+        <p class="rail-status"><span></span> PORTAL ONLINE</p>
+        <p class="rail-index">A—01</p>
       </header>
 
       <section class="manifesto" aria-labelledby="manifesto-title">
-        <p class="eyebrow">ACCESS GATE / 原作接入</p>
+        <p class="eyebrow">THE INNER FRONTIER / 内在边界</p>
         <h1 id="manifesto-title">
-          <span>唤醒</span>
-          <span>你的</span>
-          <span class="energy-line">野性力量<i aria-hidden="true"></i></span>
+          <span>AWAKEN</span>
+          <span>THE FORCE</span>
+          <span>WITHIN<i aria-hidden="true"></i></span>
         </h1>
         <p class="manifesto-copy">
-          权威知识，不替你编造答案。<br />
-          和阿野一起，识别噪音，理解训练。
+          让证据穿过噪音。<br />
+          和阿野一起，更清楚地训练。
         </p>
-        <div class="manifesto-meta" aria-label="原型说明">
-          <span>01 / KNOWLEDGE</span>
-          <span>02 / EVIDENCE</span>
-          <span>03 / ACTION</span>
-        </div>
-        <span class="fragment fragment-one" aria-hidden="true"></span>
-        <span class="fragment fragment-two" aria-hidden="true"></span>
-        <span class="fragment fragment-three" aria-hidden="true"></span>
+        <p class="manifesto-foot">WILD FORCE · EST. 2026</p>
       </section>
 
-      <section class="reveal-slit" aria-label="参考源码动态预览">
-        <div class="slit-label slit-label-top">ORIGINAL SIGNAL</div>
-        <div class="slit-axis" aria-hidden="true"><span></span></div>
-        <div class="scan-curtain" aria-hidden="true">
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+      <figure class="wolf-stage" data-wolf-stage data-renderer="loading">
+        <div class="stage-topline">
+          <span>THE GUARDIAN</span>
+          <span data-renderer-label>INITIALIZING</span>
         </div>
-        <div class="slit-reticle" aria-hidden="true"></div>
-        <div class="slit-label slit-label-bottom">DRAG / SCROLL AFTER ENTRY</div>
-      </section>
+        <picture class="wolf-fallback">
+          <img
+            src="../login-b/assets/wolf-desktop.png"
+            alt="佩戴熔岩橙色扫描镜的黑色狼头"
+          />
+        </picture>
+        <canvas class="wolf-canvas" aria-hidden="true"></canvas>
+        <div class="shard-field" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="blind-layer" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="energy-axis" aria-hidden="true"><span></span></div>
+        <figcaption>
+          <span>MOVE TO READ DEPTH</span>
+          <span>WOLF / 01</span>
+        </figcaption>
+      </figure>
 
       <section class="auth-zone" aria-labelledby="auth-title">
         <div class="auth-header">
           <p data-role="form-index">SIGN IN / 01</p>
-          <h2 id="auth-title" data-role="form-title">进入阿野</h2>
+          <p class="auth-kicker">ENTER THE WILD</p>
+          <h2 id="auth-title" data-role="form-title">进入野性力量</h2>
           <p class="prototype-notice">
             内测交互演示，不会发送短信或邮件。
           </p>
@@ -107,10 +116,10 @@
           <fieldset class="segmented-fieldset">
             <legend>验证方式</legend>
             <div class="mode-row compact-row">
-              <button type="button" data-mode-group="auth" data-value="password" aria-pressed="true">
+              <button type="button" data-mode-group="auth" data-value="password" aria-pressed="false">
                 密码
               </button>
-              <button type="button" data-mode-group="auth" data-value="code" aria-pressed="false">
+              <button type="button" data-mode-group="auth" data-value="code" aria-pressed="true">
                 验证码
               </button>
             </div>
@@ -128,21 +137,23 @@
           </div>
 
           <div class="field-row secret-row">
-            <label for="a-secret" data-role="secret-label">密码</label>
+            <label for="a-secret" data-role="secret-label">验证码</label>
             <div class="secret-control">
               <input
                 id="a-secret"
                 data-role="secret"
                 aria-describedby="a-secret-error a-demo-code"
-                type="password"
-                placeholder="至少 6 个字符"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                placeholder="246810"
               />
-              <button type="button" class="send-code" data-action="send-code" hidden>
+              <button type="button" class="send-code" data-action="send-code">
                 获取演示码
               </button>
             </div>
             <p id="a-secret-error" class="field-error" data-error-for="secret" role="alert"></p>
-            <p id="a-demo-code" class="demo-code" data-role="demo-code" hidden>
+            <p id="a-demo-code" class="demo-code" data-role="demo-code">
               演示验证码 <strong>246810</strong>
             </p>
           </div>
@@ -153,8 +164,10 @@
             <span>模拟认证 / 本机运行</span>
           </div>
 
+          <p class="persistence-note">游客对话不保存 · 登录后可保存历史</p>
+
           <button class="submit-button" type="submit" data-role="submit">
-            <span data-role="submit-label">验证并进入</span>
+            <span data-role="submit-label">进入阿野</span>
             <span class="submit-arrow" aria-hidden="true">↗</span>
           </button>
 
@@ -163,7 +176,7 @@
 
         <div class="secondary-actions">
           <button type="button" class="skip-button" data-action="skip">
-            <span>跳过登录</span><span aria-hidden="true">游客进入 →</span>
+            <span>游客体验</span><span aria-hidden="true">本次对话不保存 →</span>
           </button>
           <button type="button" class="contact-button" data-action="contact">
             未在白名单？联系管理员
@@ -181,9 +194,9 @@
       </section>
 
       <footer class="bottom-rail">
-        <p>阿野 / AYEE</p>
+        <p>WILD FORCE / AYEE</p>
         <p>BUILD THE BODY · QUESTION THE NOISE</p>
-        <p>SIMULATED ACCESS</p>
+        <p>LOCAL / SIMULATED ACCESS</p>
       </footer>
 
       <div class="exit-blinds" aria-hidden="true">
