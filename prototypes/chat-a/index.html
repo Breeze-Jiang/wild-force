@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f1f0eb" />
+    <title>阿野 · 野性力量聊天原型</title>
+    <link rel="icon" href="../shared/favicon.svg" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="prototype-note" role="note">
+      本地界面原型 · 不连接真实账号、知识库或云端历史
+    </div>
+
+    <div class="chat-shell" data-chat-shell data-sidebar-state="expanded">
+      <aside class="sidebar" data-sidebar aria-label="会话历史">
+        <header class="sidebar__brand">
+          <a class="brand" href="#welcome" aria-label="野性力量聊天首页">
+            <span class="brand__mark" aria-hidden="true"><i>W</i><i>F</i></span>
+            <span class="brand__copy"><b>WILD FORCE</b><small>阿野</small></span>
+          </a>
+          <button
+            class="icon-button"
+            type="button"
+            data-sidebar-toggle
+            aria-expanded="true"
+            aria-label="收起会话栏"
+          >
+            ←
+          </button>
+        </header>
+
+        <button class="new-chat" type="button" data-new-chat>
+          <span aria-hidden="true">＋</span><span>新建对话</span>
+        </button>
+
+        <nav class="history" aria-label="演示会话">
+          <p class="eyebrow">TODAY / 今天</p>
+          <button class="history__item" type="button" data-history-answer>
+            <span>新手训练频率</span><small>演示历史 · 14:20</small>
+          </button>
+        </nav>
+
+        <footer class="sidebar__account">
+          <span class="avatar" aria-hidden="true">AY</span>
+          <span><b>演示用户</b><small>已登录演示</small></span>
+        </footer>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div class="mode-state">
+            <span class="calibration" aria-hidden="true"></span>
+            <b>KNOWLEDGE MODE</b>
+            <small>已审核知识优先</small>
+          </div>
+          <div class="account-state"><span>AY</span><span>已登录演示</span></div>
+        </header>
+
+        <section
+          class="view view--welcome"
+          data-view="welcome"
+          aria-labelledby="welcome-title"
+        >
+          <div class="welcome">
+            <p class="eyebrow">ASK. VERIFY. MOVE.</p>
+            <span class="welcome__line" aria-hidden="true"></span>
+            <h1 id="welcome-title">今天想弄明白什么？</h1>
+            <div class="prompts" aria-label="推荐问题">
+              <button type="button" data-example-answer>
+                <span>训练频率</span><b>新手一周练几次力量训练合适？</b><i aria-hidden="true">↗</i>
+              </button>
+              <button type="button" data-compose-prompt="深蹲时膝盖到底能不能超过脚尖？">
+                <span>动作误区</span><b>深蹲时膝盖到底能不能超过脚尖？</b><i aria-hidden="true">↗</i>
+              </button>
+              <button type="button" data-compose-prompt="力量训练后一定要喝蛋白粉吗？">
+                <span>基础饮食</span><b>力量训练后一定要喝蛋白粉吗？</b><i aria-hidden="true">↗</i>
+              </button>
+              <button type="button" data-compose-prompt="帮我比较两个互相矛盾的健身说法。">
+                <span>观点核验</span><b>帮我比较两个互相矛盾的健身说法。</b><i aria-hidden="true">↗</i>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="view view--answer"
+          data-view="answer"
+          aria-labelledby="answer-question"
+          hidden
+          inert
+        >
+          <article class="transcript">
+            <header class="question">
+              <p class="eyebrow">QUESTION / 01</p>
+              <h1 id="answer-question">新手一周练几次力量训练合适？</h1>
+            </header>
+
+            <section class="answer" aria-labelledby="answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / VERIFIED RESPONSE</p>
+                  <h2 id="answer-title">先从能稳定恢复的频率开始</h2>
+                </div>
+                <span class="evidence"><i aria-hidden="true"></i>知识库依据</span>
+              </header>
+
+              <p class="answer__lead">
+                大多数新手从每周 2–3 次全身力量训练开始更容易坚持，也更方便观察恢复情况。
+              </p>
+
+              <div class="answer__body">
+                <section>
+                  <h3>为什么是 2–3 次</h3>
+                  <p>
+                    刚开始训练时，动作学习和恢复能力比堆训练次数更重要。每周两次已经能让主要肌群得到规律刺激；恢复良好、时间充足时，可以增加到三次。
+                  </p>
+                </section>
+                <section>
+                  <h3>怎么开始</h3>
+                  <ul>
+                    <li>每次覆盖推、拉、蹲、髋和核心等基础动作。</li>
+                    <li>相邻训练日尽量留出至少一天恢复。</li>
+                    <li>先记录完成度、疲劳和动作稳定性，再决定是否增加训练量。</li>
+                  </ul>
+                </section>
+                <section>
+                  <h3>什么时候需要调整</h3>
+                  <p>
+                    如果连续几次训练都明显乏力、睡眠变差或同一部位疼痛，不要只靠意志加练。先减少训练量并检查动作；持续疼痛需要寻求专业评估。
+                  </p>
+                </section>
+              </div>
+
+              <div class="sources">
+                <button
+                  type="button"
+                  class="sources__toggle"
+                  data-source-toggle
+                  aria-expanded="false"
+                  aria-controls="source-list"
+                >
+                  <span>SOURCES / 02</span><span data-source-label>展开</span>
+                </button>
+                <div id="source-list" class="sources__list" data-source-list hidden>
+                  <article>
+                    <span>演示来源 · 知识库</span>
+                    <h3>新手抗阻训练频率基础条目</h3>
+                    <p>野性力量内部演示条目 · 版本 0.1</p>
+                    <code>原始链接：正式知识库接入后提供</code>
+                  </article>
+                  <article>
+                    <span>演示来源 · 指南</span>
+                    <h3>成年人肌力活动频率摘要</h3>
+                    <p>公开指南的界面演示摘要 · 不作为当前正式证据</p>
+                    <code>原始链接：正式知识库接入后提供</code>
+                  </article>
+                </div>
+              </div>
+
+              <div class="answer-actions" aria-label="回答操作">
+                <button type="button" data-answer-action="回答内容已复制">复制</button>
+                <button type="button" data-answer-action="已显示重新生成反馈">重新生成</button>
+                <button type="button" data-answer-action="感谢你的反馈">有帮助</button>
+                <button type="button" data-answer-action="已记录需要改进">需改进</button>
+              </div>
+            </section>
+          </article>
+        </section>
+
+        <div class="composer-wrap">
+          <form class="composer" data-chat-form novalidate>
+            <label for="chat-input">问阿野</label>
+            <textarea
+              id="chat-input"
+              data-chat-input
+              rows="1"
+              placeholder="问一个健身问题，或粘贴两个矛盾说法"
+              aria-describedby="composer-help composer-error"
+            ></textarea>
+            <button type="submit" data-send-button aria-label="发送问题">
+              <span>发送</span><i aria-hidden="true">↗</i>
+            </button>
+          </form>
+          <div class="composer-meta">
+            <p id="composer-help">
+              Enter 发送 · Shift+Enter 换行 · 阿野会区分知识库、实时来源与模型补充
+            </p>
+            <p id="composer-error" data-input-error role="alert"></p>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <p class="sr-only" data-live-region aria-live="polite"></p>
+    <noscript>
+      <p class="noscript-note">JavaScript 未启用；你仍可查看欢迎页，交互演示暂不可用。</p>
+    </noscript>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
