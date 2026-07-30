@@ -108,6 +108,14 @@ function installReferenceLoaderStyles(doc) {
       stroke: #75604d !important;
       stroke-opacity: 0.62;
     }
+    [data-wild-force-loader-frame]::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      border: 1px solid rgba(117, 96, 77, 0.22);
+    }
     [data-wild-force-loader-frame]::before {
       content: '';
       position: absolute;
@@ -116,7 +124,7 @@ function installReferenceLoaderStyles(doc) {
       padding: 2px;
       pointer-events: none;
       background: conic-gradient(
-        from 0deg,
+        from var(--wf-loader-angle),
         transparent 0 78%,
         rgba(117, 96, 77, 0.7) 87%,
         #d9542b 94%,
@@ -154,11 +162,16 @@ function installReferenceLoaderStyles(doc) {
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
     }
+    @property --wf-loader-angle {
+      syntax: '<angle>';
+      inherits: false;
+      initial-value: -105deg;
+    }
     @keyframes wf-loader-trace {
-      0% { opacity: 0; transform: rotate(-105deg); }
+      0% { opacity: 0; --wf-loader-angle: -105deg; }
       22% { opacity: 0.32; }
       82% { opacity: 0.58; }
-      100% { opacity: 0; transform: rotate(250deg); }
+      100% { opacity: 0; --wf-loader-angle: 250deg; }
     }
     @keyframes wf-loader-gather {
       0% { opacity: 0.22; letter-spacing: -0.04em; transform: scaleX(0.68); }
@@ -369,4 +382,3 @@ Expected: 全部退出码为 0，且 `original.html` 哈希仍为固定值。
 git add docs/qa/2026-07-30-login-prototypes-acceptance.md
 git commit -m "docs: record Wild Force loader acceptance"
 ```
-

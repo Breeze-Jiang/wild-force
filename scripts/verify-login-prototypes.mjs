@@ -163,6 +163,24 @@ assert.match(accessGateTag, /\bhidden\b/, 'A 版登录门没有在首屏隐藏')
 for (const expectedHook of ['#header-logo', '#header-talk', '#s1-cta > a', 'WILD FORCE']) {
   assert.ok(loginAJs.includes(expectedHook), `A 版缺少源码入口接管：${expectedHook}`);
 }
+for (const expectedLoaderContract of [
+  'applyReferenceLoaderBrand',
+  'data-wild-force-loader-style',
+  'data-wild-force-loader-root',
+  '.pl-slot-strip',
+  'AWAKEN',
+  'THE FORCE',
+]) {
+  assert.ok(
+    loginAJs.includes(expectedLoaderContract),
+    `A 版缺少品牌加载契约：${expectedLoaderContract}`,
+  );
+}
+assert.match(
+  loginAJs,
+  /prefers-reduced-motion:\s*reduce/,
+  'A 版品牌加载增强缺少低动效降级',
+);
 assert.match(loginAJs, /preventDefault\(\)/, 'A 版没有阻止源码 CTA 导航离开登录流程');
 assert.match(loginAJs, /MutationObserver/, 'A 版没有等待原页面异步挂载品牌节点');
 assert.match(loginAJs, /referenceStage\.inert = true/, 'A 版登录时没有彻底禁用原页面焦点');
