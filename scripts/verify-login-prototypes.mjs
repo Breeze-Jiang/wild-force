@@ -293,6 +293,7 @@ for (const [pattern, message] of [
   [/breathDisplacement:\s*0\.012/, '落地页运动配置没有对齐呼吸位移'],
   [/function setActive\(/, '狼头渲染器缺少暂停接口'],
   [/function syncMotionPreference\(/, '狼头渲染器没有响应动态低动效或移动布局'],
+  [/const hardStatic = options\.forceStatic/, '狼头渲染器没有区分永久静态与可恢复媒体降级'],
   [/const ready = new Promise/, '狼头渲染器缺少纹理就绪信号'],
 ]) {
   assert.match(wolfStage, pattern, message);

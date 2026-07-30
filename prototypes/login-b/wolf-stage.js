@@ -185,12 +185,16 @@ export function createWolfStage(canvas, options = {}) {
     settleReady('static');
   }
 
-  const forceStatic =
-    options.forceStatic || reduceMotion.matches || mobileLayout.matches || !canvas || !host || !rendererLabel;
-  if (forceStatic) {
+  const hardStatic = options.forceStatic || !canvas || !host || !rendererLabel;
+  if (hardStatic) {
     setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
     settleReady('static');
     return { ready, pulse, setActive, destroy };
+  }
+
+  mediaForcedStatic = reduceMotion.matches || mobileLayout.matches;
+  if (mediaForcedStatic) {
+    setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
   }
 
   try {
