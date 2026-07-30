@@ -11,6 +11,11 @@ export function createAuthDemo(root, options = {}) {
 
   const onEnter = options.onEnter ?? (() => {});
   const onPulse = options.onPulse ?? (() => {});
+  const initialAuthKind = options.initialAuthKind === 'code' ? 'code' : 'password';
+  const entryLabel =
+    typeof options.entryLabel === 'string' && options.entryLabel.trim()
+      ? options.entryLabel.trim()
+      : null;
   const timers = new Set();
   const listeners = [];
 
@@ -38,7 +43,7 @@ export function createAuthDemo(root, options = {}) {
   const state = {
     intent: 'login',
     identityKind: 'email',
-    authKind: 'password',
+    authKind: initialAuthKind,
     view: 'form',
     status: 'idle',
     destroyed: false,
@@ -142,11 +147,11 @@ export function createAuthDemo(root, options = {}) {
     } else if (isRegister) {
       formTitle.textContent = '白名单注册';
       formIndex.textContent = 'REGISTER / 01';
-      submitLabel.textContent = '验证资格并注册';
+      submitLabel.textContent = entryLabel ?? '验证资格并注册';
     } else {
       formTitle.textContent = '进入阿野';
       formIndex.textContent = 'SIGN IN / 01';
-      submitLabel.textContent = '验证并进入';
+      submitLabel.textContent = entryLabel ?? '验证并进入';
     }
   }
 

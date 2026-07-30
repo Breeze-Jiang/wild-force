@@ -98,6 +98,8 @@ assert.doesNotMatch(
   /\b(fetch|XMLHttpRequest|localStorage|sessionStorage|indexedDB)\b/,
   '模拟认证不应发送请求或持久化凭证',
 );
+assert.match(sharedAuth, /options\.initialAuthKind/, '共享认证不支持 A 版验证码默认路径');
+assert.match(sharedAuth, /options\.entryLabel/, '共享认证不支持 A 版稳定主按钮文案');
 assert.match(loginAHtml, /original\.html/, 'A 版没有接入完整原页面');
 const referenceStageTag = loginAHtml.match(/<iframe[\s\S]*?>/)?.[0] ?? '';
 const accessGateTag = loginAHtml.match(/<main[\s\S]*?id="access-gate"[\s\S]*?>/)?.[0] ?? '';
