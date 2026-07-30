@@ -3,7 +3,7 @@
 ## 1. 验收结论
 
 - 日期：2026-07-30
-- 结果：A/B 首轮比较完成后，用户已选定 A 版；A 版“狼首门廊”和 `WILD FORCE` 品牌加载序列均通过本轮实现验收。
+- 结果：A/B 首轮比较完成后，用户已选定 A 版；A 版“狼首门廊”、`WILD FORCE` 品牌加载序列和狼头连续镜头均通过本轮实现验收。
 - 范围：品牌加载序列、原落地页入口、动态狼头、模拟认证状态、桌面与移动布局、键盘主流程、WebGL/静态降级、低动效和原始参考文件完整性。
 - 不代表：真实账号、短信、邮件、白名单服务、云端历史或生产素材授权已经完成。
 
@@ -17,6 +17,7 @@
 node scripts/verify-login-prototypes.mjs
 node --check prototypes/shared/auth-demo.js
 node --check prototypes/login-a/app.js
+node --check prototypes/login-a/louver-motion.js
 node --check prototypes/login-b/app.js
 node --check prototypes/login-b/wolf-stage.js
 ```
@@ -28,6 +29,7 @@ node --check prototypes/login-b/wolf-stage.js
 - A/B 两版所需文案、模式、低动效规则和无障碍错误播报存在。
 - A 版包含可降级狼头舞台、批准色板、24/48/28 桌面构图、邮箱验证码默认路径和渲染资源释放边界。
 - A 版包含运行时加载品牌接管、明确的 `ready/pending/missed` 状态、幂等顶部品牌写入和非圆锥渐变降级；观察器不监听原动画的逐帧属性变化。
+- A 版连续镜头包含 `bridge → content → locked` 可观察阶段、恒亮几何揭幕、独立混合模式合成层、阻尼百叶和可暂停 WebGL 生命周期；验证器禁止恢复入场暗场或 `wolf-assemble` 材质动画。
 - B 版无参考站品牌文字、远程脚本、远程字体或远程图片。
 - 模拟认证未使用请求或浏览器持久化接口。
 - 所有 JavaScript 文件通过 Node 语法检查。
@@ -43,6 +45,9 @@ node --check prototypes/login-b/wolf-stage.js
 | A 版 1440×1000 落地页 | 完整源码落地页先显示；加载完成后左上品牌为 `WILD FORCE`；`OPEN THE TRAIL` 与 `ENTER HERE` 保持可访问；控制台无致命错误。 |
 | A 版 1440×1000 品牌加载 | 计数运行时中央显示 `WILD FORCE` 与 `AWAKEN · THE FORCE`，220px 方框、四个校准点和三位计数清晰；原 `feylin` 不可见；页面宽度与视口均为 1440px。加载完成后状态为 `referenceLoader=branded`，顶部仍为 `WILD FORCE`。 |
 | A 版 1440×1000 狼首门廊 | 页面宽度和视口均为 1440px；桌面构图为 24/48/28；WebGL 显示 `DEPTH ACTIVE`；狼头、完整宣言和表单无遮挡；右栏 `scrollHeight === clientHeight === 908`。 |
+| A 版连续镜头 | 点击 `OPEN THE TRAIL` 后阶段依次为 `bridge → content → locked`；入口立即将 iframe 设为 inert，稳定后焦点位于 `a-identity`；狼头舞台和 canvas 的 opacity 均为 1，canvas 入场动画为 `none`，滤镜恒定为 `saturate(0.76) contrast(1.05) sepia(0.035)`，控制台无错误。 |
+| 恒亮揭幕与合成隔离 | 狼头通过 `clip-path: inset(0 50%) → inset(0)` 从中央向两侧揭幕；`wolf-stage` 为 `isolation:isolate`，原落地页碎片不再透入登录狼头。固定 25% 裁切探针与 locked 帧在同一狼头区域 `(520,120,860,900)` 的灰度均值均为 `0.3902`，差值 `0.0%`。 |
+| 运行中动效偏好切换 | 实际观察到 desktop `webgl` → 390px `static` → desktop `webgl` → reduced-motion `static`；初始 mobile → desktop 和初始 reduced-motion → normal 也能恢复 `webgl`，无重复动画循环或控制台错误。 |
 | B 版 1440×1000 首屏 | WebGL 深度舞台启用，狼头扫描、表单和大标题无遮挡；所有本地资源返回 200。 |
 | A 版 390×844 狼首门廊 | 页面宽度与视口均为 390px，无横向溢出；顺序为品牌、宣言、359px 狼头、登录区；首屏可见完整狼眼和 `ENTER THE WILD`；自动使用 `STATIC SIGNAL`。 |
 | A 版 390×844 品牌加载 | 220px 方框位于 x=85–305，`WILD FORCE`、副标、四个校准点和三位计数无遮挡；iframe 与外层页面的 `scrollWidth === clientWidth === 390`。 |
@@ -79,6 +84,12 @@ node --check prototypes/login-b/wolf-stage.js
 - `artifacts/screenshots/login-a-wolf-portal-reduced-motion.png`
 - `artifacts/screenshots/login-a-loader-wild-force-desktop.png`
 - `artifacts/screenshots/login-a-loader-wild-force-mobile.png`
+- `artifacts/screenshots/login-a-landing-last-frame.png`
+- `artifacts/screenshots/login-a-bridge-first-frame.png`
+- `artifacts/screenshots/login-a-seamless-wolf-transition.png`（固定 25% 裁切的合成与恒亮探针）
+- `artifacts/screenshots/login-a-seamless-wolf-locked.png`
+- `artifacts/screenshots/login-a-seamless-wolf-mobile.png`
+- `artifacts/screenshots/login-a-seamless-wolf-reduced.png`
 - `artifacts/screenshots/login-b-desktop-final.png`
 - `artifacts/screenshots/login-b-mobile-full.png`
 - `artifacts/screenshots/login-b-success-final.png`

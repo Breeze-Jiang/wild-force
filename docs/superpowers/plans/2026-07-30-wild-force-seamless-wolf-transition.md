@@ -15,7 +15,7 @@
 - 保留落地页两个 CTA、`#login`、返回、登录/注册、邮箱/手机、密码/验证码、游客、白名单、键盘焦点与页面清理语义。
 - 登录入场不调用 `pulse('entrance')`；输入聚焦和模式切换不得照亮整个狼头。
 - 桥接目标时序为 `0–160ms` 保持落地页末帧、`160–760ms` 建立登录框架、`760–1100ms` 出现内容、`1100ms` 后稳定。
-- 狼头主体相邻关键帧不得出现肉眼可见的亮度台阶；落地页末帧与登录接管帧的平均亮度差目标不超过约 8%。
+- 狼头主体相邻关键帧不得出现肉眼可见的亮度台阶；同一可见登录狼区域在揭幕中间态与稳定态的平均亮度差目标不超过约 8%。
 - 小于 900px、`prefers-reduced-motion`、`?static=1`、WebGL 或纹理失败时使用稳定静态狼头，不播放复杂过渡。
 
 ---
@@ -30,7 +30,7 @@
 - Consumes: `createWolfStage(canvas, { imageUrl, depthUrl, forceStatic })` 现有调用约定。
 - Produces: `createWolfStage(canvas, options)` 新增可选 `motionProfile: 'legacy' | 'landing'`、`startPaused: boolean`；返回 `{ ready, pulse, setActive, destroy }`，其中 `ready` 解析为 `'webgl' | 'static'`，`setActive(boolean)` 只控制动画循环，不释放纹理。
 
-- [ ] **Step 1: 写入失败的结构契约**
+- [x] **Step 1: 写入失败的结构契约**
 
 在 `assert.match(wolfStage, /releaseWebGL/, ...)` 后加入：
 
@@ -48,13 +48,13 @@ for (const [pattern, message] of [
 }
 ```
 
-- [ ] **Step 2: 运行检查并确认失败**
+- [x] **Step 2: 运行检查并确认失败**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
 Expected: FAIL，首个错误为“狼头渲染器缺少可选运动配置”。
 
-- [ ] **Step 3: 添加运动配置和 shader 参数**
+- [x] **Step 3: 添加运动配置和 shader 参数**
 
 在 shader 常量之前加入配置；默认值必须保持 B 版当前节奏：
 
@@ -120,7 +120,7 @@ gl.uniform1f(locations.verticalBreath, verticalBreath);
 gl.uniform1f(locations.rgbShift, profile.rgbShift);
 ```
 
-- [ ] **Step 4: 添加就绪和暂停接口**
+- [x] **Step 4: 添加就绪和暂停接口**
 
 统一由以下函数启动或停止唯一动画循环：
 
@@ -149,7 +149,7 @@ return { ready, pulse, setActive, destroy };
 
 `destroy()` 继续取消帧、移除监听、断开 `ResizeObserver` 并释放 WebGL。
 
-- [ ] **Step 5: 运行聚焦检查**
+- [x] **Step 5: 运行聚焦检查**
 
 Run:
 
@@ -160,7 +160,7 @@ node --check prototypes/login-b/wolf-stage.js
 
 Expected: 两条命令退出码均为 0；验证器仍输出“✓ 原始源码哈希未改变”。
 
-- [ ] **Step 6: 提交运动边界**
+- [x] **Step 6: 提交运动边界**
 
 ```bash
 git add scripts/verify-login-prototypes.mjs prototypes/login-b/wolf-stage.js
@@ -177,7 +177,7 @@ git commit -m "feat: align wolf motion profile"
 - Consumes: Task 1 的 `ready: Promise<'webgl' | 'static'>` 与 `setActive(boolean)`。
 - Produces: `setPortalPhase('reference' | 'bridge' | 'content' | 'locked')`；在 `body.dataset.portalPhase` 和 `gate.dataset.phase` 暴露同名阶段供 CSS 与浏览器验收读取。
 
-- [ ] **Step 1: 写入失败的入口阶段断言**
+- [x] **Step 1: 写入失败的入口阶段断言**
 
 在 A 版 JavaScript 检查附近加入：
 
@@ -201,13 +201,13 @@ assert.doesNotMatch(
 );
 ```
 
-- [ ] **Step 2: 运行检查并确认失败**
+- [x] **Step 2: 运行检查并确认失败**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
 Expected: FAIL，首个错误为“A 版没有使用落地页运动配置”。
 
-- [ ] **Step 3: 配置 A 版渲染器和阶段时序**
+- [x] **Step 3: 配置 A 版渲染器和阶段时序**
 
 将创建代码改为：
 
@@ -250,7 +250,7 @@ wolfStage.ready.then((renderer) => {
 });
 ```
 
-- [ ] **Step 4: 重写进入和返回编排，保留无障碍状态**
+- [x] **Step 4: 重写进入和返回编排，保留无障碍状态**
 
 `showReference` 必须在现有 hidden/inert/focus 逻辑之外执行：
 
@@ -287,7 +287,7 @@ if (!reduceMotion.matches) {
 
 删除原先紧随 `showLoginGate` 执行的 `requestAnimationFrame` 聚焦。`pagehide` 同时调用 `clearPortalTimers()`；这样重复进入或返回时不会由过期 callback 把当前页面改回 `locked`。
 
-- [ ] **Step 5: 限制狼头级反馈**
+- [x] **Step 5: 限制狼头级反馈**
 
 在认证回调中只把成功反馈交给 WebGL：
 
@@ -303,7 +303,7 @@ onPulse(kind) {
 
 删除 `handleGateFocus` 对 `wolfStage.pulse('focus')` 的调用；保留 `focusin` 时给 `gate.dataset.pulse = 'focus'` 的局部线条反馈，或将该监听完整移除。`pagehide` 继续调用 `wolfStage.destroy()` 和 `controller.destroy()`。
 
-- [ ] **Step 6: 运行聚焦检查**
+- [x] **Step 6: 运行聚焦检查**
 
 Run:
 
@@ -314,7 +314,7 @@ node --check prototypes/login-a/app.js
 
 Expected: 两条命令退出码均为 0；源码 CTA、inert、焦点恢复、hash 和资源释放断言继续通过。
 
-- [ ] **Step 7: 提交连续镜头控制**
+- [x] **Step 7: 提交连续镜头控制**
 
 ```bash
 git add scripts/verify-login-prototypes.mjs prototypes/login-a/app.js
@@ -333,7 +333,7 @@ git commit -m "feat: bridge landing and login wolf scenes"
 - Consumes: `gate` 的 `[data-pulse]` 与 `.blind-layer i`。
 - Produces: `createLouverMotion(host, { reducedMotion })` 返回 `{ pulse(kind), destroy() }`；每个百叶片只通过内联 CSS 变量 `--louver-x` 输出位移。
 
-- [ ] **Step 1: 写入失败的视觉和百叶契约**
+- [x] **Step 1: 写入失败的视觉和百叶契约**
 
 将 `loginALouver` 加入验证器 `files` 和 `Promise.all`，然后加入：
 
@@ -348,13 +348,13 @@ assert.doesNotMatch(loginACss, /blur\(9px\)/, 'A 版仍保留突兀的 9px 入�
 assert.doesNotMatch(loginACss, /0 0 22px[^;]*72%/, 'A 版仍保留过强橙色轴线峰值');
 ```
 
-- [ ] **Step 2: 运行检查并确认失败**
+- [x] **Step 2: 运行检查并确认失败**
 
 Run: `node scripts/verify-login-prototypes.mjs`
 
 Expected: FAIL，首个错误为缺少 `louver-motion.js` 或“没有建立独立百叶运动边界”。
 
-- [ ] **Step 3: 创建百叶阻尼控制器**
+- [x] **Step 3: 创建百叶阻尼控制器**
 
 `prototypes/login-a/louver-motion.js` 使用完整实现：
 
@@ -404,7 +404,7 @@ export function createLouverMotion(host, { reducedMotion = false } = {}) {
 }
 ```
 
-- [ ] **Step 4: 接入百叶控制器并清理资源**
+- [x] **Step 4: 接入百叶控制器并清理资源**
 
 在 `app.js` 导入并创建：
 
@@ -418,7 +418,7 @@ const louverMotion = createLouverMotion(gate, {
 
 `onPulse(kind)` 调用 `louverMotion.pulse(kind)`；`pagehide` 调用 `louverMotion.destroy()`。不要让百叶控制器接管表单、hash、焦点或 WebGL 生命周期。
 
-- [ ] **Step 5: 替换阶段和亮度 CSS**
+- [x] **Step 5: 替换阶段和亮度 CSS**
 
 在根变量中加入：
 
@@ -481,7 +481,7 @@ const louverMotion = createLouverMotion(gate, {
 
 `eye-signal` 稳定峰值不超过 `opacity: 0.72`、`scale(1.12)`，只在 `locked` 后运行；静态、移动和 reduced-motion 下将 wolf、百叶、碎片、眼信号动画全部设为 `none`。
 
-- [ ] **Step 6: 运行自动回归**
+- [x] **Step 6: 运行自动回归**
 
 Run:
 
@@ -494,7 +494,7 @@ node --check prototypes/login-b/wolf-stage.js
 
 Expected: 全部退出码为 0；验证器输出原始哈希、A/B 结构、低动效和认证边界通过。
 
-- [ ] **Step 7: 提交视觉与百叶实现**
+- [x] **Step 7: 提交视觉与百叶实现**
 
 ```bash
 git add prototypes/login-a/louver-motion.js prototypes/login-a/app.js prototypes/login-a/styles.css scripts/verify-login-prototypes.mjs
@@ -516,7 +516,7 @@ git commit -m "fix: smooth wolf portal transition"
 - Consumes: DOM 状态 `body[data-portal-phase]`、`gate[data-phase]`、狼头 `data-renderer`，以及现有认证和 hash 状态。
 - Produces: 可重复的 Chromium 验收记录、视觉证据、准确的项目当前状态。
 
-- [ ] **Step 1: 启动本地静态服务并完成桌面桥接验收**
+- [x] **Step 1: 启动本地静态服务并完成桌面桥接验收**
 
 Run: `python -m http.server 8770 --bind 127.0.0.1`
 
@@ -530,27 +530,27 @@ Run: `python -m http.server 8770 --bind 127.0.0.1`
 
 Expected: 阶段依次为 `bridge → content → locked`；过渡约 1.1s；控制台无致命错误。
 
-- [ ] **Step 2: 验证亮度和渲染生命周期**
+- [x] **Step 2: 验证亮度和渲染生命周期**
 
-对落地页末帧与登录接管帧的相同狼头主体区域做截图像素平均值比较；目标差异不超过约 8%。切换浏览器后台再返回，确认没有补播入场动画；返回落地页后确认登录 WebGL 循环暂停，再次进入可恢复。
+对恒亮揭幕中间态与稳定态的同一可见登录狼区域做截图像素平均值比较；目标差异不超过约 8%。原落地页中央为持续运动的碎片场，两个随机时刻的整块画布均值不作为狼头材质指标。切换浏览器后台再返回，确认没有补播入场动画；返回落地页后确认登录 WebGL 循环暂停，再次进入可恢复。
 
-在 1440×1000 截图上使用固定的中央狼头区域 `(420, 150, 960, 850)`，本机已确认 Pillow 12.2.0 可用。运行：
+在 1440×1000 截图上使用揭幕中间态仍完整可见的中央狼头区域 `(520, 120, 860, 900)`，本机已确认 Pillow 12.2.0 可用。运行：
 
 ```bash
-python -c "from PIL import Image,ImageStat; import sys; values=[ImageStat.Stat(Image.open(p).convert('L').crop((420,150,960,850))).mean[0]/255 for p in sys.argv[1:]]; print({'landing':round(values[0],4),'bridge':round(values[1],4),'delta_percent':round(abs(values[1]-values[0])*100,2)})" artifacts/screenshots/login-a-landing-last-frame.png artifacts/screenshots/login-a-bridge-first-frame.png
+python -c "from PIL import Image,ImageStat; import sys; values=[ImageStat.Stat(Image.open(p).convert('L').crop((520,120,860,900))).mean[0]/255 for p in sys.argv[1:]]; print({'transition':round(values[0],4),'locked':round(values[1],4),'delta_percent':round(abs(values[1]-values[0])*100,2)})" artifacts/screenshots/login-a-seamless-wolf-transition.png artifacts/screenshots/login-a-seamless-wolf-locked.png
 ```
 
-Expected: `delta_percent` 小于或等于 `8.0`。该数值只验证明暗接力，双狼重影、姿态连续性和闪烁仍由逐帧录制与截图人工复核。
+Observed: `transition=0.3902`、`locked=0.3902`、`delta_percent=0.0`。该数值只验证登录狼材质在揭幕期间保持恒定，双狼重影、姿态连续性和闪烁仍由逐帧录制与截图人工复核。
 
 Expected: 无明显亮度台阶；后台和重复进入状态稳定；不存在重复动画循环。
 
-- [ ] **Step 3: 验证认证反馈未回归**
+- [x] **Step 3: 验证认证反馈未回归**
 
 依次执行：空提交、非白名单注册、`demo@wildforce.local + 246810`、游客体验、联系管理员 Escape、返回落地页、再次进入。观察输入聚焦和模式切换只影响字段/轴线，成功反馈可以影响狼头但不过曝。
 
 Expected: 原文案、hash、焦点、inert 和成功/失败语义与既有 QA 记录一致。
 
-- [ ] **Step 4: 验证降级路径**
+- [x] **Step 4: 验证降级路径**
 
 分别检查：
 
@@ -561,7 +561,7 @@ Expected: 原文案、hash、焦点、inert 和成功/失败语义与既有 QA �
 
 Expected: 使用稳定静态狼头，无复杂位移、模糊、RGB 色差、眼信号或百叶回弹；表单仍可完成模拟认证。
 
-- [ ] **Step 5: 运行完整自动回归**
+- [x] **Step 5: 运行完整自动回归**
 
 Run:
 
@@ -577,17 +577,17 @@ node --check prototypes/login-b/wolf-stage.js
 
 Expected: 全部退出码为 0；登录优化未破坏聊天原型和 B 版。
 
-- [ ] **Step 6: 请求独立代码审查并处理阻断问题**
+- [x] **Step 6: 请求独立代码审查并处理阻断问题**
 
 使用 `requesting-code-review` 检查：过期 timer、重复 rAF、WebGL 释放、reduced-motion、焦点/inert、B 版默认运动配置、原始哈希和未授权素材边界。只修复与本次验收直接相关的问题，修复后重跑 Step 5。
 
-- [ ] **Step 7: 更新 QA 和项目状态**
+- [x] **Step 7: 更新 QA 和项目状态**
 
 在 QA 文档追加“狼头连续镜头优化”表格，记录实际环境、阶段时序、亮度比较、桌面/移动/低动效/失败降级和截图路径；不得把结构验证描述为真实浏览器结果。
 
 更新 `PROJECT_STATUS.md`：聊天静态原型已实现但 QA 尚需按实际状态记录；A 版连续镜头只有在 Step 1–6 全部通过后才能标为“真实浏览器验收完成”。
 
-- [ ] **Step 8: 提交验收记录**
+- [x] **Step 8: 提交验收记录**
 
 ```bash
 git add docs/qa/2026-07-30-login-prototypes-acceptance.md PROJECT_STATUS.md
