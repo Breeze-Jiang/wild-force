@@ -4,7 +4,7 @@
 
 **Goal:** Build two locally runnable, visually comparable login prototypes for 野性力量: an original-source wrapper and an independently reconstructed version.
 
-**Architecture:** Both prototypes are static HTML/CSS/JavaScript so visual selection does not prematurely lock the production stack. They share one dependency-free demo-auth controller and differ only in presentation: A reveals the untouched bundled reference page, while B owns its rendering and uses a small isolated WebGL wolf stage with a static fallback.
+**Architecture:** Both prototypes are static HTML/CSS/JavaScript so visual selection does not prematurely lock the production stack. They share one dependency-free demo-auth controller and differ only in presentation: A opens on the untouched bundled reference page and routes its stable CTAs into the login gate, while B owns its rendering and uses a small isolated WebGL wolf stage with a static fallback.
 
 **Tech Stack:** HTML5, CSS, browser ES modules, WebGL 1, Node.js 24 standard library, Python 3 static server, agent-browser 0.31.1.
 
@@ -127,15 +127,15 @@ Registration with a non-whitelisted identity returns `该账号尚未获得内�
 
 **Interfaces:**
 - Consumes: `../shared/auth-demo.js`, `./original.html`.
-- Produces: a full-screen login gate whose `onEnter` reveals the untouched original page.
+- Produces: an untouched original landing page whose `OPEN THE TRAIL` and `ENTER HERE` controls open a full-screen login gate; `onEnter` restores the source page.
 
 - [x] **Step 1: Create semantic page structure**
 
 `index.html` must include:
 
 ```html
-<iframe class="reference-stage" src="./original.html" title="参考源码完整页面"></iframe>
-<main class="access-gate" data-auth-demo aria-label="野性力量内测入口">
+<iframe class="reference-stage" src="./original.html" title="参考源码完整页面" tabindex="0"></iframe>
+<main class="access-gate" data-auth-demo aria-label="野性力量内测入口" hidden inert>
   <header class="top-rail">...</header>
   <section class="manifesto">...</section>
   <section class="reveal-slit" aria-hidden="true">...</section>
@@ -152,7 +152,7 @@ Use a four-rail CSS grid, `1px solid var(--line)` separators, an oversized `clam
 
 - [x] **Step 3: Connect shared auth and exit choreography**
 
-`app.js` calls `createAuthDemo`. `onPulse` toggles a short `data-pulse` attribute. `onEnter` sets `data-state="leaving"`; CSS collapses alternating horizontal bands, then the script marks the gate hidden and enables iframe pointer interaction. Reduced motion skips the collapse and reveals immediately.
+`app.js` calls `createAuthDemo`. After the same-origin iframe mounts, it changes only the runtime `#header-logo` text to `WILD FORCE` and captures `#s1-cta > a` / `#header-talk` before their original `/contact` navigation. Those CTAs disable iframe interaction and show the gate. `onPulse` toggles a short `data-pulse` attribute. `onEnter` sets `data-state="leaving"`; CSS collapses alternating horizontal bands, then the script hides the gate and restores iframe interaction. Reduced motion skips the collapse and restores immediately.
 
 - [x] **Step 4: Check original integrity**
 

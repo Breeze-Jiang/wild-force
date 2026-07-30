@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light" />
     <meta
       name="description"
-      content="野性力量登录页 A 版：保留参考源码并加入同风格内测入口。"
+      content="野性力量登录页 A 版：从参考源码落地页进入同风格内测登录。"
     />
     <title>野性力量 · A 版原作接入</title>
     <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml" />
@@ -18,16 +18,18 @@
       class="reference-stage"
       src="./original.html"
       title="参考源码完整页面"
-      tabindex="-1"
-      aria-hidden="true"
+      tabindex="0"
     ></iframe>
 
     <main
       id="access-gate"
       class="access-gate"
       data-auth-demo
-      data-state="locked"
+      data-state="closed"
       aria-label="野性力量内测入口"
+      aria-hidden="true"
+      inert
+      hidden
     >
       <header class="top-rail">
         <a class="brand-lockup" href="./" aria-label="野性力量登录页 A 版">
@@ -190,7 +192,7 @@
     </main>
 
     <button id="return-to-gate" class="return-to-gate" type="button" hidden>
-      返回登录页 A
+      返回落地页 A
     </button>
 
     <script type="module" src="./app.js"></script>

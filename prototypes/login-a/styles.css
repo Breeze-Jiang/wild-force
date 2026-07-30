@@ -66,7 +66,7 @@ button:disabled {
   height: 100%;
   border: 0;
   background: var(--white);
-  pointer-events: none;
+  pointer-events: auto;
 }
 
 .access-gate {
@@ -963,6 +963,16 @@ button:disabled {
 
   .rail-index {
     padding-inline: 16px;
+  }
+
+  body[data-view="login"] .return-to-gate {
+    top: 8px;
+    right: 74px;
+    bottom: auto;
+    min-height: 40px;
+    padding-inline: 12px;
+    background: transparent;
+    box-shadow: 3px 3px 0 var(--energy);
   }
 
   .manifesto {

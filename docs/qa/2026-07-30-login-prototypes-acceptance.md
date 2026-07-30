@@ -34,18 +34,19 @@ node --check prototypes/login-b/wolf-stage.js
 
 | 场景 | 观察结果 |
 | --- | --- |
-| A 版 1440×1000 首屏 | 登录门完整；原页面仅在中央扫描窗显露；表单无遮挡；控制台无致命错误。 |
+| A 版 1440×1000 首屏 | 完整源码落地页先显示；左上品牌为 `WILD FORCE`；登录门和比较辅助按钮均隐藏；控制台无致命错误。 |
 | B 版 1440×1000 首屏 | WebGL 深度舞台启用，狼头扫描、表单和大标题无遮挡；所有本地资源返回 200。 |
-| A 版 390×844 | 页面宽度与视口均为 390px，无横向溢出；宣言、副文案、扫描窗和表单按顺序排列。 |
+| A 版 390×844 | 源码落地页先显示且 `OPEN THE TRAIL` 可操作；外层页面宽度与视口均为 390px；进入登录后无横向溢出。 |
 | B 版 390×844 | 页面宽度与视口均为 390px；自动使用静态狼图降级；主按钮和辅助操作完整可见。 |
 | 空提交 | 错误聚焦到身份字段，并显示“请输入邮箱或手机号”。 |
 | 非白名单注册 | 显示“该账号尚未获得内测资格，请联系管理员”。 |
 | 白名单手机号 + 验证码 | `13800138000` 与 `246810` 进入本地成功状态。 |
 | 邮箱 + 密码 | `demo@wildforce.local` 与六位演示密码进入本地成功状态。 |
-| 跳过登录 | A 版显露并可操作原页面；B 版进入明确的游客状态。 |
+| 源码 CTA | A 版 `OPEN THE TRAIL` 和 `ENTER HERE` 均阻止原 `/contact` 导航，并在当前地址显示登录门。 |
+| 跳过登录 | A 版退出登录门并恢复可操作原页面；B 版进入明确的游客状态。 |
 | 联系管理员 | 对话框可打开；Escape 可关闭并把焦点返回入口。 |
 | 键盘主流程 | 可从身份字段 Tab 到密码字段并用 Enter 提交；成功后焦点进入新状态。 |
-| 低动效 | B 版使用静态渲染；A 版跳过长退出过渡；认证功能不受影响。 |
+| 低动效 | B 版使用静态渲染；A 版登录完成后跳过长退出过渡；认证功能不受影响。 |
 | 强制静态 `?static=1` | B 版显示 `STATIC SIGNAL`，表单正常工作。 |
 
 ## 4. 本地视觉证据
@@ -53,6 +54,10 @@ node --check prototypes/login-b/wolf-stage.js
 以下文件保存在本机，但因参考源码和狼图的生产授权尚未确认，不提交到 Git：
 
 - `artifacts/screenshots/login-a-desktop.png`
+- `artifacts/screenshots/login-a-landing-first.png`
+- `artifacts/screenshots/login-a-gate-after-cta.png`
+- `artifacts/screenshots/login-a-landing-first-mobile.png`
+- `artifacts/screenshots/login-a-gate-after-cta-mobile.png`
 - `artifacts/screenshots/login-a-mobile-final.png`
 - `artifacts/screenshots/login-a-revealed.png`
 - `artifacts/screenshots/login-b-desktop-final.png`
