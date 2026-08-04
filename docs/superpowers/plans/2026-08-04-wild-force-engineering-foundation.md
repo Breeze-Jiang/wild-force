@@ -1540,7 +1540,7 @@ Observed automated-test counts must also be recorded: 2 unit tests, 3 integratio
 
 ## Delivery state
 
-The engineering foundation is implemented, focused checks passed and regression checks passed. The project is not release-ready and is not deployed. Authentication, database, chat, knowledge retrieval, model orchestration, provider credentials, domain, ICP filing, production resources and unresolved production asset authorization remain No-Go.
+The engineering foundation is implemented, focused checks passed and regression checks passed. The project is not release-ready and is not deployed. Authentication, database, chat, knowledge retrieval, model orchestration, provider credentials, domain, ICP filing and production resources remain No-Go.
 ````
 
 If any listed command did not actually run or did not exit `0`, omit the claim and keep the slice unproved instead of copying the expected text.
