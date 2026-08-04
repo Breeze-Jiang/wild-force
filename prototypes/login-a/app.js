@@ -1,6 +1,7 @@
 import { createAuthDemo } from '../shared/auth-demo.js';
 import { createWolfStage } from '../login-b/wolf-stage.js';
 import { createLouverMotion } from './louver-motion.js';
+import { createReferenceRuntimeController } from './reference-runtime.js';
 
 const gate = document.querySelector('#access-gate');
 const referenceStage = document.querySelector('#reference-stage');
@@ -9,17 +10,18 @@ const identityInput = gate.querySelector('[data-role="identity"]');
 const wolfCanvas = gate.querySelector('.wolf-canvas');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const mobileLayout = window.matchMedia('(max-width: 899px)');
-const staticMode = new URLSearchParams(window.location.search).has('static');
+const staticMode = new URLSearchParams(window.location.search).get('static') === '1';
 const timers = new Set();
 const portalTimers = new Set();
+const referenceRuntime = createReferenceRuntimeController(referenceStage);
 
-const wolfStage = createWolfStage(wolfCanvas, {
-  imageUrl: '../login-b/assets/wolf-desktop.png',
-  depthUrl: '../login-b/assets/wolf-depth-desktop.png',
-  forceStatic: staticMode,
-  motionProfile: 'landing',
-  startPaused: true,
-});
+// Preserve the HTML no-script safety state, then establish an invisible layout
+// before WebGL initialization so the first user click does not resize a 1×1 canvas.
+gate.hidden = false;
+
+let wolfStage = null;
+let wolfStageRuntimeCapable = false;
+let wolfStageGeneration = 0;
 const louverMotion = createLouverMotion(gate, {
   reducedMotion: reduceMotion.matches || mobileLayout.matches || staticMode,
 });
@@ -43,9 +45,28 @@ let referenceDocument = null;
 let brandObserver = null;
 let authCompleted = false;
 
-wolfStage.ready.then((renderer) => {
-  gate.dataset.wolfReady = renderer;
-});
+function prepareWolfStage(runtimeReady) {
+  if (wolfStage) return wolfStage;
+  const generation = ++wolfStageGeneration;
+  wolfStageRuntimeCapable = runtimeReady;
+  wolfStage = createWolfStage(wolfCanvas, {
+    imageUrl: '../login-b/assets/wolf-desktop.png',
+    depthUrl: '../login-b/assets/wolf-depth-desktop.png',
+    forceStatic: staticMode || !runtimeReady,
+    motionProfile: 'landing',
+    startPaused: true,
+  });
+  wolfStage.ready.then((renderer) => {
+    if (generation === wolfStageGeneration) gate.dataset.wolfReady = renderer;
+  });
+  return wolfStage;
+}
+
+function rebuildWolfStage(runtimeReady) {
+  wolfStage?.destroy();
+  wolfStage = null;
+  return prepareWolfStage(runtimeReady);
+}
 
 function later(callback, delay) {
   const timer = window.setTimeout(() => {
@@ -88,11 +109,19 @@ function setLoginHash(enabled) {
   window.history.replaceState(null, '', url);
 }
 
+function navigateToChat(mode) {
+  const normalizedMode = mode === 'account' ? 'account' : 'guest';
+  const url = new URL('../chat-a/', window.location.href);
+  url.searchParams.set('identity', normalizedMode);
+  url.hash = 'welcome';
+  window.location.assign(url);
+}
+
 function showReference({ focus = false, replay = false } = {}) {
   clearPortalTimers();
-  wolfStage.setActive(false);
+  wolfStage?.setActive(false);
+  referenceRuntime.resume();
   delete gate.dataset.shell;
-  gate.hidden = true;
   gate.inert = true;
   gate.setAttribute('aria-hidden', 'true');
   gate.dataset.state = 'closed';
@@ -118,7 +147,14 @@ function showLoginGate({ focus = true } = {}) {
   gate.hidden = false;
   gate.inert = false;
   gate.removeAttribute('aria-hidden');
+  const runtimeSuspended = referenceRuntime.suspend();
+  if (!wolfStage) prepareWolfStage(runtimeSuspended);
+  if (!runtimeSuspended) {
+    wolfStageRuntimeCapable = false;
+    wolfStage.degradeToStatic();
+  }
   const canBridge =
+    runtimeSuspended &&
     !reduceMotion.matches &&
     !mobileLayout.matches &&
     !staticMode &&
@@ -135,7 +171,8 @@ function showLoginGate({ focus = true } = {}) {
   returnButton.hidden = false;
   returnButton.dataset.destination = 'reference';
   returnButton.textContent = '返回落地页 A';
-  wolfStage.setActive(true);
+  wolfStage.setActive(runtimeSuspended);
+  gate.dataset.referenceRuntime = runtimeSuspended ? 'suspended' : 'static-fallback';
 
   if (!canBridge) {
     setPortalPhase('locked');
@@ -433,7 +470,7 @@ const controller = createAuthDemo(gate, {
   initialAuthKind: 'code',
   entryLabel: '进入阿野',
   onPulse(kind) {
-    if (kind === 'success') wolfStage.pulse(kind);
+    if (kind === 'success') wolfStage?.pulse(kind);
     louverMotion.pulse(kind);
     setGatePulse(kind);
   },
@@ -443,8 +480,7 @@ const controller = createAuthDemo(gate, {
     gate.dataset.state = 'leaving';
     const delay = reduceMotion.matches ? 0 : 1180;
     later(() => {
-      setLoginHash(false);
-      showReference({ focus: true, replay: true });
+      navigateToChat(payload.mode);
     }, delay);
   },
 });
@@ -457,6 +493,16 @@ function handleGateFocus(event) {
 gate.addEventListener('focusin', handleGateFocus);
 
 referenceStage.addEventListener('load', () => {
+  const runtimeReady = referenceRuntime.install();
+  if (runtimeReady && wolfStage && !wolfStageRuntimeCapable && !staticMode) {
+    rebuildWolfStage(true);
+  } else {
+    prepareWolfStage(runtimeReady);
+  }
+  if (!runtimeReady) {
+    wolfStageRuntimeCapable = false;
+    wolfStage.degradeToStatic();
+  }
   wireReferencePage();
   if (window.location.hash === '#login') showLoginGate();
 });
@@ -485,8 +531,9 @@ window.addEventListener(
     gate.removeEventListener('focusin', handleGateFocus);
     reduceMotion.removeEventListener('change', syncLouverMotionPreference);
     mobileLayout.removeEventListener('change', syncLouverMotionPreference);
+    referenceRuntime.destroy();
     louverMotion.destroy();
-    wolfStage.destroy();
+    wolfStage?.destroy();
     controller.destroy();
   },
   { once: true },

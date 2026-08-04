@@ -359,3 +359,45 @@
 6. `prefers-reduced-motion`、静态查询模式和小于 900px 的移动布局不播放复杂过渡，仍能完成全部模拟认证流程。
 7. 在 1440×1000、1024px 桌面宽度和 390×844 移动视口下检查入口、返回、登录成功、失败和重复进入；控制台无致命错误。
 8. `original.html` 的 SHA-256 保持 `48b7508615bd272db534cc06dd65428d1991b9d3c2b5e0a2c4426e0800714175`，现有登录原型结构与认证语义不变。
+
+## 14. A 版批准设计：性能冻结接力
+
+### 14.1 问题证据与根因
+
+- 真实 Chromium 过渡 trace 中，原落地页 iframe 在登录门出现后仍持续运行 Three/WebGL、GSAP、Lenis 与动画帧回调：`FireAnimationFrame` 596 次、总计约 `1801ms`，而外层登录页同期仅约 `17.7ms`；GPU task 3430 次、总计约 `528.4ms`、单次最高约 `28.4ms`。
+- `inert`、`pointer-events: none`、`visibility: hidden` 与 `display: none` 只改变外层交互或绘制，不会停止 iframe 内部已启动的运行时。原 iframe 约占过渡期动画帧执行时间的 99%，是卡顿主因。
+- 对同源 iframe 模拟页面不可见生命周期后，原 iframe 动画帧总耗时降至约 `105.3ms`，下降约 94%；GPU task 数量降至 725，下降约 79%。这证明正确修复位置是源场景生命周期，而不是优先重写几何揭幕。
+- 登录 WebGL 在 `hidden` 状态下初始化时可能先得到 `1×1` 画布，点击后再集中触发布局、纹理呈现与约 90 万像素 backing store 重分配，是次要峰值。
+- 当前 CSS Paint 总计约 `9.9ms`，显著低于 iframe 动画帧成本。保留已经批准的恒亮 `clip-path` 揭幕；只有生命周期修复后 trace 仍不达标，才进一步调整混合模式或揭幕层。
+
+### 14.2 采用方案与模块边界
+
+- 采用“冻结接力 + 登录场景预热”。不修改 `original.html`，由外层同源控制器在 iframe 文档实例上模拟可逆的 `hidden / visibilityState` 生命周期，并派发 `visibilitychange`。
+- 新增 `prototypes/login-a/reference-runtime.js`，唯一职责是安装、暂停、恢复与销毁参考页运行时控制。它不接管品牌替换、认证、URL hash、焦点、登录 WebGL 或页面文案。
+- 控制器接口固定为 `createReferenceRuntimeController(iframe)`，返回 `install()`、`suspend()`、`resume()`、`destroy()` 与只读 `state`。iframe 重新加载后允许重新安装；销毁后恢复文档原生 getter 行为。
+- 控制器在 iframe 根节点暴露 `data-wild-force-lifecycle="active|suspended"`，供真实浏览器验收。只有控制器安装并成功暂停时，桌面普通动效才允许走 `bridge → content → locked`。
+- 如果同源访问、属性覆写或生命周期安装失败，禁止继续两套 WebGL 同时过渡；登录门改走安全快速降级，立即隐藏参考层并继续保持认证可用。
+
+### 14.3 登录场景预热
+
+- HTML 继续保留 `hidden`，确保 JavaScript 未执行时不会闪出登录门。
+- 外层脚本在创建登录狼头渲染器之前移除 `hidden`，但保持 `data-state="closed"`、`inert` 与 `aria-hidden="true"`。关闭状态使用 `visibility: hidden`、`opacity: 0`、`pointer-events: none`，因此有真实布局尺寸但不可见、不可操作。
+- 登录狼头继续以 `startPaused: true` 初始化；图片解码、纹理上传、ResizeObserver 与画布 backing store 在用户点击前完成，但不会在落地页阶段持续绘制动画帧。
+- 返回落地页时登录门只回到 closed/inert/aria-hidden，不重新设置 `hidden`；登录狼头暂停，参考页生命周期恢复为 active。
+
+### 14.4 失败与清理语义
+
+- `install()` 或 `suspend()` 失败时返回失败结果并把状态暴露为 unavailable；入口必须立即使用静态/快速登录揭幕，不等待原 iframe，也不把异常升级为不可登录。
+- `suspend()` 与 `resume()` 只有在状态实际变化时才派发一次 `visibilitychange`，避免重复生命周期事件。
+- iframe load 后重新安装控制器；页面 `pagehide` 时依次移除品牌与点击监听、恢复参考文档原生生命周期属性、释放登录 WebGL 与认证控制器。
+- 返回落地页必须先恢复参考运行时，再恢复交互和焦点；页面后台切换仍遵循浏览器原生 `document.hidden`，强制 active 不得覆盖真实后台状态。
+
+### 14.5 性能与回归验收
+
+1. 点击前登录门已有稳定桌面布局，狼头 canvas 的 CSS 尺寸与 backing store 均大于 `1×1`；登录狼头仍处于暂停状态，不在后台连续渲染。
+2. 点击两个源码入口后，参考文档根节点在揭幕开始前变为 `data-wild-force-lifecycle="suspended"`；登录稳定后仍保持 suspended。
+3. 同一真实 Chromium 采样条件下，参考 iframe 的动画帧总耗时相对 `1801ms` 基线至少下降 85%；GPU task 数量明显低于 3430，目标不高于 1000。
+4. 返回落地页后 lifecycle 恢复为 active，原落地页动画、指针和滚动继续工作；重复进入不会重复安装 getter、监听器或动画循环。
+5. `bridge → content → locked`、恒亮狼头揭幕、焦点、`inert`、URL hash、模拟认证、游客、错误和白名单语义不回归。
+6. 390×844、`prefers-reduced-motion`、`?static=1` 与 WebGL/运行时控制失败降级均可完成认证，不出现双重重型场景并行。
+7. `original.html` 的 SHA-256 继续保持 `48b7508615bd272db534cc06dd65428d1991b9d3c2b5e0a2c4426e0800714175`；结构验证、真实浏览器行为验证和性能 trace 均需记录实际结果。

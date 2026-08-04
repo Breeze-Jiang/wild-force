@@ -91,6 +91,7 @@ export function createWolfStage(canvas, options = {}) {
   let requestedActive = options.startPaused !== true;
   let rendererReady = false;
   let mediaForcedStatic = false;
+  let runtimeForcedStatic = false;
   let readyResolved = false;
   let pulseStrength = 0;
   let gl;
@@ -135,7 +136,12 @@ export function createWolfStage(canvas, options = {}) {
 
   function syncRenderLoop() {
     const shouldRender =
-      requestedActive && !document.hidden && rendererReady && !mediaForcedStatic && !destroyed;
+      requestedActive &&
+      !document.hidden &&
+      rendererReady &&
+      !mediaForcedStatic &&
+      !runtimeForcedStatic &&
+      !destroyed;
     if (!shouldRender) {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -151,7 +157,7 @@ export function createWolfStage(canvas, options = {}) {
 
   function syncMotionPreference() {
     mediaForcedStatic = reduceMotion.matches || mobileLayout.matches;
-    if (mediaForcedStatic) {
+    if (runtimeForcedStatic || mediaForcedStatic) {
       setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
     } else if (rendererReady) {
       setRenderer('webgl', 'DEPTH ACTIVE');
@@ -173,6 +179,16 @@ export function createWolfStage(canvas, options = {}) {
     gl = null;
   }
 
+  function degradeToStatic() {
+    if (destroyed || runtimeForcedStatic) return;
+    runtimeForcedStatic = true;
+    rendererReady = false;
+    syncRenderLoop();
+    releaseWebGL();
+    setRenderer('static', 'STATIC SIGNAL');
+    settleReady('static');
+  }
+
   function destroy() {
     destroyed = true;
     cancelAnimationFrame(frame);
@@ -189,7 +205,7 @@ export function createWolfStage(canvas, options = {}) {
   if (hardStatic) {
     setRenderer('static', reduceMotion.matches ? 'REDUCED MOTION' : 'STATIC SIGNAL');
     settleReady('static');
-    return { ready, pulse, setActive, destroy };
+    return { ready, pulse, setActive, degradeToStatic, destroy };
   }
 
   mediaForcedStatic = reduceMotion.matches || mobileLayout.matches;
@@ -212,7 +228,7 @@ export function createWolfStage(canvas, options = {}) {
     releaseWebGL();
     setRenderer('static', 'STATIC FALLBACK');
     settleReady('static');
-    return { ready, pulse, setActive, destroy };
+    return { ready, pulse, setActive, degradeToStatic, destroy };
   }
 
   const locations = {
@@ -242,6 +258,10 @@ export function createWolfStage(canvas, options = {}) {
   Promise.all([loadImage(options.imageUrl), loadImage(options.depthUrl)])
     .then(([image, depth]) => {
       if (destroyed) return;
+      if (runtimeForcedStatic) {
+        settleReady('static');
+        return;
+      }
       imageSize = [image.naturalWidth, image.naturalHeight];
       imageTexture = createTexture(gl, image, 0);
       depthTexture = createTexture(gl, depth, 1);
@@ -321,7 +341,7 @@ export function createWolfStage(canvas, options = {}) {
     syncRenderLoop();
   }
 
-  return { ready, pulse, setActive, destroy };
+  return { ready, pulse, setActive, degradeToStatic, destroy };
 }
 
 function createShader(gl, type, source) {

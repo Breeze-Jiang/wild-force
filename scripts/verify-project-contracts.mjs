@@ -1,0 +1,98 @@
+import assert from 'node:assert/strict';
+import { access, readFile } from 'node:fs/promises';
+import path from 'node:path';
+
+const root = process.cwd();
+const files = {
+  prd: path.join(root, 'PRD.md'),
+  design: path.join(root, 'DESIGN.md'),
+  status: path.join(root, 'PROJECT_STATUS.md'),
+  boundaries: path.join(
+    root,
+    'docs',
+    'superpowers',
+    'specs',
+    '2026-08-01-wild-force-engineering-boundaries-design.md',
+  ),
+};
+
+for (const file of Object.values(files)) await access(file);
+
+const [prd, design, status, boundaries] = await Promise.all([
+  readFile(files.prd, 'utf8'),
+  readFile(files.design, 'utf8'),
+  readFile(files.status, 'utf8'),
+  readFile(files.boundaries, 'utf8'),
+]);
+
+function assertHasLines(documentName, contents, requiredLines) {
+  const actualLines = new Set(
+    contents
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean),
+  );
+
+  for (const requiredLine of requiredLines) {
+    assert.ok(
+      actualLines.has(requiredLine),
+      `${documentName} 缺少或改写了批准契约：${requiredLine}`,
+    );
+  }
+}
+
+assertHasLines('正式工程边界', boundaries, [
+  '- 管理员默认不能查看用户聊天正文；',
+  '- 普通技术日志保留 30 天；',
+  '- 账号安全和权限审计日志保留 180 天；',
+  '- 对应数据必须在 7 天内从主数据库清除，在 30 天内从备份清除；',
+  '- 导出产物为 ZIP，同时包含便于阅读的 Markdown 和便于迁移的 JSON；',
+  '- 持久数据、技术日志和模型处理优先使用中国大陆服务；',
+  '- 游客每小时最多 10 次问答；',
+  '- 登录用户每天最多 50 次问答；',
+  '- 服务器、数据库、对象存储、短信、邮件和模型调用的月度总成本控制在 500–1500 元；',
+  '- 用户发送问题后 1 秒内显示“正在检索/核验”状态；',
+  '- 正常网络条件下，目标在 5 秒内开始输出回答；',
+  '- 普通问题目标在 30 秒内完成；',
+  '- 内测月度可用性目标为 99.5%；',
+  '- 严重故障目标在 4 小时内恢复；',
+  '- 极端情况下，允许的数据恢复点目标为最近 24 小时，即最多损失最近 24 小时云端历史；',
+  '出现以下任一情况时保持 **No-Go**：',
+]);
+
+assertHasLines('PRD', prd, [
+  '- 正式工程的安全、隐私、性能、可用性、成本和失败处理硬边界以 `docs/superpowers/specs/2026-08-01-wild-force-engineering-boundaries-design.md` 为准；本文只保留影响产品行为的摘要。',
+  '- 视觉基线：2026-08-01 已确认当前统一静态原型作为正式工程视觉基线，后续只做局部优化；',
+  '- 数据地域：持久数据、技术日志和模型处理优先使用中国大陆服务，未经单独评估、批准和明确告知不把用户问答发送境外；',
+  '- 内测预算：服务器、数据库、对象存储、短信、邮件和模型调用合计每月 500–1500 元；',
+  '- 使用限额：游客每小时最多 10 次问答，登录用户每天最多 50 次，达到限额时必须显示恢复时间；',
+  '- 性能目标：发送后 1 秒内显示检索状态，目标 5 秒内开始输出，普通问题目标 30 秒内完成；',
+  '- 可用性目标：月度 99.5%，严重故障 4 小时内恢复，数据恢复点目标 24 小时。',
+  '- 管理员默认不能查看用户聊天正文；只有用户主动提交反馈时，授权人员才能查看该反馈关联的问答、来源和版本信息，并留下审计记录。',
+  '- 登录用户可以导出自己的云端历史；导出产物为 ZIP，同时包含 Markdown 和 JSON，跨账号或过期下载必须失败。',
+  '- 普通技术日志保留 30 天，账号安全和权限审计日志保留 180 天；两者均不得记录聊天正文、密码、验证码或密钥；',
+  '- 删除或注销确认后立即停止正常访问；物理清除失败时保持不可访问并自动重试、告警，仍须满足主数据库 7 天、备份 30 天的清除期限；',
+  '- 游客限额标识必须短期、隐私保护且不能用于画像；具体技术方案必须在架构批准前完成隐私评估。',
+]);
+
+assertHasLines('DESIGN', design, [
+  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；后续只做局部优化，不推翻整体风格和页面结构。静态原型已完成 1440×1000、1024×1000、720×500、390×844、跨页身份、键盘和低动效 Chromium 验收；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
+  '- 正式工程必须复用本文的 Design Token、页面层级和响应式规则；未经新的设计批准，不得以框架默认组件或通用 AI 模板替换当前视觉基线。',
+]);
+assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
+
+assertHasLines('PROJECT_STATUS', status, [
+  '项目已完成开发前第 4 步“明确项目边界和非功能需求”，当前进入第 5 步“锁定可验证技术栈”。统一静态原型已被确认为正式工程视觉基线；安全、隐私、性能、可用性、成本、限额、删除、导出和失败处理边界已批准并记录在 `docs/superpowers/specs/2026-08-01-wild-force-engineering-boundaries-design.md`。',
+  '这不代表正式 Next.js 工程、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。',
+  '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
+  'node scripts/verify-project-contracts.mjs',
+]);
+assert.doesNotMatch(status, /等待产品视觉确认/, 'PROJECT_STATUS 仍声称等待视觉确认');
+assert.doesNotMatch(status, /正式 Next\.js 工程已(?:经)?(?:完成|实现|搭建)/, 'PROJECT_STATUS 错误声称正式 Next.js 工程已完成');
+assert.doesNotMatch(status, /真实 Agent 已(?:经)?实现/, 'PROJECT_STATUS 错误声称真实 Agent 已实现');
+assert.doesNotMatch(status, /(?:发布就绪|已经部署|已部署)/, 'PROJECT_STATUS 错误声称项目已发布或部署');
+
+console.log('✓ PRD 已链接并摘要正式工程边界');
+console.log('✓ DESIGN 已记录正式工程视觉基线');
+console.log('✓ PROJECT_STATUS 已进入锁定可验证技术栈阶段');
+console.log('✓ 正式工程关键边界数值和 No-Go 契约齐全');

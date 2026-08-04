@@ -4,5 +4,8 @@
 prototypes/login-a/original.html
 prototypes/login-b/assets/
 
-# Browser QA output.
-artifacts/
+# Browser QA output. Keep approved chat acceptance screenshots as durable evidence.
+artifacts/*
+!artifacts/screenshots/
+artifacts/screenshots/*
+!artifacts/screenshots/chat-a-*.png

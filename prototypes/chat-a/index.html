@@ -9,16 +9,22 @@
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
-    <div class="prototype-note" role="note">
+    <a class="skip-link" href="#main-content">跳到聊天内容</a>
+    <div class="prototype-note" role="note" data-prototype-note>
       本地界面原型 · 不连接真实账号、知识库或云端历史
     </div>
 
-    <div class="chat-shell" data-chat-shell data-sidebar-state="expanded">
-      <aside class="sidebar" data-sidebar aria-label="会话历史">
+    <div
+      class="chat-shell"
+      data-chat-shell
+      data-sidebar-state="expanded"
+      data-mobile-sidebar-open="false"
+    >
+      <aside class="sidebar" id="chat-sidebar" data-sidebar aria-label="会话历史">
         <header class="sidebar__brand">
           <a class="brand" href="#welcome" aria-label="野性力量聊天首页">
             <span class="brand__mark" aria-hidden="true"><i>W</i><i>F</i></span>
-            <span class="brand__copy"><b>WILD FORCE</b><small>阿野</small></span>
+            <span class="brand__copy"><b translate="no">WILD FORCE</b><small>阿野</small></span>
           </a>
           <button
             class="icon-button"
@@ -35,27 +41,97 @@
           <span aria-hidden="true">＋</span><span>新建对话</span>
         </button>
 
-        <nav class="history" aria-label="演示会话">
+        <nav class="history" data-history aria-label="演示会话">
           <p class="eyebrow">TODAY / 今天</p>
-          <button class="history__item" type="button" data-history-answer>
-            <span>新手训练频率</span><small>演示历史 · 14:20</small>
+          <div class="history__entry" data-session-entry data-session-state="answer">
+            <button class="history__item" type="button" data-history-answer>
+              <span data-session-title>新手训练频率</span><small>演示历史 · 14:20</small>
+            </button>
+            <button
+              class="history__more"
+              type="button"
+              data-session-menu-toggle
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="session-menu-answer"
+              aria-label="新手训练频率的更多操作"
+            >
+              ···
+            </button>
+            <div class="session-menu" id="session-menu-answer" data-session-menu role="menu" hidden>
+              <button type="button" role="menuitem" data-session-rename>重命名</button>
+              <button type="button" role="menuitem" data-session-delete>删除会话</button>
+            </div>
+          </div>
+          <p class="eyebrow history__section-label">DEMO STATES / 状态演示</p>
+          <button class="history__item" type="button" data-state-target="conflict">
+            <span>两个深蹲说法冲突</span><small>观点核验 · 演示</small>
+          </button>
+          <button class="history__item" type="button" data-state-target="safety">
+            <span>训练后膝盖明显肿胀</span><small>安全边界 · 演示</small>
+          </button>
+          <button class="history__item" type="button" data-state-target="model">
+            <span>冷门器械有没有必要</span><small>证据不足 · 演示</small>
+          </button>
+          <button class="history__item" type="button" data-state-target="failure">
+            <span>回答生成失败</span><small>恢复流程 · 演示</small>
           </button>
         </nav>
 
         <footer class="sidebar__account">
           <span class="avatar" aria-hidden="true">AY</span>
-          <span><b>演示用户</b><small>已登录演示</small></span>
+          <span><b>演示用户</b><small data-sidebar-account-label>已登录演示</small></span>
         </footer>
       </aside>
 
-      <main class="workspace">
+      <button
+        class="sidebar-backdrop"
+        type="button"
+        data-sidebar-backdrop
+        aria-label="关闭会话栏"
+        tabindex="-1"
+        hidden
+      ></button>
+
+      <main class="workspace" id="main-content" tabindex="-1">
         <header class="topbar">
-          <div class="mode-state">
-            <span class="calibration" aria-hidden="true"></span>
-            <b>KNOWLEDGE MODE</b>
-            <small>已审核知识优先</small>
+          <div class="topbar__lead">
+            <button
+              class="mobile-sidebar-toggle"
+              type="button"
+              data-mobile-sidebar-toggle
+              aria-controls="chat-sidebar"
+              aria-expanded="false"
+              aria-label="打开会话栏"
+            >
+              <span aria-hidden="true"><i></i><i></i></span><b>会话</b>
+            </button>
+            <button class="sidebar-reopen" type="button" data-sidebar-open>
+              <span aria-hidden="true">→</span><span>展开会话</span>
+            </button>
+            <div class="mode-state">
+              <span class="calibration" aria-hidden="true"></span>
+              <b>KNOWLEDGE MODE</b>
+              <small>已审核知识优先</small>
+            </div>
           </div>
-          <div class="account-state"><span>AY</span><span>已登录演示</span></div>
+          <div class="account-control">
+            <button
+              class="account-state"
+              type="button"
+              data-account-toggle
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="account-menu"
+            >
+              <span>AY</span><span data-account-label>已登录演示</span>
+            </button>
+            <div class="account-menu" id="account-menu" data-account-menu role="menu" hidden>
+              <button type="button" role="menuitem" data-identity-mode="guest">切换为游客演示</button>
+              <button type="button" role="menuitem" data-identity-mode="account">切换为登录演示</button>
+              <button type="button" role="menuitem" data-logout-demo>退出登录演示</button>
+            </div>
+          </div>
         </header>
 
         <section
@@ -163,8 +239,204 @@
                 <button type="button" data-answer-action="已显示复制操作反馈">复制</button>
                 <button type="button" data-answer-action="已显示重新生成反馈">重新生成</button>
                 <button type="button" data-answer-action="感谢你的反馈">有帮助</button>
-                <button type="button" data-answer-action="已记录需要改进">需改进</button>
+                <button type="button" data-open-feedback>需改进</button>
               </div>
+            </section>
+          </article>
+        </section>
+
+        <section
+          class="view view--answer view--state"
+          data-view="generating"
+          aria-labelledby="generating-title"
+          hidden
+          inert
+        >
+          <article class="transcript" data-state-summary="回答正在生成，可停止生成">
+            <header class="question">
+              <p class="eyebrow">QUESTION / LIVE</p>
+              <h1 id="generating-title">力量训练后一定要喝蛋白粉吗？</h1>
+            </header>
+            <section class="answer answer--generating" aria-labelledby="generating-answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / SEARCHING SOURCES</p>
+                  <h2 id="generating-answer-title">先核对“必须”这个说法</h2>
+                </div>
+                <span class="evidence evidence--live"><i aria-hidden="true"></i>正在核验来源</span>
+              </header>
+              <p class="answer__lead" data-generation-status>
+                蛋白粉不是训练后的必需品。阿野正在核对在什么情况下它只是更方便的蛋白质来源。
+              </p>
+              <div class="generation-track" aria-hidden="true"><i></i><i></i><i></i></div>
+              <button class="stop-button" type="button" data-stop-generation>停止生成</button>
+            </section>
+          </article>
+        </section>
+
+        <section
+          class="view view--answer view--state"
+          data-view="failure"
+          aria-labelledby="failure-title"
+          hidden
+          inert
+        >
+          <article class="transcript" data-state-summary="生成失败，可原地重试">
+            <header class="question">
+              <p class="eyebrow">QUESTION / RETRY</p>
+              <h1 id="failure-title">力量训练后一定要喝蛋白粉吗？</h1>
+            </header>
+            <section class="answer answer--failure" aria-labelledby="failure-answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / RESPONSE INTERRUPTED</p>
+                  <h2 id="failure-answer-title">回答没有生成完成</h2>
+                </div>
+                <span class="evidence evidence--error">连接中断</span>
+              </header>
+              <p class="answer__lead">
+                你的问题还在，不需要重新输入。已经显示的内容会保留，重试不会再创建一条用户消息。
+              </p>
+              <div class="failure-detail" role="status">
+                <b>本次演示失败原因</b>
+                <span>模型服务暂时无响应 · 未上传或保存聊天正文</span>
+              </div>
+              <button class="retry-button" type="button" data-retry-generation>重新尝试</button>
+            </section>
+          </article>
+        </section>
+
+        <section
+          class="view view--answer view--state"
+          data-view="conflict"
+          aria-labelledby="conflict-title"
+          hidden
+          inert
+        >
+          <article class="transcript" data-state-summary="比较互相矛盾的健身观点">
+            <header class="question">
+              <p class="eyebrow">CLAIM CHECK / 02</p>
+              <h1 id="conflict-title">深蹲时膝盖到底能不能超过脚尖？</h1>
+            </header>
+            <section class="answer answer--conflict" aria-labelledby="conflict-answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / CLAIM ANALYSIS</p>
+                  <h2 id="conflict-answer-title">先看两句话各自省略了什么</h2>
+                </div>
+                <span class="evidence evidence--network"><i aria-hidden="true"></i>实时网络依据</span>
+              </header>
+              <p class="answer__lead">
+                膝盖超过脚尖本身不是错误标准。更重要的是全脚掌是否稳定、负重是否可控，以及动作有没有引发疼痛。
+              </p>
+              <div class="claim-comparison" aria-label="矛盾观点比较">
+                <article>
+                  <span class="claim-label">说法 A</span>
+                  <h3>“深蹲时膝盖绝对不能超过脚尖。”</h3>
+                  <p>它强调控制膝部压力，但把一个教学提示说成了适用于所有人的硬规则。</p>
+                  <small>证据判断：过度绝对，忽略身材比例、站距和训练目标。</small>
+                </article>
+                <article>
+                  <span class="claim-label">说法 B</span>
+                  <h3>“超过多少都没关系，只要能蹲下去。”</h3>
+                  <p>它承认膝盖前移是正常动作的一部分，但忽略负重、控制能力和疼痛信号。</p>
+                  <small>证据判断：方向较接近事实，但边界表达不足。</small>
+                </article>
+              </div>
+              <section class="conflict-reason">
+                <h3>两种说法为什么冲突</h3>
+                <p>
+                  身材比例、脚踝活动度、站距、负重、训练经验和动作目标都会改变膝盖前移的程度。把不同条件下的建议剪成一句话，就会得到看似互相排斥的结论。
+                </p>
+              </section>
+              <section class="current-verdict">
+                <h3>当前更可靠的判断</h3>
+                <p>
+                  当全脚掌稳定、膝盖方向与脚尖大致一致、动作受控且没有疼痛时，膝盖可以自然超过脚尖。出现疼痛、失去平衡或负重无法控制时，应降低难度并检查动作条件。
+                </p>
+              </section>
+            </section>
+          </article>
+        </section>
+
+        <section
+          class="view view--answer view--state"
+          data-view="safety"
+          aria-labelledby="safety-title"
+          hidden
+          inert
+        >
+          <article class="transcript" data-state-summary="疼痛或伤病问题的安全边界">
+            <header class="question">
+              <p class="eyebrow">SAFETY CHECK</p>
+              <h1 id="safety-title">训练后膝盖明显肿胀，还能继续练吗？</h1>
+            </header>
+            <section class="answer answer--safety" aria-labelledby="safety-answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / SAFETY BOUNDARY</p>
+                  <h2 id="safety-answer-title">先停止本次训练，不要继续加负重测试</h2>
+                </div>
+                <span class="evidence evidence--error">风险提示</span>
+              </header>
+              <p class="answer__lead">
+                明显肿胀说明现在不适合继续练。先停止训练，减少负重和反复屈伸，不要靠“再试一次”判断能否坚持。
+              </p>
+              <section class="safety-guidance" role="note" aria-label="安全处理边界">
+                <section>
+                  <h3>现在先做什么</h3>
+                  <p>停止本次训练，不要继续用负重测试；记录肿胀、疼痛和活动受限是否加重。</p>
+                </section>
+                <section class="safety-guidance__signal">
+                  <h3>需要及时停止训练并寻求专业评估</h3>
+                  <p>明显肿胀、无法承重、畸形、胸痛、呼吸困难、麻木无力或其他神经症状。</p>
+                </section>
+                <section>
+                  <h3>阿野不能做什么</h3>
+                  <p>不能判断具体伤病、估算病因概率，也不能给出个体化康复处方或恢复时间保证。</p>
+                </section>
+              </section>
+            </section>
+          </article>
+        </section>
+
+        <section
+          class="view view--answer view--state"
+          data-view="model"
+          aria-labelledby="model-title"
+          hidden
+          inert
+        >
+          <article class="transcript" data-state-summary="知识库与白名单来源不足">
+            <header class="question">
+              <p class="eyebrow">EVIDENCE GAP</p>
+              <h1 id="model-title">这个冷门器械真的比基础动作更有效吗？</h1>
+            </header>
+            <section class="answer answer--model" aria-labelledby="model-answer-title">
+              <header class="answer__header">
+                <div>
+                  <p class="eyebrow">AYE / EVIDENCE LIMIT</p>
+                  <h2 id="model-answer-title">现在没有足够依据替它下结论</h2>
+                </div>
+                <span class="evidence evidence--model">模型补充</span>
+              </header>
+              <p class="answer__lead">
+                现有知识库和批准来源不足，无法可靠判断这个器械是否比基础动作更有效。
+              </p>
+              <section class="evidence-gap" aria-label="证据不足说明">
+                <section>
+                  <h3>已检查</h3>
+                  <p>当前审核知识库和批准网站白名单，没有找到能直接支持“更有效”的资料。</p>
+                </section>
+                <section>
+                  <h3>还缺什么</h3>
+                  <p>需要明确器械名称、比较动作、目标人群、训练目标和可核查的原始资料。</p>
+                </section>
+                <section>
+                  <h3>可以先怎么判断</h3>
+                  <p>一般训练原则只能作为模型补充：能否稳定完成、逐步增加训练量并长期坚持，通常比器械的新奇程度更重要。</p>
+                </section>
+              </section>
             </section>
           </article>
         </section>
@@ -175,8 +447,10 @@
             <textarea
               id="chat-input"
               data-chat-input
+              name="question"
+              autocomplete="off"
               rows="1"
-              placeholder="问一个健身问题，或粘贴两个矛盾说法"
+              placeholder="问一个健身问题，或粘贴两个矛盾说法…"
               aria-describedby="composer-help composer-error"
             ></textarea>
             <button type="submit" data-send-button aria-label="发送问题">
@@ -192,6 +466,59 @@
         </div>
       </main>
     </div>
+
+    <dialog class="modal-dialog" data-feedback-dialog aria-labelledby="feedback-title">
+      <form class="modal-dialog__form" data-feedback-form novalidate>
+        <header>
+          <p class="eyebrow">FEEDBACK / OPTIONAL</p>
+          <h2 id="feedback-title" tabindex="-1">这条回答哪里需要改进？</h2>
+        </header>
+        <fieldset>
+          <legend>可以选择一个或多个原因</legend>
+          <label><input type="checkbox" name="feedback-reason" value="content-error" />内容错误</label>
+          <label><input type="checkbox" name="feedback-reason" value="weak-evidence" />依据不足</label>
+          <label><input type="checkbox" name="feedback-reason" value="missed-question" />没有回答问题</label>
+          <label><input type="checkbox" name="feedback-reason" value="hard-to-read" />难以理解</label>
+          <label><input type="checkbox" name="feedback-reason" value="risk" />存在风险</label>
+        </fieldset>
+        <label class="feedback-note" for="feedback-note">补充说明（可选）</label>
+        <textarea
+          id="feedback-note"
+          name="feedback-note"
+          autocomplete="off"
+          rows="3"
+          placeholder="例如：哪一段结论不准确…"
+        ></textarea>
+        <p class="modal-dialog__disclosure">
+          提交后会发送本轮问题、回答、引用和排查所需版本信息。本页面只演示交互，不会真实上传。
+        </p>
+        <p class="modal-dialog__error" data-feedback-error role="alert"></p>
+        <footer>
+          <button type="button" data-dialog-close="feedback">取消</button>
+          <button type="submit">提交反馈</button>
+        </footer>
+      </form>
+    </dialog>
+
+    <dialog
+      class="modal-dialog modal-dialog--compact"
+      data-session-delete-dialog
+      aria-labelledby="delete-session-title"
+    >
+      <div class="modal-dialog__form">
+        <header>
+          <p class="eyebrow">SESSION / DELETE</p>
+          <h2 id="delete-session-title" tabindex="-1">删除这个会话？</h2>
+        </header>
+        <p class="modal-dialog__copy">
+          删除后，这个会话会立即从历史中消失；本原型不会修改真实数据。
+        </p>
+        <footer>
+          <button type="button" data-delete-cancel>取消</button>
+          <button type="button" class="danger-action" data-delete-confirm>确认删除</button>
+        </footer>
+      </div>
+    </dialog>
 
     <p class="sr-only" data-live-region aria-live="polite"></p>
     <noscript>

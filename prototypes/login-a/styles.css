@@ -94,6 +94,12 @@ button:disabled {
   background: var(--paper);
 }
 
+.access-gate[data-state="closed"] {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
 .access-gate[data-phase="bridge"] {
   background: transparent;
 }

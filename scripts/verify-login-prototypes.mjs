@@ -14,6 +14,7 @@ const files = {
   loginACss: fromRoot('prototypes', 'login-a', 'styles.css'),
   loginAJs: fromRoot('prototypes', 'login-a', 'app.js'),
   loginALouver: fromRoot('prototypes', 'login-a', 'louver-motion.js'),
+  loginAReferenceRuntime: fromRoot('prototypes', 'login-a', 'reference-runtime.js'),
   loginBHtml: fromRoot('prototypes', 'login-b', 'index.html'),
   loginBCss: fromRoot('prototypes', 'login-b', 'styles.css'),
   loginBJs: fromRoot('prototypes', 'login-b', 'app.js'),
@@ -114,6 +115,7 @@ const [
   loginACss,
   loginAJs,
   loginALouver,
+  loginAReferenceRuntime,
   loginBHtml,
   loginBCss,
   loginBJs,
@@ -125,13 +127,21 @@ const [
     readFile(files.loginACss, 'utf8'),
     readFile(files.loginAJs, 'utf8'),
     readFile(files.loginALouver, 'utf8'),
+    readFile(files.loginAReferenceRuntime, 'utf8'),
     readFile(files.loginBHtml, 'utf8'),
     readFile(files.loginBCss, 'utf8'),
     readFile(files.loginBJs, 'utf8'),
     readFile(files.wolfStage, 'utf8'),
   ]);
 
-const sourceA = [loginAHtml, loginACss, loginAJs, loginALouver, sharedAuth].join('\n');
+const sourceA = [
+  loginAHtml,
+  loginACss,
+  loginAJs,
+  loginALouver,
+  loginAReferenceRuntime,
+  sharedAuth,
+].join('\n');
 const sourceB = [loginBHtml, loginBCss, loginBJs, wolfStage, sharedAuth].join('\n');
 
 for (const [name, source] of [
@@ -219,6 +229,60 @@ assert.match(loginAJs, /MutationObserver/, 'A 版没有等待原页面异步挂�
 assert.match(loginAJs, /referenceStage\.inert = true/, 'A 版登录时没有彻底禁用原页面焦点');
 assert.match(loginAJs, /referenceStage\.inert = false/, 'A 版返回落地页时没有恢复原页面交互');
 assert.match(loginAJs, /referenceStage\.focus/, 'A 版解锁后没有把键盘焦点交给原页面');
+assert.match(
+  loginAReferenceRuntime,
+  /export function createReferenceRuntimeController\(/,
+  'A 版缺少独立参考页运行时控制器',
+);
+for (const [pattern, message] of [
+  [/function install\(/, '参考页运行时控制器缺少 install 接口'],
+  [/function suspend\(/, '参考页运行时控制器缺少 suspend 接口'],
+  [/function resume\(/, '参考页运行时控制器缺少 resume 接口'],
+  [/function destroy\(/, '参考页运行时控制器缺少 destroy 接口'],
+  [/get state\(\)/, '参考页运行时控制器缺少可观察 state'],
+  [/Object\.getOwnPropertyDescriptor/, '参考页运行时控制器没有保存原生生命周期 getter'],
+  [/Object\.defineProperty/, '参考页运行时控制器没有在文档实例上覆写生命周期'],
+  [/visibilitychange/, '参考页运行时控制器没有派发生命周期事件'],
+  [/wildForceLifecycle/, '参考页运行时控制器没有暴露生命周期状态'],
+]) {
+  assert.match(loginAReferenceRuntime, pattern, message);
+}
+assert.match(loginAJs, /createReferenceRuntimeController/, 'A 版没有创建参考页运行时控制器');
+assert.match(loginAJs, /get\('static'\) === '1'/, 'A 版把非 static=1 查询错误视为永久静态');
+assert.match(loginAJs, /referenceRuntime\.install\(\)/, 'A 版没有在 iframe load 后安装控制器');
+assert.match(loginAJs, /referenceRuntime\.suspend\(\)/, 'A 版进入登录门前没有冻结参考页');
+assert.match(loginAJs, /referenceRuntime\.resume\(\)/, 'A 版返回落地页时没有恢复参考页');
+assert.match(loginAJs, /referenceRuntime\.destroy\(\)/, 'A 版 pagehide 没有恢复参考页原生生命周期');
+assert.match(loginAJs, /const runtimeSuspended = referenceRuntime\.suspend\(\)/, 'A 版没有暴露冻结结果');
+assert.match(loginAJs, /runtimeSuspended\s*&&[\s\S]*document\.body\.dataset\.referenceReady/, 'A 版桥接没有以冻结成功为前置条件');
+assert.match(loginAJs, /wolfStage\.setActive\(runtimeSuspended\)/, 'A 版冻结失败时仍会启动第二套 WebGL');
+assert.match(loginAJs, /prepareWolfStage\(runtimeReady\)/, 'A 版没有在参考页控制器安装后预热登录狼头');
+assert.match(loginAJs, /prepareWolfStage\(runtimeSuspended\)/, 'A 版直接打开登录 hash 时错误永久静态降级');
+assert.match(
+  loginAJs,
+  /if \(!runtimeReady\)\s*\{[^}]*wolfStage\.degradeToStatic\(\)/s,
+  'A 版 iframe load 安装失败时没有释放预热 WebGL',
+);
+assert.match(loginAJs, /function rebuildWolfStage\(runtimeReady\)/, 'A 版运行时恢复后无法重建登录狼头');
+assert.match(loginAJs, /!wolfStageRuntimeCapable && !staticMode/, 'A 版没有区分暂时运行时失败与永久静态模式');
+assert.match(
+  loginAJs,
+  /if \(!runtimeSuspended\)\s*\{[^}]*wolfStage\.degradeToStatic\(\)/s,
+  'A 版冻结失败时没有释放登录 WebGL',
+);
+const gatePrewarmIndex = loginAJs.indexOf('gate.hidden = false');
+const wolfStageCreateIndex = loginAJs.indexOf('createWolfStage(wolfCanvas');
+assert.ok(gatePrewarmIndex >= 0, 'A 版没有在脚本启动时解除登录门 display:none');
+assert.ok(
+  gatePrewarmIndex < wolfStageCreateIndex,
+  'A 版必须在创建登录狼头渲染器前建立真实布局',
+);
+assert.doesNotMatch(loginAJs, /gate\.hidden = true/, 'A 版返回落地页后不应销毁登录门预热布局');
+assert.match(
+  loginACss,
+  /\.access-gate\[data-state="closed"\]\s*\{[^}]*visibility:\s*hidden[^}]*opacity:\s*0[^}]*pointer-events:\s*none/s,
+  'A 版关闭态没有以不可见但可布局方式预热登录场景',
+);
 assert.match(loginAHtml, /data-wolf-stage/, 'A 版缺少动态狼头舞台');
 assert.match(loginAHtml, /wolf-desktop\.png/, 'A 版缺少静态狼头降级');
 assert.doesNotMatch(loginAHtml, /wolf-mobile\.jpg/, 'A 版移动端不能使用错误的动物素材');
@@ -234,8 +298,8 @@ for (const [pattern, message] of [
   [/const PORTAL_TIMINGS/, 'A 版缺少连续镜头时序'],
   [/function setPortalPhase\(/, 'A 版缺少可观察的镜头阶段'],
   [/function clearPortalTimers\(/, 'A 版没有隔离连续镜头计时器'],
-  [/wolfStage\.setActive\(true\)/, 'A 版进入登录时没有恢复狼头渲染'],
-  [/wolfStage\.setActive\(false\)/, 'A 版返回落地页时没有暂停狼头渲染'],
+  [/wolfStage\.setActive\(runtimeSuspended\)/, 'A 版没有按参考页冻结结果控制登录狼头渲染'],
+  [/wolfStage\?\.setActive\(false\)/, 'A 版返回落地页时没有暂停狼头渲染'],
   [/portalPhase/, 'A 版没有暴露连续镜头状态'],
 ]) {
   assert.match(loginAJs, pattern, message);
@@ -247,7 +311,16 @@ assert.doesNotMatch(
 );
 assert.match(loginAJs, /initialAuthKind:\s*'code'/, 'A 版没有默认邮箱验证码');
 assert.match(loginAJs, /entryLabel:\s*'进入阿野'/, 'A 版主按钮文案未统一');
-assert.match(loginAJs, /wolfStage\.destroy/, 'A 版没有释放狼头渲染资源');
+for (const [pattern, message] of [
+  [/function navigateToChat\(mode\)/, 'A 版缺少统一聊天导航函数'],
+  [/url\.searchParams\.set\('identity', normalizedMode\)/, 'A 版没有显式传递演示身份'],
+  [/url\.hash = 'welcome'/, 'A 版没有固定进入聊天欢迎状态'],
+  [/window\.location\.assign\(url\)/, 'A 版没有通过原生导航进入聊天页'],
+  [/navigateToChat\(payload\.mode\)/, 'A 版认证完成后仍未进入统一聊天流程'],
+]) {
+  assert.match(loginAJs, pattern, message);
+}
+assert.match(loginAJs, /wolfStage\?\.destroy/, 'A 版没有释放狼头渲染资源');
 assert.match(loginAJs, /createLouverMotion/, 'A 版没有建立独立百叶运动边界');
 assert.match(loginAJs, /syncLouverMotionPreference/, 'A 版百叶没有响应动态低动效或移动布局');
 assert.match(loginALouver, /neighborForce/, 'A 版百叶没有邻片传播');
@@ -295,6 +368,7 @@ for (const [pattern, message] of [
   [/function syncMotionPreference\(/, '狼头渲染器没有响应动态低动效或移动布局'],
   [/const hardStatic = options\.forceStatic/, '狼头渲染器没有区分永久静态与可恢复媒体降级'],
   [/const ready = new Promise/, '狼头渲染器缺少纹理就绪信号'],
+  [/function degradeToStatic\(/, '狼头渲染器缺少运行时失败的永久静态降级接口'],
 ]) {
   assert.match(wolfStage, pattern, message);
 }
