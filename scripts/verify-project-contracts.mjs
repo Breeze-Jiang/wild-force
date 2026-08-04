@@ -82,7 +82,7 @@ assertHasLines('可验证技术栈', stack, [
 
 assertHasLines('架构合同', architecture, [
   '`apps/web` may import `contracts` and `ui`. Neither package may import `apps/web`. Formal runtime code may not import `prototypes/`.',
-  'The following interfaces are approved for this slice but are not executable until their files and lockfile exist:',
+  'The following interfaces are implemented and executable in the pinned workspace:',
   'Not applicable in this slice because no database, queue, account, user content, model or provider adapter is created. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.',
 ]);
 
@@ -114,18 +114,18 @@ assertHasLines('DESIGN', design, [
 assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
 
 assertHasLines('PROJECT_STATUS', status, [
-  '项目已完成第 5 步“锁定可验证技术栈”，已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`。当前进入第 6 步“建立轻量架构与可验证工程地基”。',
-  '这不代表正式 Next.js 工程、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。',
+  '项目已完成第 6 步“建立轻量架构与可验证工程地基”。已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`；当前仓库已经用首个端到端切片证明正式工程可安装、可校验、可构建并可由真实浏览器观察。',
+  '这不代表完整产品页面、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。',
+  '已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。此状态只表示工程地基已实现并通过本地回归，不表示真实认证、数据库、知识库、模型、发布或部署已完成。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
   'node scripts/verify-project-contracts.mjs',
 ]);
 assert.match(
   status,
-  /已完成第 5 步“锁定可验证技术栈”/,
-  'PROJECT_STATUS 必须离开待选技术栈状态',
+  /已完成第 6 步“建立轻量架构与可验证工程地基”/,
+  'PROJECT_STATUS 必须记录工程地基的已验证状态',
 );
 assert.doesNotMatch(status, /等待产品视觉确认/, 'PROJECT_STATUS 仍声称等待视觉确认');
-assert.doesNotMatch(status, /正式 Next\.js 工程已(?:经)?(?:完成|实现|搭建)/, 'PROJECT_STATUS 错误声称正式 Next.js 工程已完成');
 assert.doesNotMatch(status, /真实 Agent 已(?:经)?实现/, 'PROJECT_STATUS 错误声称真实 Agent 已实现');
 assert.doesNotMatch(status, /(?:发布就绪|已经部署|已部署)/, 'PROJECT_STATUS 错误声称项目已发布或部署');
 

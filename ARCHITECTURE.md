@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The approved engineering-foundation slice contains no persistent data, authentication, queue, model call, search, object storage or production deployment. Once implemented, its evidence must cover only the workspace, typed runtime configuration, health contract, branded diagnostic page and quality gates.
+The implemented engineering-foundation slice contains no persistent data, authentication, queue, model call, search, object storage or production deployment. Its evidence covers only the workspace, typed runtime configuration, health contract, branded diagnostic page and quality gates.
 
 ## Modules
 
@@ -32,7 +32,7 @@ packages/ui
 
 ## Public interfaces
 
-The following interfaces are approved for this slice but are not executable until their files and lockfile exist:
+The following interfaces are implemented and executable in the pinned workspace:
 
 ```ts
 export const healthResponseSchema: z.ZodType<{
@@ -73,3 +73,7 @@ Not applicable in this slice because no database, queue, account, user content, 
 - Missing browser behavior or horizontal overflow: Playwright fails.
 - Presence of database packages in this slice: `db:check` fails.
 - Missing root contracts or forbidden prototype imports: the structural verification fails.
+
+## Executable quality gates
+
+`corepack pnpm verify` is the aggregate local gate. It runs formatting boundaries, ESLint, workspace type-checking, unit and integration tests, the no-database boundary, the production Next.js build, desktop/mobile Playwright checks, repository structure checks and the retained prototype/contract checks. Generated Next.js output is excluded from lint and formatting inputs; formal source, workspace manifests and the lockfile remain in scope for their owning checks.

@@ -44,7 +44,7 @@
 - Consumes: current static prototype gates and acceptance records
 - Produces: a clean Git baseline on top of commit `6779622` from which formal engineering changes can be isolated
 
-- [ ] **Step 1: Inspect the complete pending scope**
+- [x] **Step 1: Inspect the complete pending scope**
 
 Run:
 
@@ -56,7 +56,7 @@ git diff --check
 
 Expected: the paths match the approved prototype/docs work already present; `.npm-cache`, credentials, `.env` files and unrelated personal files are absent. Stop if an unexpected path appears.
 
-- [ ] **Step 2: Re-run the existing prototype and contract baseline**
+- [x] **Step 2: Re-run the existing prototype and contract baseline**
 
 Run:
 
@@ -71,7 +71,7 @@ node scripts/verify-project-contracts.mjs
 
 Expected: every command exits `0`; browser verification reports no page or console errors. A failure blocks the checkpoint and must be diagnosed without starting the formal app.
 
-- [ ] **Step 3: Stage the reviewed baseline explicitly**
+- [x] **Step 3: Stage the reviewed baseline explicitly**
 
 Run only after comparing each path with the acceptance records:
 
@@ -83,7 +83,7 @@ git diff --cached --stat
 
 Expected: only the reviewed prototype baseline, acceptance evidence, existing plans and contract scripts are staged; the engineering-foundation implementation has not begun.
 
-- [ ] **Step 4: Commit the baseline**
+- [x] **Step 4: Commit the baseline**
 
 ```bash
 git commit -m "chore: checkpoint approved prototype baseline"
@@ -107,7 +107,7 @@ Expected: commit succeeds and the worktree is clean. If a local-only file intent
 - Consumes: approved PRD, DESIGN, engineering-boundaries spec, and verified-tech-stack spec
 - Produces: authoritative navigation and a foundation-slice architecture contract; no runtime code consumes these files
 
-- [ ] **Step 1: Extend the contract test so stale stack status fails**
+- [x] **Step 1: Extend the contract test so stale stack status fails**
 
 Add these exact assertions to `scripts/verify-project-contracts.mjs`:
 
@@ -124,13 +124,13 @@ assert.match(
 );
 ```
 
-- [ ] **Step 2: Run the contract test and observe the stale-document failure**
+- [x] **Step 2: Run the contract test and observe the stale-document failure**
 
 Run: `node scripts/verify-project-contracts.mjs`
 
 Expected: FAIL because `PRD.md` and `PROJECT_STATUS.md` still describe the pre-approval stack state.
 
-- [ ] **Step 3: Create the concise agent entry map**
+- [x] **Step 3: Create the concise agent entry map**
 
 Create `AGENTS.md` with:
 
@@ -170,7 +170,7 @@ corepack pnpm verify
 The manifest and lockfile are executable evidence. If their versions conflict with an approved contract, stop and ask which source must change.
 ````
 
-- [ ] **Step 4: Create the architecture contract for this slice**
+- [x] **Step 4: Create the architecture contract for this slice**
 
 Create `ARCHITECTURE.md` with:
 
@@ -250,7 +250,7 @@ Not applicable in this slice because no database, queue, account, user content, 
 - Missing root contracts or forbidden prototype imports: the structural verification fails.
 ````
 
-- [ ] **Step 5: Synchronize the approved provider and phase statements**
+- [x] **Step 5: Synchronize the approved provider and phase statements**
 
 Replace the stale provider sentence in `PRD.md` with:
 
@@ -264,7 +264,7 @@ Replace the opening phase paragraph in `PROJECT_STATUS.md` with:
 项目已完成第 5 步“锁定可验证技术栈”，已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`。当前进入第 6 步“建立轻量架构与可验证工程地基”。
 ```
 
-- [ ] **Step 6: Verify and commit the document contract**
+- [x] **Step 6: Verify and commit the document contract**
 
 Run:
 
@@ -302,7 +302,7 @@ git commit -m "docs: establish formal repository contracts"
 - Consumes: exact versions from the verified-tech-stack design
 - Produces: `corepack pnpm` command surface and workspace package names `@wild-force/web`, `@wild-force/contracts`, `@wild-force/ui`
 
-- [ ] **Step 1: Write the failing structural check**
+- [x] **Step 1: Write the failing structural check**
 
 Create `scripts/verify-foundation-structure.mjs`:
 
@@ -373,13 +373,13 @@ assert.match(
 console.log("✓ formal workspace structure is pinned");
 ```
 
-- [ ] **Step 2: Run the check and confirm the missing-manifest failure**
+- [x] **Step 2: Run the check and confirm the missing-manifest failure**
 
 Run: `node scripts/verify-foundation-structure.mjs`
 
 Expected: FAIL naming `.node-version` or `package.json` as missing.
 
-- [ ] **Step 3: Create the root manifest and workspace files**
+- [x] **Step 3: Create the root manifest and workspace files**
 
 Create `.node-version`:
 
@@ -527,7 +527,7 @@ Create `packages/ui/package.json`:
 }
 ```
 
-- [ ] **Step 4: Add generated-output and secret ignores without deleting existing rules**
+- [x] **Step 4: Add generated-output and secret ignores without deleting existing rules**
 
 Append only missing entries to `.gitignore`:
 
@@ -542,7 +542,7 @@ test-results/
 !.env.example
 ```
 
-- [ ] **Step 5: Re-verify registry evidence before installation**
+- [x] **Step 5: Re-verify registry evidence before installation**
 
 Run:
 
@@ -560,7 +560,7 @@ npm view @types/react-dom@19.2.4 version --json
 
 Expected: each exact version exists; Next reports Node `>=20.9.0`, TypeScript reports Node `>=14.17`, ESLint accepts Node `>=21.1.0`, Playwright reports Node `>=20`, and `typescript-eslint@8.64.0` accepts TypeScript `<6.1.0`. If registry or peer evidence differs, stop and update the approved stack instead of silently selecting another version.
 
-- [ ] **Step 6: Resolve the project-pinned package manager and install**
+- [x] **Step 6: Resolve the project-pinned package manager and install**
 
 Run only after network/download authorization:
 
@@ -574,7 +574,7 @@ corepack pnpm install --frozen-lockfile
 
 Expected: the first command prints `11.20.0`; installation creates `pnpm-lock.yaml` with `autoInstallPeers: false`; peer checking exits `0`; no dependency build remains pending; the frozen reinstall exits `0` without changing the lockfile. pnpm 11 project settings live in `pnpm-workspace.yaml` when that file exists; it enables strict peer checking and authorizes only `sharp`, the Next.js image dependency observed in the lockfile. Do not duplicate these settings in a decorative `.npmrc` and do not use `approve-builds --all`.
 
-- [ ] **Step 7: Make the structural check pass**
+- [x] **Step 7: Make the structural check pass**
 
 Run:
 
@@ -585,7 +585,7 @@ git diff --check
 
 Expected: `✓ formal workspace structure is pinned` and no whitespace errors.
 
-- [ ] **Step 8: Commit the pinned workspace**
+- [x] **Step 8: Commit the pinned workspace**
 
 ```bash
 git add -- .node-version .gitignore package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json apps/web/package.json packages/contracts/package.json packages/ui/package.json scripts/verify-foundation-structure.mjs PROJECT_STATUS.md docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md scripts/verify-project-contracts.mjs
@@ -615,7 +615,7 @@ git commit -m "build: pin formal TypeScript workspace"
 - Produces: `healthResponseSchema`, `HealthResponse`, `getRuntimeConfig(env)`, `buildHealthResponse(config)`
 - Test tooling consumes `@wild-force/contracts` through an explicit root `workspace:*` devDependency so integration tests exercise the public package export rather than a private path alias.
 
-- [ ] **Step 1: Configure the two Vitest test surfaces**
+- [x] **Step 1: Configure the two Vitest test surfaces**
 
 Add `"@wild-force/contracts": "workspace:*"` to the root `devDependencies`, update the lockfile with the project-pinned pnpm, and add this workspace edge to `scripts/verify-foundation-structure.mjs` before creating the test configs. This keeps the root integration-test package dependency explicit.
 
@@ -657,7 +657,7 @@ Create `packages/contracts/tsconfig.json`:
 }
 ```
 
-- [ ] **Step 2: Write the failing unit contract test**
+- [x] **Step 2: Write the failing unit contract test**
 
 Create `packages/contracts/src/health.test.ts`:
 
@@ -696,13 +696,13 @@ describe("healthResponseSchema", () => {
 });
 ```
 
-- [ ] **Step 3: Run the unit test and observe the missing-module failure**
+- [x] **Step 3: Run the unit test and observe the missing-module failure**
 
 Run: `corepack pnpm test`
 
 Expected: FAIL because `packages/contracts/src/health.ts` does not exist.
 
-- [ ] **Step 4: Implement the strict public schema**
+- [x] **Step 4: Implement the strict public schema**
 
 Create `packages/contracts/src/health.ts`:
 
@@ -721,13 +721,13 @@ export const healthResponseSchema = z
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
 ```
 
-- [ ] **Step 5: Run the unit test and observe it pass**
+- [x] **Step 5: Run the unit test and observe it pass**
 
 Run: `corepack pnpm test`
 
 Expected: `2 passed` and exit `0`.
 
-- [ ] **Step 6: Write the failing runtime integration test**
+- [x] **Step 6: Write the failing runtime integration test**
 
 Create `tests/integration/health-response.test.ts`:
 
@@ -764,13 +764,13 @@ describe("health response integration", () => {
 });
 ```
 
-- [ ] **Step 7: Run the integration test and observe missing implementations**
+- [x] **Step 7: Run the integration test and observe missing implementations**
 
 Run: `corepack pnpm test:integration`
 
 Expected: FAIL because `runtime-config.ts` and `health.ts` do not exist. A package-resolution failure for `@wild-force/contracts/health` means the root test dependency or lockfile is stale and must be repaired before continuing.
 
-- [ ] **Step 8: Implement validated runtime configuration and response construction**
+- [x] **Step 8: Implement validated runtime configuration and response construction**
 
 Create `apps/web/src/lib/runtime-config.ts`:
 
@@ -811,7 +811,7 @@ export function buildHealthResponse(config: RuntimeConfig): HealthResponse {
 }
 ```
 
-- [ ] **Step 9: Run both test surfaces and commit**
+- [x] **Step 9: Run both test surfaces and commit**
 
 Run:
 
@@ -852,7 +852,7 @@ git commit -m "feat: add typed foundation health contract"
 - Consumes: `buildHealthResponse`, `getRuntimeConfig`, `@wild-force/ui/tokens.css`
 - Produces: `GET /`, `GET /api/health`, a browser-visible foundation status, and responsive no-overflow evidence
 
-- [ ] **Step 1: Create the browser test before the application surface**
+- [x] **Step 1: Create the browser test before the application surface**
 
 Create `playwright.config.ts`:
 
@@ -923,7 +923,7 @@ test("returns the strict typed health response", async ({ request }) => {
 });
 ```
 
-- [ ] **Step 2: Install the authorized Chromium test runtime and observe failure**
+- [x] **Step 2: Install the authorized Chromium test runtime and observe failure**
 
 Run only after browser-binary download authorization:
 
@@ -934,7 +934,7 @@ corepack pnpm test:e2e
 
 Expected: FAIL because the Next.js app files and routes do not exist.
 
-- [ ] **Step 3: Configure the Next.js application**
+- [x] **Step 3: Configure the Next.js application**
 
 Create `apps/web/tsconfig.json`:
 
@@ -975,7 +975,7 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 ```
 
-- [ ] **Step 4: Add framework-neutral visual tokens**
+- [x] **Step 4: Add framework-neutral visual tokens**
 
 Create `packages/ui/src/tokens.css`:
 
@@ -996,7 +996,7 @@ Create `packages/ui/src/tokens.css`:
 }
 ```
 
-- [ ] **Step 5: Implement the health route**
+- [x] **Step 5: Implement the health route**
 
 Create `apps/web/src/app/api/health/route.ts`:
 
@@ -1011,7 +1011,7 @@ export function GET(): Response {
 }
 ```
 
-- [ ] **Step 6: Implement the honest diagnostic page**
+- [x] **Step 6: Implement the honest diagnostic page**
 
 Create `apps/web/src/app/layout.tsx`:
 
@@ -1258,7 +1258,7 @@ a {
 }
 ```
 
-- [ ] **Step 7: Run browser, type and build evidence**
+- [x] **Step 7: Run browser, type and build evidence**
 
 Run:
 
@@ -1270,7 +1270,7 @@ corepack pnpm build
 
 Expected: desktop and mobile projects each pass both Playwright tests; type-check and production build exit `0`. Root scripts that invoke pnpm recursively must call `corepack pnpm`, not a bare user-level `pnpm`, so the nested command cannot drift from `packageManager`.
 
-- [ ] **Step 8: Commit the observable vertical slice**
+- [x] **Step 8: Commit the observable vertical slice**
 
 ```bash
 git add -- .gitignore package.json scripts/verify-foundation-structure.mjs docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md apps/web packages/ui/src playwright.config.ts tests/e2e
@@ -1295,7 +1295,7 @@ git commit -m "feat: add branded foundation health surface"
 
 **Observed implementation refinement (2026-08-04):** The first ESLint run proved that root-only `.next/**` ignores do not exclude `apps/web/.next`; the implemented config therefore uses nested generated-directory ignores and declares `apps/web/` as the Next.js root. Independent review also found that the draft format, database and import checks were closed-world. The implemented gates scan root contracts plus source/scripts, inspect every workspace manifest and the lockfile for the approved forbidden database/queue packages, and inspect all formal source module specifiers rather than a fixed file list. These refinements keep the same foundation-slice boundary while preventing generated-code false positives and future-source false negatives.
 
-- [ ] **Step 1: Run the declared commands and observe missing-gate failures**
+- [x] **Step 1: Run the declared commands and observe missing-gate failures**
 
 Run:
 
@@ -1307,7 +1307,7 @@ corepack pnpm db:check
 
 Expected: FAIL because the formatting script, ESLint config and database-scope script are not yet present.
 
-- [ ] **Step 2: Add the flat ESLint configuration**
+- [x] **Step 2: Add the flat ESLint configuration**
 
 Create `eslint.config.mjs`:
 
@@ -1334,7 +1334,7 @@ export default defineConfig([
 ]);
 ```
 
-- [ ] **Step 3: Add a deterministic whitespace and newline check**
+- [x] **Step 3: Add a deterministic whitespace and newline check**
 
 Create `scripts/check-format.mjs`:
 
@@ -1384,7 +1384,7 @@ for (const file of files) {
 console.log(`✓ checked formatting boundaries for ${files.length} files`);
 ```
 
-- [ ] **Step 4: Add the explicit no-database-yet gate**
+- [x] **Step 4: Add the explicit no-database-yet gate**
 
 Create `scripts/verify-no-database-yet.mjs`:
 
@@ -1408,7 +1408,7 @@ for (const forbidden of ["drizzle-orm", "pg-boss", "pgvector", "pg@"] ) {
 console.log("✓ database and queue dependencies are absent from the foundation slice");
 ```
 
-- [ ] **Step 5: Enforce package direction and forbidden prototype imports**
+- [x] **Step 5: Enforce package direction and forbidden prototype imports**
 
 Insert the following assertions immediately before the existing success `console.log` in `scripts/verify-foundation-structure.mjs`:
 
@@ -1431,7 +1431,7 @@ const contractSource = await readFile("packages/contracts/src/health.ts", "utf8"
 assert.doesNotMatch(contractSource, /apps\/|next(?:\/|\")/, "contracts must not depend on the web app or Next.js");
 ```
 
-- [ ] **Step 6: Run every local gate**
+- [x] **Step 6: Run every local gate**
 
 Run:
 
@@ -1450,7 +1450,7 @@ corepack pnpm verify:prototype
 
 Expected: every command exits `0`. Fix the responsible file; do not weaken or skip a failing gate.
 
-- [ ] **Step 7: Commit the encoded quality gates**
+- [x] **Step 7: Commit the encoded quality gates**
 
 ```bash
 git add -- eslint.config.mjs scripts/check-format.mjs scripts/verify-no-database-yet.mjs scripts/verify-foundation-structure.mjs docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md
@@ -1465,13 +1465,15 @@ git commit -m "test: encode formal foundation gates"
 - Create: `docs/qa/2026-08-04-engineering-foundation-acceptance.md`
 - Modify: `ARCHITECTURE.md`
 - Modify: `PROJECT_STATUS.md`
+- Modify: `docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md`
+- Modify: `scripts/verify-project-contracts.mjs`
 - Test: all declared quality commands
 
 **Interfaces:**
 - Consumes: observed command output, Git diff, built application and browser behavior
 - Produces: durable evidence that the foundation slice is implemented and regression-checked; does not claim release readiness or deployment
 
-- [ ] **Step 1: Run the aggregate gate unchanged**
+- [x] **Step 1: Run the aggregate gate unchanged**
 
 Run:
 
@@ -1483,18 +1485,18 @@ git status --short
 
 Expected: `pnpm verify` and `git diff --check` exit `0`; status contains only Task 6 documentation changes.
 
-- [ ] **Step 2: Re-observe the production browser surface**
+- [x] **Step 2: Re-observe the production browser surface**
 
 Run:
 
 ```bash
-corepack pnpm test:e2e -- --project=desktop-chromium
-corepack pnpm test:e2e -- --project=mobile-chromium
+corepack pnpm test:e2e --project=desktop-chromium
+corepack pnpm test:e2e --project=mobile-chromium
 ```
 
-Expected: Playwright builds and starts the production Next.js server for each project, then observes `/` and `/api/health`. The diagnostic page explicitly denies real product capability; the health response matches the strict schema; no console error or horizontal overflow appears at desktop and mobile widths.
+Expected: each command reports exactly two tests for its selected project. Playwright builds and starts the production Next.js server for each project, then observes `/` and `/api/health`. The diagnostic page explicitly denies real product capability; the health response matches the strict schema; no console error or horizontal overflow appears at desktop and mobile widths. Do not insert an extra standalone `--`: pnpm would pass it through and Playwright would run both configured projects, which does not prove project-specific selection.
 
-- [ ] **Step 3: Write the acceptance record with observed results only**
+- [x] **Step 3: Write the acceptance record with observed results only**
 
 Create `docs/qa/2026-08-04-engineering-foundation-acceptance.md`:
 
@@ -1518,11 +1520,16 @@ corepack pnpm test:integration
 corepack pnpm db:check
 corepack pnpm build
 corepack pnpm test:e2e
+corepack pnpm test:e2e --project=desktop-chromium
+corepack pnpm test:e2e --project=mobile-chromium
 corepack pnpm verify:structure
 corepack pnpm verify:prototype
 corepack pnpm verify
+node scripts/verify-project-contracts.mjs
 git diff --check
 ```
+
+Observed automated-test counts must also be recorded: 2 unit tests, 3 integration tests, 4 aggregate Playwright tests, and 2 tests in each focused desktop/mobile Playwright project.
 
 ## Browser evidence
 
@@ -1533,12 +1540,12 @@ git diff --check
 
 ## Delivery state
 
-The engineering foundation is implemented, focused checks passed and regression checks passed. The project is not release-ready and is not deployed. Authentication, database, chat, knowledge retrieval, model orchestration, provider credentials, domain, ICP filing and production resources remain No-Go.
+The engineering foundation is implemented, focused checks passed and regression checks passed. The project is not release-ready and is not deployed. Authentication, database, chat, knowledge retrieval, model orchestration, provider credentials, domain, ICP filing, production resources and unresolved production asset authorization remain No-Go.
 ````
 
 If any listed command did not actually run or did not exit `0`, omit the claim and keep the slice unproved instead of copying the expected text.
 
-- [ ] **Step 4: Update current project status without overstating completion**
+- [x] **Step 4: Update current project status without overstating completion**
 
 Add this current-state summary to `PROJECT_STATUS.md` after all evidence passes:
 
@@ -1548,7 +1555,7 @@ Add this current-state summary to `PROJECT_STATUS.md` after all evidence passes:
 已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。此状态只表示工程地基已实现并通过本地回归，不表示真实认证、数据库、知识库、模型、发布或部署已完成。
 ```
 
-- [ ] **Step 5: Re-run documentation and aggregate gates**
+- [x] **Step 5: Re-run documentation and aggregate gates**
 
 Run:
 
@@ -1560,10 +1567,10 @@ git diff --check
 
 Expected: every command exits `0` after the status and evidence update.
 
-- [ ] **Step 6: Commit the acceptance evidence**
+- [x] **Step 6: Commit the acceptance evidence**
 
 ```bash
-git add -- ARCHITECTURE.md PROJECT_STATUS.md docs/qa/2026-08-04-engineering-foundation-acceptance.md
+git add -- ARCHITECTURE.md PROJECT_STATUS.md docs/qa/2026-08-04-engineering-foundation-acceptance.md docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md scripts/verify-project-contracts.mjs
 git commit -m "docs: record engineering foundation evidence"
 ```
 

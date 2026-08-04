@@ -2,9 +2,13 @@
 
 ## 当前阶段
 
-项目已完成第 5 步“锁定可验证技术栈”，已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`。当前进入第 6 步“建立轻量架构与可验证工程地基”。
+项目已完成第 6 步“建立轻量架构与可验证工程地基”。已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`；当前仓库已经用首个端到端切片证明正式工程可安装、可校验、可构建并可由真实浏览器观察。
 
-这不代表正式 Next.js 工程、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。
+这不代表完整产品页面、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。
+
+## 正式工程地基
+
+已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。此状态只表示工程地基已实现并通过本地回归，不表示真实认证、数据库、知识库、模型、发布或部署已完成。
 
 ## 已完成
 
@@ -28,6 +32,19 @@
 以下命令在当前工作树已观察到退出 0：
 
 ```text
+corepack pnpm format:check
+corepack pnpm lint
+corepack pnpm typecheck
+corepack pnpm test
+corepack pnpm test:integration
+corepack pnpm db:check
+corepack pnpm build
+corepack pnpm test:e2e
+corepack pnpm test:e2e --project=desktop-chromium
+corepack pnpm test:e2e --project=mobile-chromium
+corepack pnpm verify:structure
+corepack pnpm verify:prototype
+corepack pnpm verify
 node scripts/verify-chat-prototype.mjs
 node --check prototypes/chat-a/app.js
 node --check scripts/verify-chat-browser.mjs
@@ -39,7 +56,7 @@ git diff --check
 
 ## 尚未开始
 
-- 正式 Next.js/TypeScript 工程和设计系统迁移；
+- 已批准的品牌入口、登录与聊天页面向正式 Next.js 工程的迁移；
 - 真实邮箱、短信、密码、白名单和会话后端；
 - 知识库受控导入、来源白名单、实时检索、引用追踪和模型编排；
 - 真实多轮对话、跨设备云端历史和账号数据治理实现；
@@ -53,11 +70,11 @@ git diff --check
 
 ## 下一批准门槛
 
-1. 按已批准精确版本生成并提交可冻结安装的 `pnpm-lock.yaml`；
-2. 建立并验证根仓库入口、当前切片架构合同和模块依赖方向；
-3. 通过干净安装、类型检查、单元/集成/浏览器测试和生产构建证明工程地基；
-4. 真实认证、数据库、知识库、模型和数据治理必须分别完成子系统架构、失败语义和负向测试后才能实现；
-5. 正式对接外部服务前，再次核验当前 API、价格、配额、地域、隐私和故障边界并获得凭证/费用授权。
+1. 下一实施切片必须复用当前锁文件、模块依赖方向、Design Token 和聚合 `verify` 门槛；
+2. 正式页面迁移、数据库、真实认证、知识库和模型编排分别制定并批准可观察的垂直切片，不把静态原型数据迁入正式运行时；
+3. 真实认证、数据库、知识库、模型和数据治理必须分别完成子系统架构、失败语义和负向测试后才能实现；
+4. 正式对接外部服务前，再次核验当前 API、价格、配额、地域、隐私和故障边界并获得凭证/费用授权；
+5. 域名、ICP 备案、素材授权、生产资源、回滚和健康信号齐备前，正式发布与公网展示保持 No-Go。
 
 本切片只实现不含持久数据和外部服务的工程地基；当前所有身份、会话、反馈和来源仍明确属于本地演示。
 
