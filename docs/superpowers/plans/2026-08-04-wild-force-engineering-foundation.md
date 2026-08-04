@@ -590,6 +590,9 @@ git commit -m "build: pin formal TypeScript workspace"
 ### Task 3: Define the typed health and runtime-configuration contracts
 
 **Files:**
+- Modify: `package.json`
+- Modify: `pnpm-lock.yaml`
+- Modify: `scripts/verify-foundation-structure.mjs`
 - Create: `packages/contracts/tsconfig.json`
 - Create: `packages/contracts/src/health.ts`
 - Create: `packages/contracts/src/health.test.ts`
@@ -602,8 +605,11 @@ git commit -m "build: pin formal TypeScript workspace"
 **Interfaces:**
 - Consumes: `zod@4.4.3`
 - Produces: `healthResponseSchema`, `HealthResponse`, `getRuntimeConfig(env)`, `buildHealthResponse(config)`
+- Test tooling consumes `@wild-force/contracts` through an explicit root `workspace:*` devDependency so integration tests exercise the public package export rather than a private path alias.
 
 - [ ] **Step 1: Configure the two Vitest test surfaces**
+
+Add `"@wild-force/contracts": "workspace:*"` to the root `devDependencies`, update the lockfile with the project-pinned pnpm, and add this workspace edge to `scripts/verify-foundation-structure.mjs` before creating the test configs. This keeps the root integration-test package dependency explicit.
 
 Create `vitest.config.ts`:
 
@@ -741,6 +747,12 @@ describe("health response integration", () => {
       getRuntimeConfig({ APP_ENV: "preview", APP_VERSION: "foundation" }),
     ).toThrow();
   });
+
+  it("rejects an empty application version", () => {
+    expect(() =>
+      getRuntimeConfig({ APP_ENV: "test", APP_VERSION: "   " }),
+    ).toThrow();
+  });
 });
 ```
 
@@ -748,7 +760,7 @@ describe("health response integration", () => {
 
 Run: `corepack pnpm test:integration`
 
-Expected: FAIL because `runtime-config.ts` and `health.ts` do not exist.
+Expected: FAIL because `runtime-config.ts` and `health.ts` do not exist. A package-resolution failure for `@wild-force/contracts/health` means the root test dependency or lockfile is stale and must be repaired before continuing.
 
 - [ ] **Step 8: Implement validated runtime configuration and response construction**
 
@@ -800,12 +812,12 @@ corepack pnpm test
 corepack pnpm test:integration
 ```
 
-Expected: four tests pass in total.
+Expected: five tests pass in total: two schema tests and three runtime integration tests.
 
 Commit:
 
 ```bash
-git add -- packages/contracts apps/web/src/lib tests/integration vitest.config.ts vitest.integration.config.ts
+git add -- package.json pnpm-lock.yaml scripts/verify-foundation-structure.mjs packages/contracts apps/web/src/lib tests/integration vitest.config.ts vitest.integration.config.ts docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md
 git commit -m "feat: add typed foundation health contract"
 ```
 

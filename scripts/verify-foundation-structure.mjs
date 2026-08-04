@@ -22,6 +22,10 @@ for (const filePath of required) {
 const rootPackage = JSON.parse(await readFile('package.json', 'utf8'));
 assert.equal(rootPackage.packageManager, 'pnpm@11.20.0');
 assert.equal(rootPackage.engines.node, '24.15.0');
+assert.equal(
+  rootPackage.devDependencies['@wild-force/contracts'],
+  'workspace:*',
+);
 assert.equal(rootPackage.devDependencies.eslint, '9.39.5');
 assert.equal(rootPackage.devDependencies.typescript, '6.0.3');
 assert.equal((await readFile('.node-version', 'utf8')).trim(), '24.15.0');
