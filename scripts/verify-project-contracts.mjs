@@ -6,6 +6,7 @@ const root = process.cwd();
 const files = {
   prd: path.join(root, 'PRD.md'),
   design: path.join(root, 'DESIGN.md'),
+  architecture: path.join(root, 'ARCHITECTURE.md'),
   status: path.join(root, 'PROJECT_STATUS.md'),
   boundaries: path.join(
     root,
@@ -14,15 +15,24 @@ const files = {
     'specs',
     '2026-08-01-wild-force-engineering-boundaries-design.md',
   ),
+  stack: path.join(
+    root,
+    'docs',
+    'superpowers',
+    'specs',
+    '2026-08-04-wild-force-verified-tech-stack-design.md',
+  ),
 };
 
 for (const file of Object.values(files)) await access(file);
 
-const [prd, design, status, boundaries] = await Promise.all([
+const [prd, design, architecture, status, boundaries, stack] = await Promise.all([
   readFile(files.prd, 'utf8'),
   readFile(files.design, 'utf8'),
+  readFile(files.architecture, 'utf8'),
   readFile(files.status, 'utf8'),
   readFile(files.boundaries, 'utf8'),
+  readFile(files.stack, 'utf8'),
 ]);
 
 function assertHasLines(documentName, contents, requiredLines) {
@@ -60,6 +70,21 @@ assertHasLines('正式工程边界', boundaries, [
   '出现以下任一情况时保持 **No-Go**：',
 ]);
 
+assertHasLines('可验证技术栈', stack, [
+  '| Node.js | `24.15.0` LTS Krypton | Node.js license | Web 与 Worker 运行时 |',
+  '| pnpm | `11.20.0` | MIT | 包管理与工作区 |',
+  '| Next.js | `16.2.12` | MIT | 页面、路由、Route Handler 与流式响应 |',
+  '| React / React DOM | `19.2.8` | MIT | 用户界面 |',
+  '| TypeScript | `7.0.2` | Apache-2.0 | 全项目静态类型 |',
+  '- `prototypes/` 不能被正式运行时代码导入。',
+]);
+
+assertHasLines('架构合同', architecture, [
+  '`apps/web` may import `contracts` and `ui`. Neither package may import `apps/web`. Formal runtime code may not import `prototypes/`.',
+  'The following interfaces are approved for this slice but are not executable until their files and lockfile exist:',
+  'Not applicable in this slice because no database, queue, account, user content, model or provider adapter is created. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.',
+]);
+
 assertHasLines('PRD', prd, [
   '- 正式工程的安全、隐私、性能、可用性、成本和失败处理硬边界以 `docs/superpowers/specs/2026-08-01-wild-force-engineering-boundaries-design.md` 为准；本文只保留影响产品行为的摘要。',
   '- 视觉基线：2026-08-01 已确认当前统一静态原型作为正式工程视觉基线，后续只做局部优化；',
@@ -73,7 +98,13 @@ assertHasLines('PRD', prd, [
   '- 普通技术日志保留 30 天，账号安全和权限审计日志保留 180 天；两者均不得记录聊天正文、密码、验证码或密钥；',
   '- 删除或注销确认后立即停止正常访问；物理清除失败时保持不可访问并自动重试、告警，仍须满足主数据库 7 天、备份 30 天的清除期限；',
   '- 游客限额标识必须短期、隐私保护且不能用于画像；具体技术方案必须在架构批准前完成隐私评估。',
+  '- 正式工程已批准由 Better Auth 负责密码与数据库 Session，项目负责白名单、腾讯云短信/邮件适配和服务端权限；精确版本、地域和失败边界以已批准技术栈设计为准，当前本地模拟认证仍不得进入生产。',
 ]);
+assert.match(
+  prd,
+  /Better Auth 负责密码与数据库 Session/,
+  'PRD 必须同步已批准的认证责任边界',
+);
 
 assertHasLines('DESIGN', design, [
   '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；后续只做局部优化，不推翻整体风格和页面结构。静态原型已完成 1440×1000、1024×1000、720×500、390×844、跨页身份、键盘和低动效 Chromium 验收；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
@@ -82,11 +113,16 @@ assertHasLines('DESIGN', design, [
 assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
 
 assertHasLines('PROJECT_STATUS', status, [
-  '项目已完成开发前第 4 步“明确项目边界和非功能需求”，当前进入第 5 步“锁定可验证技术栈”。统一静态原型已被确认为正式工程视觉基线；安全、隐私、性能、可用性、成本、限额、删除、导出和失败处理边界已批准并记录在 `docs/superpowers/specs/2026-08-01-wild-force-engineering-boundaries-design.md`。',
+  '项目已完成第 5 步“锁定可验证技术栈”，已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`。当前进入第 6 步“建立轻量架构与可验证工程地基”。',
   '这不代表正式 Next.js 工程、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
   'node scripts/verify-project-contracts.mjs',
 ]);
+assert.match(
+  status,
+  /已完成第 5 步“锁定可验证技术栈”/,
+  'PROJECT_STATUS 必须离开待选技术栈状态',
+);
 assert.doesNotMatch(status, /等待产品视觉确认/, 'PROJECT_STATUS 仍声称等待视觉确认');
 assert.doesNotMatch(status, /正式 Next\.js 工程已(?:经)?(?:完成|实现|搭建)/, 'PROJECT_STATUS 错误声称正式 Next.js 工程已完成');
 assert.doesNotMatch(status, /真实 Agent 已(?:经)?实现/, 'PROJECT_STATUS 错误声称真实 Agent 已实现');
@@ -94,5 +130,7 @@ assert.doesNotMatch(status, /(?:发布就绪|已经部署|已部署)/, 'PROJECT_
 
 console.log('✓ PRD 已链接并摘要正式工程边界');
 console.log('✓ DESIGN 已记录正式工程视觉基线');
-console.log('✓ PROJECT_STATUS 已进入锁定可验证技术栈阶段');
+console.log('✓ ARCHITECTURE 已记录当前切片边界');
+console.log('✓ 精确运行时与框架版本合同齐全');
+console.log('✓ PROJECT_STATUS 已进入可验证工程地基阶段');
 console.log('✓ 正式工程关键边界数值和 No-Go 契约齐全');
