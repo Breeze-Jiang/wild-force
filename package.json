@@ -1,0 +1,33 @@
+{
+  "name": "wild-force",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": "24.15.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @wild-force/web dev",
+    "format:check": "node scripts/check-format.mjs",
+    "lint": "eslint . --max-warnings=0",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test",
+    "db:check": "node scripts/verify-no-database-yet.mjs",
+    "build": "pnpm --filter @wild-force/web build",
+    "verify:structure": "node scripts/verify-foundation-structure.mjs",
+    "verify:prototype": "node scripts/verify-login-prototypes.mjs && node scripts/verify-chat-prototype.mjs && node scripts/verify-project-contracts.mjs",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm db:check && pnpm build && pnpm test:e2e && pnpm verify:structure && pnpm verify:prototype"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@types/node": "24.13.3",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.4",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.2.12",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  }
+}

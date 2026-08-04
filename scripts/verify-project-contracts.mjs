@@ -75,7 +75,8 @@ assertHasLines('可验证技术栈', stack, [
   '| pnpm | `11.20.0` | MIT | 包管理与工作区 |',
   '| Next.js | `16.2.12` | MIT | 页面、路由、Route Handler 与流式响应 |',
   '| React / React DOM | `19.2.8` | MIT | 用户界面 |',
-  '| TypeScript | `7.0.2` | Apache-2.0 | 全项目静态类型 |',
+  '| TypeScript | `6.0.3` | Apache-2.0 | 全项目静态类型 |',
+  '| ESLint | `9.39.5` | MIT | 静态代码检查 |',
   '- `prototypes/` 不能被正式运行时代码导入。',
 ]);
 

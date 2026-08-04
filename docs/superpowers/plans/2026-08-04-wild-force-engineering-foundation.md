@@ -6,7 +6,7 @@
 
 **Architecture:** 根 pnpm workspace 统筹 `apps/web`、`packages/contracts` 和 `packages/ui`；Next.js 仅承载 Web/Route Handler，Zod 合同与 UI Token 保持独立边界。本切片不创建数据库、认证、Worker 或云服务适配器；它用真实浏览器、健康接口、结构检查和构建作为可观察证据。
 
-**Tech Stack:** Node.js `24.15.0`, pnpm `11.20.0`, Next.js `16.2.12`, React `19.2.8`, TypeScript `7.0.2`, Zod `4.4.3`, Vitest `4.1.10`, Playwright `1.62.1`, ESLint `10.8.0`.
+**Tech Stack:** Node.js `24.15.0`, pnpm `11.20.0`, Next.js `16.2.12`, React `19.2.8`, TypeScript `6.0.3`, Zod `4.4.3`, Vitest `4.1.10`, Playwright `1.62.1`, ESLint `9.39.5`.
 
 ## Global Constraints
 
@@ -288,7 +288,6 @@ git commit -m "docs: establish formal repository contracts"
 
 **Files:**
 - Create: `.node-version`
-- Create: `.npmrc`
 - Create: `package.json`
 - Create: `pnpm-workspace.yaml`
 - Create: `tsconfig.base.json`
@@ -314,6 +313,7 @@ import { readFile } from "node:fs/promises";
 const required = [
   ".node-version",
   "package.json",
+  "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
   "tsconfig.base.json",
   "apps/web/package.json",
@@ -328,11 +328,40 @@ for (const path of required) {
 const root = JSON.parse(await readFile("package.json", "utf8"));
 assert.equal(root.packageManager, "pnpm@11.20.0");
 assert.equal(root.engines.node, "24.15.0");
+assert.equal(root.devDependencies.eslint, "9.39.5");
+assert.equal(root.devDependencies.typescript, "6.0.3");
 assert.equal((await readFile(".node-version", "utf8")).trim(), "24.15.0");
 
 const workspaces = await readFile("pnpm-workspace.yaml", "utf8");
 assert.match(workspaces, /apps\/\*/);
 assert.match(workspaces, /packages\/\*/);
+assert.match(workspaces, /saveExact: true/);
+assert.match(workspaces, /strictPeerDependencies: true/);
+assert.match(workspaces, /autoInstallPeers: false/);
+assert.match(workspaces, /allowBuilds:\r?\n\s+sharp: true/);
+
+const webPackage = JSON.parse(await readFile("apps/web/package.json", "utf8"));
+const contractsPackage = JSON.parse(
+  await readFile("packages/contracts/package.json", "utf8"),
+);
+assert.equal(webPackage.devDependencies.typescript, "6.0.3");
+assert.equal(webPackage.dependencies.next, "16.2.12");
+assert.equal(webPackage.dependencies.react, "19.2.8");
+assert.equal(webPackage.dependencies["react-dom"], "19.2.8");
+assert.equal(contractsPackage.devDependencies.typescript, "6.0.3");
+
+const lockfile = await readFile("pnpm-lock.yaml", "utf8");
+assert.match(lockfile, /lockfileVersion: '9\.0'/);
+assert.match(lockfile, /autoInstallPeers: false/);
+assert.match(lockfile, /specifier: 9\.39\.5/);
+assert.match(lockfile, /specifier: 6\.0\.3/);
+assert.match(lockfile, /specifier: 16\.2\.12/);
+assert.match(lockfile, /specifier: 19\.2\.8/);
+assert.match(lockfile, /sharp@0\.34\.5:/);
+assert.match(
+  lockfile,
+  /sha512-Ou9I5Ft9WNcCbXrU9cMgPBcCK8LiwLqcbywW3t4oDV37n1pzpuNLsYiAV8eODnjbtQlSDwZ2cUEeQz4E54Hltg==/,
+);
 
 console.log("✓ formal workspace structure is pinned");
 ```
@@ -351,20 +380,19 @@ Create `.node-version`:
 24.15.0
 ```
 
-Create `.npmrc`:
-
-```ini
-save-exact=true
-strict-peer-dependencies=true
-auto-install-peers=false
-```
-
 Create `pnpm-workspace.yaml`:
 
 ```yaml
 packages:
   - apps/*
   - packages/*
+
+saveExact: true
+strictPeerDependencies: true
+autoInstallPeers: false
+
+allowBuilds:
+  sharp: true
 ```
 
 Create `package.json`:
@@ -397,9 +425,9 @@ Create `package.json`:
     "@types/node": "24.13.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "eslint": "10.8.0",
+    "eslint": "9.39.5",
     "eslint-config-next": "16.2.12",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
     "vitest": "4.1.10"
   }
 }
@@ -450,7 +478,7 @@ Create `apps/web/package.json`:
     "@types/node": "24.13.3",
     "@types/react": "19.2.18",
     "@types/react-dom": "19.2.4",
-    "typescript": "7.0.2"
+    "typescript": "6.0.3"
   }
 }
 ```
@@ -470,7 +498,7 @@ Create `packages/contracts/package.json`:
     "zod": "4.4.3"
   },
   "devDependencies": {
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
     "vitest": "4.1.10"
   },
   "scripts": {
@@ -513,14 +541,17 @@ Run:
 
 ```bash
 npm view next@16.2.12 version engines --json
-npm view typescript@7.0.2 version engines --json
+npm view typescript@6.0.3 version engines --json
+npm view eslint@9.39.5 version engines --json
+npm view eslint-config-next@16.2.12 version peerDependencies dependencies --json
+npm view typescript-eslint@8.64.0 version peerDependencies --json
 npm view @playwright/test@1.62.1 version engines --json
 npm view @types/node@24.13.3 version --json
 npm view @types/react@19.2.18 version --json
 npm view @types/react-dom@19.2.4 version --json
 ```
 
-Expected: each exact version exists; Next reports Node `>=20.9.0`, TypeScript reports Node `>=16.20.0`, and Playwright reports Node `>=20`. If registry evidence differs, stop and update the approved stack instead of silently selecting another version.
+Expected: each exact version exists; Next reports Node `>=20.9.0`, TypeScript reports Node `>=14.17`, ESLint accepts Node `>=21.1.0`, Playwright reports Node `>=20`, and `typescript-eslint@8.64.0` accepts TypeScript `<6.1.0`. If registry or peer evidence differs, stop and update the approved stack instead of silently selecting another version.
 
 - [ ] **Step 6: Resolve the project-pinned package manager and install**
 
@@ -529,10 +560,12 @@ Run only after network/download authorization:
 ```bash
 corepack pnpm --version
 corepack pnpm install
+corepack pnpm peers check
+corepack pnpm ignored-builds
 corepack pnpm install --frozen-lockfile
 ```
 
-Expected: the first command prints `11.20.0`; installation creates `pnpm-lock.yaml`; the frozen reinstall exits `0` without changing the lockfile.
+Expected: the first command prints `11.20.0`; installation creates `pnpm-lock.yaml` with `autoInstallPeers: false`; peer checking exits `0`; no dependency build remains pending; the frozen reinstall exits `0` without changing the lockfile. pnpm 11 project settings live in `pnpm-workspace.yaml` when that file exists; it enables strict peer checking and authorizes only `sharp`, the Next.js image dependency observed in the lockfile. Do not duplicate these settings in a decorative `.npmrc` and do not use `approve-builds --all`.
 
 - [ ] **Step 7: Make the structural check pass**
 
@@ -548,7 +581,7 @@ Expected: `✓ formal workspace structure is pinned` and no whitespace errors.
 - [ ] **Step 8: Commit the pinned workspace**
 
 ```bash
-git add -- .node-version .npmrc .gitignore package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json apps/web/package.json packages/contracts/package.json packages/ui/package.json scripts/verify-foundation-structure.mjs
+git add -- .node-version .gitignore package.json pnpm-workspace.yaml pnpm-lock.yaml tsconfig.base.json apps/web/package.json packages/contracts/package.json packages/ui/package.json scripts/verify-foundation-structure.mjs PROJECT_STATUS.md docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md scripts/verify-project-contracts.mjs
 git commit -m "build: pin formal TypeScript workspace"
 ```
 

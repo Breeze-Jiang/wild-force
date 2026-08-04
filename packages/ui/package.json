@@ -1,0 +1,8 @@
+{
+  "name": "@wild-force/ui",
+  "private": true,
+  "version": "0.0.0",
+  "exports": {
+    "./tokens.css": "./src/tokens.css"
+  }
+}

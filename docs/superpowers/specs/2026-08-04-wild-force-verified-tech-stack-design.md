@@ -43,7 +43,7 @@
 | pnpm | `11.20.0` | MIT | 包管理与工作区 |
 | Next.js | `16.2.12` | MIT | 页面、路由、Route Handler 与流式响应 |
 | React / React DOM | `19.2.8` | MIT | 用户界面 |
-| TypeScript | `7.0.2` | Apache-2.0 | 全项目静态类型 |
+| TypeScript | `6.0.3` | Apache-2.0 | 全项目静态类型 |
 | Better Auth | `1.6.25` | MIT | 密码、账号与数据库会话基础 |
 | Drizzle ORM | `0.45.2` | Apache-2.0 | PostgreSQL schema 与类型安全查询 |
 | Drizzle Kit | `0.31.10` | MIT | SQL migration 生成与执行 |
@@ -52,7 +52,7 @@
 | Zod | `4.4.3` | MIT | API、配置、事件和外部响应校验 |
 | Vitest | `4.1.10` | MIT | 单元与集成测试 |
 | Playwright | `1.62.1` | Apache-2.0 | 真实浏览器端到端测试 |
-| ESLint | `10.8.0` | MIT | 静态代码检查 |
+| ESLint | `9.39.5` | MIT | 静态代码检查 |
 | `eslint-config-next` | `16.2.12` | MIT | Next.js 专项规则 |
 
 ### 3.2 已观察兼容性
@@ -61,16 +61,20 @@
 - pnpm `11.20.0` 要求 Node.js `>=22.13`；
 - pg-boss `12.27.0` 要求 Node.js `>=22.12.0`；
 - Vitest `4.1.10` 支持 Node.js `>=24.0.0`；
-- ESLint `10.8.0` 支持 Node.js `>=24`；
+- TypeScript `6.0.3` 要求 Node.js `>=14.17`，并位于 `typescript-eslint@8.64.0` 声明的 `>=4.8.4 <6.1.0` 范围内；
+- ESLint `9.39.5` 支持 Node.js `^18.18.0 || ^20.9.0 || >=21.1.0`，并位于 `eslint-config-next@16.2.12` 所带 ESLint 插件的 peer 范围内；
 - Better Auth `1.6.25` 的 npm peer metadata 接受 Next.js `^14 || ^15 || ^16`、React `^18 || ^19`、Drizzle ORM `^0.45.2`、`pg >=8` 和 Vitest `^2 || ^3 || ^4`；
 - Drizzle ORM `0.45.2` 的 npm peer metadata 接受 `pg >=8`。
 
-Node.js `24.15.0` 因此满足所有已观察的最低运行时要求。正式初始化必须再次读取注册表元数据，并运行干净安装和最小构建；若观察结果与本文冲突，保持 No-Go 并请产品负责人决定更新本文还是选择兼容版本。
+首次正式安装观察到初始候选 TypeScript `7.0.2` 超出 `typescript-eslint@8.64.0` 的 `<6.1.0` 上限，ESLint `10.8.0` 超出 `eslint-plugin-import@2.32.0`、`eslint-plugin-jsx-a11y@6.10.2` 和 `eslint-plugin-react@7.37.5` 的 peer 范围；`pnpm peers check` 因此退出 `1`。产品负责人已于 2026-08-04 批准改用上述兼容精确版本，不通过关闭 strict peer 检查掩盖冲突。
+
+Node.js `24.15.0` 满足所有已观察的最低运行时要求。正式初始化必须再次读取注册表元数据，并运行干净安装和最小构建；若观察结果与本文冲突，保持 No-Go 并请产品负责人决定更新本文还是选择兼容版本。
 
 ### 3.3 锁定方式
 
 - 根 `package.json` 使用 `"packageManager": "pnpm@11.20.0"`；
 - `.node-version` 固定为 `24.15.0`；
+- pnpm 11 项目配置集中在 `pnpm-workspace.yaml`，启用精确保存和 strict peer、关闭自动补齐 peer，并只允许 Next.js 锁定依赖 `sharp` 执行安装脚本；
 - 核心依赖使用精确版本，不使用 `^` 或 `~` 自动漂移；
 - 提交 `pnpm-lock.yaml`；
 - 生产容器固定 Node.js 版本，并在实施时记录镜像摘要；

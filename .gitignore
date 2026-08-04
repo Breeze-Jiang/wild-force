@@ -9,3 +9,13 @@ artifacts/*
 !artifacts/screenshots/
 artifacts/screenshots/*
 !artifacts/screenshots/chat-a-*.png
+
+# Formal TypeScript workspace output and local secrets.
+node_modules/
+.next/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
