@@ -1286,11 +1286,14 @@ git commit -m "feat: add branded foundation health surface"
 - Create: `scripts/check-format.mjs`
 - Create: `scripts/verify-no-database-yet.mjs`
 - Modify: `scripts/verify-foundation-structure.mjs`
+- Modify: `docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md`
 - Test: root `package.json` commands
 
 **Interfaces:**
 - Consumes: current workspace files and approved dependency direction
 - Produces: `format:check`, `lint`, `db:check`, `verify:structure`, and aggregate `verify` failure surfaces
+
+**Observed implementation refinement (2026-08-04):** The first ESLint run proved that root-only `.next/**` ignores do not exclude `apps/web/.next`; the implemented config therefore uses nested generated-directory ignores and declares `apps/web/` as the Next.js root. Independent review also found that the draft format, database and import checks were closed-world. The implemented gates scan root contracts plus source/scripts, inspect every workspace manifest and the lockfile for the approved forbidden database/queue packages, and inspect all formal source module specifiers rather than a fixed file list. These refinements keep the same foundation-slice boundary while preventing generated-code false positives and future-source false negatives.
 
 - [ ] **Step 1: Run the declared commands and observe missing-gate failures**
 
@@ -1450,7 +1453,7 @@ Expected: every command exits `0`. Fix the responsible file; do not weaken or sk
 - [ ] **Step 7: Commit the encoded quality gates**
 
 ```bash
-git add -- eslint.config.mjs scripts/check-format.mjs scripts/verify-no-database-yet.mjs scripts/verify-foundation-structure.mjs
+git add -- eslint.config.mjs scripts/check-format.mjs scripts/verify-no-database-yet.mjs scripts/verify-foundation-structure.mjs docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md
 git commit -m "test: encode formal foundation gates"
 ```
 
