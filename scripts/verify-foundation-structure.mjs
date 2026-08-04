@@ -28,6 +28,13 @@ assert.equal(
 );
 assert.equal(rootPackage.devDependencies.eslint, '9.39.5');
 assert.equal(rootPackage.devDependencies.typescript, '6.0.3');
+for (const scriptName of ['dev', 'typecheck', 'build', 'verify']) {
+  assert.match(
+    rootPackage.scripts[scriptName],
+    /^corepack pnpm\b/,
+    `${scriptName} must resolve the project-pinned pnpm through Corepack`,
+  );
+}
 assert.equal((await readFile('.node-version', 'utf8')).trim(), '24.15.0');
 
 const workspaces = await readFile('pnpm-workspace.yaml', 'utf8');

@@ -7,18 +7,18 @@
     "node": "24.15.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @wild-force/web dev",
+    "dev": "corepack pnpm --filter @wild-force/web dev",
     "format:check": "node scripts/check-format.mjs",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "typecheck": "corepack pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "db:check": "node scripts/verify-no-database-yet.mjs",
-    "build": "pnpm --filter @wild-force/web build",
+    "build": "corepack pnpm --filter @wild-force/web build",
     "verify:structure": "node scripts/verify-foundation-structure.mjs",
     "verify:prototype": "node scripts/verify-login-prototypes.mjs && node scripts/verify-chat-prototype.mjs && node scripts/verify-project-contracts.mjs",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm db:check && pnpm build && pnpm test:e2e && pnpm verify:structure && pnpm verify:prototype"
+    "verify": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm test:integration && corepack pnpm db:check && corepack pnpm build && corepack pnpm test:e2e && corepack pnpm verify:structure && corepack pnpm verify:prototype"
   },
   "devDependencies": {
     "@wild-force/contracts": "workspace:*",

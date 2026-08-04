@@ -1,0 +1,168 @@
+@import "@wild-force/ui/tokens.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-body);
+}
+
+a {
+  color: inherit;
+}
+
+.foundation {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: 24px 32px;
+  overflow-x: hidden;
+}
+
+.foundation__header,
+.foundation__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.foundation__header {
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.foundation__brand {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.foundation__mode,
+.foundation__footer {
+  color: var(--wolf-gray);
+}
+
+.foundation__content {
+  width: min(100%, 880px);
+  align-self: center;
+  margin: clamp(40px, 8vh, 64px) auto;
+}
+
+.foundation__eyebrow {
+  margin: 0 0 20px;
+  color: var(--energy);
+  font-family: var(--font-brand);
+  font-size: 12px;
+  letter-spacing: 0.18em;
+}
+
+.foundation h1 {
+  max-width: 100%;
+  margin: 0;
+  font-size: clamp(52px, 8vw, 104px);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.98;
+}
+
+.foundation__summary {
+  max-width: 640px;
+  margin: 32px 0 48px;
+  color: var(--wolf-dark);
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.foundation__checks {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--line-strong);
+}
+
+.foundation__checks li {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 16px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.foundation__checks span {
+  color: var(--energy);
+  font-family: var(--font-brand);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+
+.foundation__health {
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 32px;
+  padding: 13px 22px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  font-family: var(--font-brand);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-decoration: none;
+}
+
+.foundation__health:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 4px 4px 0 var(--energy);
+}
+
+.foundation__footer {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+@media (max-width: 760px) {
+  .foundation {
+    padding: 18px;
+  }
+
+  .foundation__content {
+    margin: 48px auto;
+  }
+
+  .foundation__header,
+  .foundation__footer {
+    align-items: flex-start;
+    font-size: 10px;
+  }
+
+  .foundation h1 {
+    font-size: clamp(40px, 12vw, 60px);
+  }
+
+  .foundation__summary {
+    margin: 24px 0 36px;
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+}

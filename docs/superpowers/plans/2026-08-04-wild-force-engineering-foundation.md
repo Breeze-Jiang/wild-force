@@ -330,6 +330,13 @@ assert.equal(root.packageManager, "pnpm@11.20.0");
 assert.equal(root.engines.node, "24.15.0");
 assert.equal(root.devDependencies.eslint, "9.39.5");
 assert.equal(root.devDependencies.typescript, "6.0.3");
+for (const scriptName of ["dev", "typecheck", "build", "verify"]) {
+  assert.match(
+    root.scripts[scriptName],
+    /^corepack pnpm\b/,
+    `${scriptName} must resolve the project-pinned pnpm through Corepack`,
+  );
+}
 assert.equal((await readFile(".node-version", "utf8")).trim(), "24.15.0");
 
 const workspaces = await readFile("pnpm-workspace.yaml", "utf8");
@@ -407,18 +414,18 @@ Create `package.json`:
     "node": "24.15.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @wild-force/web dev",
+    "dev": "corepack pnpm --filter @wild-force/web dev",
     "format:check": "node scripts/check-format.mjs",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "pnpm -r --if-present typecheck",
+    "typecheck": "corepack pnpm -r --if-present typecheck",
     "test": "vitest run",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test",
     "db:check": "node scripts/verify-no-database-yet.mjs",
-    "build": "pnpm --filter @wild-force/web build",
+    "build": "corepack pnpm --filter @wild-force/web build",
     "verify:structure": "node scripts/verify-foundation-structure.mjs",
     "verify:prototype": "node scripts/verify-login-prototypes.mjs && node scripts/verify-chat-prototype.mjs && node scripts/verify-project-contracts.mjs",
-    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm test:integration && pnpm db:check && pnpm build && pnpm test:e2e && pnpm verify:structure && pnpm verify:prototype"
+    "verify": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm test:integration && corepack pnpm db:check && corepack pnpm build && corepack pnpm test:e2e && corepack pnpm verify:structure && corepack pnpm verify:prototype"
   },
   "devDependencies": {
     "@playwright/test": "1.62.1",
@@ -590,6 +597,7 @@ git commit -m "build: pin formal TypeScript workspace"
 ### Task 3: Define the typed health and runtime-configuration contracts
 
 **Files:**
+- Modify: `.gitignore`
 - Modify: `package.json`
 - Modify: `pnpm-lock.yaml`
 - Modify: `scripts/verify-foundation-structure.mjs`
@@ -826,6 +834,9 @@ git commit -m "feat: add typed foundation health contract"
 ### Task 4: Add the observable Next.js diagnostic surface
 
 **Files:**
+- Modify: `package.json`
+- Modify: `scripts/verify-foundation-structure.mjs`
+- Modify: `docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md`
 - Create: `apps/web/tsconfig.json`
 - Create: `apps/web/next-env.d.ts`
 - Create: `apps/web/next.config.ts`
@@ -880,6 +891,12 @@ Create `tests/e2e/foundation.spec.ts`:
 import { expect, test } from "@playwright/test";
 
 test("shows an honest branded engineering foundation", async ({ page }) => {
+  const browserErrors: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error") browserErrors.push(message.text());
+  });
+  page.on("pageerror", (error) => browserErrors.push(error.message));
+
   await page.goto("/");
 
   await expect(page.getByText("WILD FORCE", { exact: true })).toBeVisible();
@@ -891,6 +908,7 @@ test("shows an honest branded engineering foundation", async ({ page }) => {
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
   );
   expect(horizontalOverflow).toBe(false);
+  expect(browserErrors).toEqual([]);
 });
 
 test("returns the strict typed health response", async ({ request }) => {
@@ -938,6 +956,10 @@ Create `apps/web/next-env.d.ts`:
 ```ts
 /// <reference types="next" />
 /// <reference types="next/image-types/global" />
+import "./.next/types/routes.d.ts";
+
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.
 ```
 
 Create `apps/web/next.config.ts`:
@@ -1094,7 +1116,7 @@ a {
   display: grid;
   grid-template-rows: auto 1fr auto;
   padding: 24px 32px;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .foundation__header,
@@ -1127,7 +1149,7 @@ a {
 .foundation__content {
   width: min(100%, 880px);
   align-self: center;
-  margin: 64px auto;
+  margin: clamp(40px, 8vh, 64px) auto;
 }
 
 .foundation__eyebrow {
@@ -1139,7 +1161,7 @@ a {
 }
 
 .foundation h1 {
-  max-width: 10ch;
+  max-width: 100%;
   margin: 0;
   font-size: clamp(52px, 8vw, 104px);
   font-weight: 600;
@@ -1218,7 +1240,7 @@ a {
   }
 
   .foundation h1 {
-    font-size: clamp(46px, 16vw, 72px);
+    font-size: clamp(40px, 12vw, 60px);
   }
 
   .foundation__summary {
@@ -1246,12 +1268,12 @@ corepack pnpm typecheck
 corepack pnpm build
 ```
 
-Expected: desktop and mobile projects each pass both Playwright tests; type-check and production build exit `0`.
+Expected: desktop and mobile projects each pass both Playwright tests; type-check and production build exit `0`. Root scripts that invoke pnpm recursively must call `corepack pnpm`, not a bare user-level `pnpm`, so the nested command cannot drift from `packageManager`.
 
 - [ ] **Step 8: Commit the observable vertical slice**
 
 ```bash
-git add -- apps/web packages/ui/src playwright.config.ts tests/e2e
+git add -- .gitignore package.json scripts/verify-foundation-structure.mjs docs/superpowers/plans/2026-08-04-wild-force-engineering-foundation.md apps/web packages/ui/src playwright.config.ts tests/e2e
 git commit -m "feat: add branded foundation health surface"
 ```
 

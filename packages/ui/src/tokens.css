@@ -1,0 +1,14 @@
+:root {
+  --paper: #f1f0eb;
+  --paper-raised: #f8f7f3;
+  --ink: #121210;
+  --wolf-dark: #24231f;
+  --wolf-brown: #75604d;
+  --wolf-gray: #85847d;
+  --line: rgb(18 18 16 / 18%);
+  --line-strong: rgb(18 18 16 / 42%);
+  --energy: #d9542b;
+  --danger: #b54736;
+  --font-brand: "Arial Narrow", "Roboto Condensed", sans-serif;
+  --font-body: "Microsoft YaHei UI", "PingFang SC", sans-serif;
+}
