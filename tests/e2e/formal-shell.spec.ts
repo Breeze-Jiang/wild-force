@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { DEMO_CHAT_QUESTION } from '@wild-force/contracts/demo-chat';
 
 function observeBrowser(
   page: import('@playwright/test').Page,
@@ -213,6 +214,26 @@ test('normalizes identity and keeps the welcome composer honest', async ({
   await page.getByRole('button', { name: '发送' }).click();
   await expect(page.getByText('请先输入一个健身问题')).toBeVisible();
   await expect(page.getByLabel('向阿野提问')).toBeFocused();
+});
+
+test('streams, stops and retries one supported question', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="generating"]')).toBeVisible();
+  await expect(page.locator('[data-answer-block]')).toHaveCount(1);
+  await page.getByRole('button', { name: '停止生成' }).click();
+  await expect(page.locator('[data-answer-status="stopped"]')).toBeVisible();
+  await expect(page.locator('[data-user-question]')).toHaveCount(1);
+
+  await page.getByRole('button', { name: '重新尝试' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await expect(page.locator('[data-user-question]')).toHaveCount(1);
+  await expect(page.locator('[data-answer-block]')).toHaveCount(3);
 });
 
 test('shows only clearly labeled demonstration history for account mode', async ({

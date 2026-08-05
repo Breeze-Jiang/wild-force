@@ -7,10 +7,18 @@ export const metadata: Metadata = {
 };
 
 type ChatPageProps = {
-  searchParams: Promise<{ identity?: string | string[] }>;
+  searchParams: Promise<{
+    identity?: string | string[];
+    demo?: string | string[];
+  }>;
 };
 
 export default async function ChatPage({ searchParams }: ChatPageProps) {
-  const { identity } = await searchParams;
-  return <ChatWelcome identity={parseIdentityMode(identity)} />;
+  const { demo, identity } = await searchParams;
+  return (
+    <ChatWelcome
+      identity={parseIdentityMode(identity)}
+      failFirstRequest={demo === 'failure'}
+    />
+  );
 }
