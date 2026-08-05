@@ -3,6 +3,8 @@
 import { DEMO_CHAT_QUESTION } from '@wild-force/contracts/demo-chat';
 import type { DemoAnswerBlock } from '@wild-force/contracts/demo-chat';
 import type { DemoAnswerState } from './demo-answer-reducer';
+import { AnswerActions } from './answer-actions';
+import { AnswerSources } from './answer-sources';
 import styles from './chat-welcome.module.css';
 
 const PROMPTS = [
@@ -114,6 +116,16 @@ export function ChatTranscript({
               重新尝试
             </button>
           </div>
+        ) : null}
+        {state.status === 'complete' ? (
+          <>
+            <AnswerSources sources={state.sources} />
+            <AnswerActions
+              question={state.question}
+              blocks={state.blocks}
+              sources={state.sources}
+            />
+          </>
         ) : null}
       </section>
     </article>

@@ -271,6 +271,60 @@ test('keeps unsupported input on welcome and renders the supported answer as a r
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
 });
 
+test('expands safe sources, copies and records local feedback', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async (text: string) => {
+          (window as Window & { __copiedAnswer?: string }).__copiedAnswer =
+            text;
+        },
+      },
+    });
+  });
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+
+  const sourceButton = page.getByRole('button', { name: '展开 2 条来源' });
+  await expect(sourceButton).toHaveAttribute('aria-expanded', 'false');
+  await sourceButton.click();
+  const sources = page.getByRole('region', { name: '静态演示来源' });
+  await expect(
+    sources.getByRole('heading', { name: 'World Health Organization' }),
+  ).toBeVisible();
+  await expect(
+    sources.getByRole('heading', {
+      name: 'American College of Sports Medicine',
+    }),
+  ).toBeVisible();
+  for (const link of await sources.getByRole('link').all()) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noreferrer noopener');
+  }
+
+  await page.getByRole('button', { name: '复制回答' }).click();
+  await expect(page.getByText('回答已复制')).toBeVisible();
+  await page.getByRole('button', { name: '需改进' }).click();
+  const dialog = page.getByRole('dialog', {
+    name: '告诉我们哪里需要改进',
+  });
+  await expect(dialog.getByRole('heading')).toBeFocused();
+  await expect(dialog.getByText('本地演示，不会上传')).toBeVisible();
+  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(dialog.getByText('请至少选择一个原因')).toBeVisible();
+  await expect(dialog.getByLabel('内容错误')).toBeFocused();
+  await dialog.getByLabel('内容错误').check();
+  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(page.getByText('已记录在当前页面，刷新后清空')).toBeVisible();
+  await expect(page.getByRole('button', { name: '需改进' })).toBeFocused();
+});
+
 test('shows only clearly labeled demonstration history for account mode', async ({
   page,
 }) => {
