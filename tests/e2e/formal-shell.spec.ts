@@ -1,5 +1,69 @@
 import { expect, test } from '@playwright/test';
 
+function observeBrowser(
+  page: import('@playwright/test').Page,
+  allowedOrigin: string,
+) {
+  const errors: string[] = [];
+  const external: string[] = [];
+
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('request', (request) => {
+    const url = new URL(request.url());
+    if (url.origin !== allowedOrigin) external.push(request.url());
+  });
+
+  return { errors, external };
+}
+
+async function expectNoOverflow(page: import('@playwright/test').Page) {
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(false);
+}
+
+async function expectNoPersistence(page: import('@playwright/test').Page) {
+  expect(await page.context().cookies()).toEqual([]);
+  expect(
+    await page.evaluate(async () => {
+      let indexed = 0;
+      let cacheEntries = 0;
+
+      try {
+        indexed =
+          typeof indexedDB.databases === 'function'
+            ? (await indexedDB.databases()).length
+            : 0;
+      } catch {
+        indexed = 0;
+      }
+
+      try {
+        cacheEntries =
+          typeof window.caches === 'undefined'
+            ? 0
+            : (await window.caches.keys()).length;
+      } catch {
+        cacheEntries = 0;
+      }
+
+      return {
+        local: localStorage.length,
+        session: sessionStorage.length,
+        indexed,
+        caches: cacheEntries,
+      };
+    }),
+  ).toEqual({ local: 0, session: 0, indexed: 0, caches: 0 });
+}
+
 test('opens the formal local-access route from the brand entry', async ({
   page,
 }) => {
@@ -27,6 +91,46 @@ test('keeps the strict typed health response', async ({ request }) => {
     environment: 'test',
     version: 'foundation-e2e',
   });
+});
+
+test('keeps every formal route local, ephemeral and overflow-free', async (
+  { page },
+  testInfo,
+) => {
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== 'string') {
+    throw new Error('Playwright baseURL must be configured');
+  }
+
+  const observed = observeBrowser(page, new URL(baseURL).origin);
+
+  for (const route of [
+    '/',
+    '/login',
+    '/chat?identity=guest',
+    '/chat?identity=account',
+  ]) {
+    await page.goto(route);
+    await expectNoOverflow(page);
+  }
+
+  for (const identity of ['guest', 'account']) {
+    await page.goto(`/chat?identity=${identity}`);
+    await page.getByRole('button', { name: /深蹲时膝盖/ }).click();
+    await page.getByRole('button', { name: '发送' }).click();
+    await expect(page.getByText('问答服务将在下一切片接入')).toBeVisible();
+    await expectNoPersistence(page);
+  }
+
+  await page.goto('/login');
+  await page.getByLabel('邮箱地址').fill('demo@wildforce.local');
+  await page.getByLabel('验证码').fill('246810');
+  await page.getByRole('button', { name: '进入阿野' }).click();
+  await expect(page).toHaveURL('/chat?identity=account');
+  await expectNoPersistence(page);
+
+  expect(observed.external).toEqual([]);
+  expect(observed.errors).toEqual([]);
 });
 
 test('validates local login and reaches account chat', async ({ page }) => {
@@ -184,6 +288,13 @@ test('contains and restores focus for the mobile conversation drawer', async ({
     await drawer.evaluate((node) => node.contains(document.activeElement)),
   ).toBe(true);
   await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await page
+    .getByRole('button', { name: '关闭会话栏' })
+    .last()
+    .click();
   await expect(trigger).toBeFocused();
 });
 

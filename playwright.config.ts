@@ -10,8 +10,34 @@ export default defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [
-    { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile-chromium', use: { ...devices['Pixel 5'] } },
+    {
+      name: 'desktop-1440',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1440, height: 1000 },
+      },
+    },
+    {
+      name: 'desktop-1024',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 1024, height: 1000 },
+      },
+    },
+    {
+      name: 'desktop-short-720',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: 720, height: 500 },
+      },
+    },
+    {
+      name: 'mobile-390',
+      use: {
+        ...devices['Pixel 5'],
+        viewport: { width: 390, height: 844 },
+      },
+    },
   ],
   webServer: {
     command:
