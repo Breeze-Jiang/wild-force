@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration and the retained strict `/api/health` endpoint. A separate repository-local knowledge subsystem now provides strict candidate contracts, publication gates, immutable fingerprinted snapshots, deterministic retrieval and controlled development commands. It does not yet contain the required real corpus or an active production snapshot, and the chat demonstration does not consume it. There is still no real authentication, database, queue, model call, object storage, external provider or production deployment.
+The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration, the retained strict `/api/health` endpoint and a read-only `/api/knowledge/search` endpoint. A separate repository-local knowledge subsystem now provides strict candidate contracts, publication gates, immutable fingerprinted snapshots, deterministic retrieval and controlled development commands. The knowledge route reads only the active published snapshot; `APP_ENV=test` selects an explicitly synthetic fixture. The repository does not yet contain the required real corpus or an active production snapshot, and the chat demonstration does not consume the knowledge route. There is still no real authentication, database, queue, model call, object storage, external provider or production deployment.
 
 ## Modules
 
@@ -31,7 +31,7 @@ packages/ui
   -> no runtime package dependency
 ```
 
-- `apps/web`: Next.js pages and Node.js Route Handlers. It owns runtime environment parsing, the formal browser shell and the health HTTP surface.
+- `apps/web`: Next.js pages and Node.js Route Handlers. It owns runtime environment parsing, the formal browser shell, health HTTP surface and read-only knowledge search HTTP adapter.
 - `packages/contracts`: Zod on-wire schemas and inferred TypeScript types. It does not import Next.js or application modules.
 - `packages/knowledge`: framework-neutral candidate loading, graph/publication validation, immutable snapshot publication, fingerprint verification and deterministic search. It imports only the contracts package and Node.js standard library.
 - `packages/ui`: framework-neutral CSS Design Tokens for the approved visual baseline. It does not import application, data or external-service code.
@@ -104,6 +104,8 @@ The `identity` query is demonstration presentation state, not authentication or 
 
 `@wild-force/contracts/knowledge` is the stored-object and future search-wire source for `CreatorRecord`, `SourceRecord`, `ContentItem`, `KnowledgeClaim`, `EvidenceRelation`, `ActionDemo`, append-only `ReviewRecord`, candidate bundles, immutable snapshots and deterministic search outcomes. `@wild-force/knowledge` exposes strict loading, publication validation, published-snapshot validation, atomic publication and deterministic retrieval. A published manifest fingerprints both runtime records and the successful pre-projection validation summary, preserving the 25-source, 20-candidate/10-published-per-creator, 13-topic and 7-movement audit evidence without exposing candidate records at runtime.
 
+`POST /api/knowledge/search` runs on the Node.js runtime, accepts only strict `application/json` `KnowledgeSearchRequest` bodies and always returns `Cache-Control: no-store`. It delegates snapshot loading to `loadActiveSnapshot` and ranking to `searchKnowledge`; it does not read candidate files or contact external sites. Invalid input returns `400 INVALID_REQUEST`, a missing active snapshot returns `503 KNOWLEDGE_NOT_PUBLISHED`, and an invalid snapshot returns `500 KNOWLEDGE_SNAPSHOT_INVALID` without exposing paths or validation details.
+
 ## Formal shell and health flow
 
 ```text
@@ -120,11 +122,12 @@ Controlled JSON import -> strict parse -> merge existing candidate bundles/revie
 Candidate validation -> deterministic errors/counts -> No-Go or publish command -> immutable version snapshot -> fingerprint re-read -> atomic active pointer
 Published validation -> active snapshot parse/fingerprint -> runtime graph checks + fingerprinted pre-publication counts -> JSON audit
 Explicit URL list -> one request per URL -> stop on timeout, 401/403/429, login or captcha boundary -> local JSON status
+POST /api/knowledge/search -> strict request -> active published snapshot -> deterministic search -> strict no-store response
 ```
 
 ## Persistent and external state
 
-No database, queue, account, model or provider adapter is created in this slice. `db:check` mechanically verifies that boundary. The knowledge subsystem persists only explicitly imported repository JSON/JSONL and immutable local snapshots; the required real source/creator corpus and active snapshot have not yet been created. The supported chat question, streamed blocks, source disclosure, vote and optional feedback still live only in React page memory; its two source records are application fixtures and are not retrieved through the knowledge subsystem.
+No database, queue, account, model or provider adapter is created in this slice. `db:check` mechanically verifies that boundary. The knowledge subsystem persists only explicitly imported repository JSON/JSONL and immutable local snapshots; the required real source/creator corpus and active snapshot have not yet been created. The route integration fixture under `tests/fixtures/knowledge/published` is synthetic test data and is selected only when `APP_ENV=test`. The supported chat question, streamed blocks, source disclosure, vote and optional feedback still live only in React page memory; its two source records are application fixtures and are not retrieved through the knowledge subsystem.
 
 `LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.
 

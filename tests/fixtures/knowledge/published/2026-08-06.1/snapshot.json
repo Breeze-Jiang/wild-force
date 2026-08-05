@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "creators": [],
+  "sources": [
+    {
+      "id": "source-synthetic-training-frequency",
+      "kind": "guideline",
+      "tier": "A",
+      "authorsOrInstitution": ["Synthetic test authority"],
+      "title": "Synthetic training frequency guideline",
+      "originalUrl": "https://example.test/knowledge/training-frequency",
+      "publicationLabel": "Synthetic route fixture; not real evidence.",
+      "language": "en",
+      "publisherDomain": "example.test",
+      "retrievedAt": "2026-08-06T00:00:00.000+00:00",
+      "contentFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "lastVerifiedAt": "2026-08-06T00:00:00.000+00:00",
+      "licenseUseNote": "Synthetic test fixture only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "admitted",
+      "population": ["healthy adult beginners"],
+      "geography": ["test-only"],
+      "applicability": ["route contract tests only"],
+      "topicTags": ["training-frequency"]
+    }
+  ],
+  "contentItems": [
+    {
+      "id": "content-synthetic-training-frequency",
+      "title": "Synthetic training frequency guideline",
+      "publishedAt": "2026-08-06T00:00:00.000+00:00",
+      "originalUrl": "https://example.test/knowledge/training-frequency",
+      "availability": "available",
+      "excerpt": "Synthetic test excerpt.",
+      "summaryZh": "这是一条只用于接口测试的合成摘要，不是真实健身证据。",
+      "contentFingerprint": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "published",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-synthetic-training-frequency"
+      },
+      "contentKind": "document"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-synthetic-training-frequency",
+      "statementZh": "健康成年新手可以按个人恢复情况安排每周力量训练频率。",
+      "topic": "training-frequency",
+      "population": ["healthy adult beginners"],
+      "conditions": ["synthetic route fixture"],
+      "exclusions": ["medical advice"],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
+      "searchKeywords": ["新手一周练几次力量训练"],
+      "synonyms": ["训练频率"],
+      "relatedMovementIds": []
+    }
+  ],
+  "evidenceRelations": [
+    {
+      "id": "relation-synthetic-training-frequency",
+      "claimId": "claim-synthetic-training-frequency",
+      "contentItemId": "content-synthetic-training-frequency",
+      "relation": "supports",
+      "supportedScope": "Synthetic healthy-adult beginner scope.",
+      "evidenceExcerpt": "Synthetic evidence for route tests only.",
+      "reviewerNote": "Not real evidence.",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T00:00:00.000+00:00"
+    }
+  ],
+  "actionDemos": [],
+  "reviews": [
+    {
+      "id": "review-synthetic-route-fixture",
+      "actor": "product-owner",
+      "action": "approve",
+      "occurredAt": "2026-08-06T00:00:00.000+00:00",
+      "reason": "Synthetic route fixture approval.",
+      "affectedIds": [
+        "source-synthetic-training-frequency",
+        "content-synthetic-training-frequency",
+        "claim-synthetic-training-frequency",
+        "relation-synthetic-training-frequency"
+      ]
+    }
+  ],
+  "manifest": {
+    "version": "2026-08-06.1",
+    "createdAt": "2026-08-06T00:00:00.000+00:00",
+    "schemaVersion": "1",
+    "previousVersion": null,
+    "recordIds": {
+      "creators": [],
+      "sources": ["source-synthetic-training-frequency"],
+      "contentItems": ["content-synthetic-training-frequency"],
+      "claims": ["claim-synthetic-training-frequency"],
+      "evidenceRelations": ["relation-synthetic-training-frequency"],
+      "actionDemos": [],
+      "reviews": ["review-synthetic-route-fixture"]
+    },
+    "contentFingerprints": {
+      "source-synthetic-training-frequency": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "content-synthetic-training-frequency": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    "validationSummary": {
+      "authoritativeSourceCount": 1,
+      "creatorCandidateCounts": {},
+      "creatorPublishedCounts": {},
+      "coveredTopicCount": 1,
+      "coveredMovementCount": 0
+    },
+    "snapshotFingerprint": "sha256:ba6f50bcbaf55c77b46d27bc17f804eb82823f783fadefb6badf0c740aca91e8"
+  }
+}
