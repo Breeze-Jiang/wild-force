@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration and the retained strict `/api/health` endpoint. The demonstration supports only `新手一周练几次力量训练合适？`; it contains no real authentication, persistent data, queue, knowledge retrieval, model call, object storage, external provider or production deployment.
+The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration and the retained strict `/api/health` endpoint. A separate repository-local knowledge subsystem now provides strict candidate contracts, publication gates, immutable fingerprinted snapshots, deterministic retrieval and controlled development commands. It does not yet contain the required real corpus or an active production snapshot, and the chat demonstration does not consume it. There is still no real authentication, database, queue, model call, object storage, external provider or production deployment.
 
 ## Modules
 
@@ -16,6 +16,13 @@ The implemented formal application contains the branded `/` entry, complete loca
 apps/web
   -> packages/contracts
   -> packages/ui
+
+scripts/knowledge-*.mjs
+  -> packages/knowledge
+  -> packages/contracts
+
+packages/knowledge
+  -> packages/contracts
 
 packages/contracts
   -> zod
@@ -26,7 +33,9 @@ packages/ui
 
 - `apps/web`: Next.js pages and Node.js Route Handlers. It owns runtime environment parsing, the formal browser shell and the health HTTP surface.
 - `packages/contracts`: Zod on-wire schemas and inferred TypeScript types. It does not import Next.js or application modules.
+- `packages/knowledge`: framework-neutral candidate loading, graph/publication validation, immutable snapshot publication, fingerprint verification and deterministic search. It imports only the contracts package and Node.js standard library.
 - `packages/ui`: framework-neutral CSS Design Tokens for the approved visual baseline. It does not import application, data or external-service code.
+- `scripts/knowledge-*.mjs`: local development-only import, validation, review-report, publication, availability and creator-deficit commands. They enforce fixed arguments and repository-contained real paths; they are not public Route Handlers.
 
 `apps/web` may import `contracts` and `ui`. Neither package may import `apps/web`. Formal runtime code may not import `prototypes/`.
 
@@ -93,6 +102,8 @@ The `identity` query is demonstration presentation state, not authentication or 
 
 `@wild-force/contracts/demo-chat` is the only on-wire source for the strict request, error, answer-block, source and event contracts. `POST /api/chat/demo` accepts JSON only, returns `400` for malformed requests, `422` for well-formed unsupported questions and otherwise streams non-cacheable `application/x-ndjson; charset=utf-8`. The five event variants are `answer-start`, `answer-block`, `answer-sources`, `answer-complete` and `answer-error`; success contains block indexes `0 / 1 / 2`, then exactly two sources, then completion. The controlled failure contains start, block `0` and error only.
 
+`@wild-force/contracts/knowledge` is the stored-object and future search-wire source for `CreatorRecord`, `SourceRecord`, `ContentItem`, `KnowledgeClaim`, `EvidenceRelation`, `ActionDemo`, append-only `ReviewRecord`, candidate bundles, immutable snapshots and deterministic search outcomes. `@wild-force/knowledge` exposes strict loading, publication validation, published-snapshot validation, atomic publication and deterministic retrieval. A published manifest fingerprints both runtime records and the successful pre-projection validation summary, preserving the 25-source, 20-candidate/10-published-per-creator, 13-topic and 7-movement audit evidence without exposing candidate records at runtime.
+
 ## Formal shell and health flow
 
 ```text
@@ -105,11 +116,15 @@ Controlled failure -> start -> block 0 -> error -> manual retry replaces assista
 Stop/new chat/unmount -> abort active request -> reject stale-generation events
 Leaving (portal) -> cancel frame/listeners -> delete WebGL resources -> lose context
 Health caller -> GET /api/health -> parse server environment -> build typed response -> JSON
+Controlled JSON import -> strict parse -> merge existing candidate bundles/reviews -> graph validation -> temporary candidate -> atomic rename -> append review JSONL
+Candidate validation -> deterministic errors/counts -> No-Go or publish command -> immutable version snapshot -> fingerprint re-read -> atomic active pointer
+Published validation -> active snapshot parse/fingerprint -> runtime graph checks + fingerprinted pre-publication counts -> JSON audit
+Explicit URL list -> one request per URL -> stop on timeout, 401/403/429, login or captcha boundary -> local JSON status
 ```
 
 ## Persistent and external state
 
-No database, queue, account, knowledge corpus, model or provider adapter is created in this slice. `db:check` mechanically verifies that this boundary remains true. The supported question, streamed blocks, source disclosure, vote and optional feedback live only in React page memory; the static answer and two source records are application fixtures, not retrieved knowledge. Each later subsystem requires its own approved schema and failure contract before implementation.
+No database, queue, account, model or provider adapter is created in this slice. `db:check` mechanically verifies that boundary. The knowledge subsystem persists only explicitly imported repository JSON/JSONL and immutable local snapshots; the required real source/creator corpus and active snapshot have not yet been created. The supported chat question, streamed blocks, source disclosure, vote and optional feedback still live only in React page memory; its two source records are application fixtures and are not retrieved through the knowledge subsystem.
 
 `LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.
 
@@ -129,6 +144,11 @@ No database, queue, account, knowledge corpus, model or provider adapter is crea
 - Missing app code, invalid imports or incompatible dependencies: type-check or build fails.
 - External requests, browser persistence, browser errors, missing keyboard behavior or horizontal overflow at any approved viewport: Playwright fails.
 - Presence of database packages in this slice: `db:check` fails.
+- Unknown knowledge-command flags or repository-external real paths: the command exits `2` before reading or writing content.
+- Invalid candidate schema, dangling/duplicate references or malformed review JSONL: import/validation exits `1`; no snapshot is selected.
+- Publication threshold, review, creator-admission, evidence, topic or movement failure: publication exits `1` and preserves the prior active pointer.
+- Published snapshot schema, manifest-summary or fingerprint mismatch: active loading/validation fails closed.
+- Availability timeout, 401/403/429, login/captcha interstitial or unavailable page: the URL is recorded once without retry or bypass; any non-available result leaves the command No-Go.
 - Missing root contracts or forbidden prototype imports: the structural verification fails.
 
 ## Executable quality gates

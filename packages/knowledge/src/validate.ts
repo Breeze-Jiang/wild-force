@@ -4,6 +4,7 @@ import type {
   CreatorRecord,
   EvidenceRelation,
   KnowledgeClaim,
+  KnowledgeSnapshot,
   PublicationValidationSummary,
 } from '@wild-force/contracts/knowledge';
 
@@ -65,7 +66,8 @@ export type KnowledgeValidationErrorCode =
   | 'REVIEW_MISSING'
   | 'REVIEW_ORDER_AMBIGUOUS'
   | 'INVALID_REVIEW_ACTOR'
-  | 'ACTION_DEMO_MISMATCH';
+  | 'ACTION_DEMO_MISMATCH'
+  | 'PUBLICATION_SUMMARY_MISMATCH';
 
 export type KnowledgeValidationError = {
   code: KnowledgeValidationErrorCode;
@@ -89,10 +91,14 @@ function error(
 function sortErrors(errors: KnowledgeValidationError[]) {
   return errors.sort(
     (left, right) =>
-      left.code.localeCompare(right.code) ||
-      left.recordId.localeCompare(right.recordId) ||
-      left.message.localeCompare(right.message),
+      compareCodePoints(left.code, right.code) ||
+      compareCodePoints(left.recordId, right.recordId) ||
+      compareCodePoints(left.message, right.message),
   );
+}
+
+function compareCodePoints(left: string, right: string) {
+  return left < right ? -1 : left > right ? 1 : 0;
 }
 
 function isAutomatedReviewActor(actor: string) {
@@ -734,4 +740,75 @@ export function validatePublicationBundle(
       ).length,
     },
   };
+}
+
+function sameCountRecord(
+  left: Record<string, number>,
+  right: Record<string, number>,
+) {
+  const leftEntries = Object.entries(left).sort(([leftKey], [rightKey]) =>
+    compareCodePoints(leftKey, rightKey),
+  );
+  const rightEntries = Object.entries(right).sort(([leftKey], [rightKey]) =>
+    compareCodePoints(leftKey, rightKey),
+  );
+  return (
+    leftEntries.length === rightEntries.length &&
+    leftEntries.every(
+      ([key, value], index) =>
+        rightEntries[index]?.[0] === key && rightEntries[index]?.[1] === value,
+    )
+  );
+}
+
+export function validatePublishedSnapshot(
+  snapshot: KnowledgeSnapshot,
+): PublicationValidationResult {
+  const runtimeValidation = validatePublicationBundle(snapshot);
+  const recorded = snapshot.manifest.validationSummary;
+  const runtime = runtimeValidation.summary;
+  const errors = runtimeValidation.errors.filter(
+    ({ code }) => code !== 'CREATOR_CANDIDATE_THRESHOLD',
+  );
+
+  const runtimeSummaryMatches =
+    recorded.authoritativeSourceCount === runtime.authoritativeSourceCount &&
+    sameCountRecord(
+      recorded.creatorPublishedCounts,
+      runtime.creatorPublishedCounts,
+    ) &&
+    recorded.coveredTopicCount === runtime.coveredTopicCount &&
+    recorded.coveredMovementCount === runtime.coveredMovementCount;
+  const requiredCreatorIds = [...REQUIRED_CREATOR_IDS].sort(compareCodePoints);
+  const recordedCreatorIds = Object.keys(recorded.creatorCandidateCounts).sort(
+    compareCodePoints,
+  );
+  const creatorSummaryShapeMatches =
+    requiredCreatorIds.length === recordedCreatorIds.length &&
+    requiredCreatorIds.every((id, index) => recordedCreatorIds[index] === id);
+
+  if (!runtimeSummaryMatches || !creatorSummaryShapeMatches) {
+    errors.push(
+      error(
+        'PUBLICATION_SUMMARY_MISMATCH',
+        'manifest',
+        'Recorded publication summary does not match the published snapshot.',
+      ),
+    );
+  }
+
+  for (const creatorId of REQUIRED_CREATOR_IDS) {
+    const candidateCount = recorded.creatorCandidateCounts[creatorId] ?? 0;
+    if (candidateCount < PUBLICATION_THRESHOLDS.creatorCandidatesPerCreator) {
+      errors.push(
+        error(
+          'CREATOR_CANDIDATE_THRESHOLD',
+          creatorId,
+          `Creator had ${candidateCount} eligible candidates at publication; ${PUBLICATION_THRESHOLDS.creatorCandidatesPerCreator} are required.`,
+        ),
+      );
+    }
+  }
+
+  return { errors: sortErrors(errors), summary: recorded };
 }

@@ -17,12 +17,12 @@ import type {
   KnowledgeSnapshot,
   PublicationValidationSummary,
 } from '@wild-force/contracts/knowledge';
-import { computeSnapshotFingerprint, stableJson } from './fingerprint';
-import { KnowledgeLoadError, loadActiveSnapshot } from './load';
+import { computeSnapshotFingerprint, stableJson } from './fingerprint.ts';
+import { KnowledgeLoadError, loadActiveSnapshot } from './load.ts';
 import {
   validatePublicationBundle,
   type KnowledgeValidationError,
-} from './validate';
+} from './validate.ts';
 
 const zeroFingerprint = `sha256:${'0'.repeat(64)}`;
 

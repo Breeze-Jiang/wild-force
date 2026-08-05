@@ -148,6 +148,8 @@ assertHasLines('架构合同', architecture, [
   'The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.',
   '`@wild-force/contracts/demo-chat` is the only on-wire source for the strict request, error, answer-block, source and event contracts. `POST /api/chat/demo` accepts JSON only, returns `400` for malformed requests, `422` for well-formed unsupported questions and otherwise streams non-cacheable `application/x-ndjson; charset=utf-8`. The five event variants are `answer-start`, `answer-block`, `answer-sources`, `answer-complete` and `answer-error`; success contains block indexes `0 / 1 / 2`, then exactly two sources, then completion. The controlled failure contains start, block `0` and error only.',
   '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.',
+  '- `packages/knowledge`: framework-neutral candidate loading, graph/publication validation, immutable snapshot publication, fingerprint verification and deterministic search. It imports only the contracts package and Node.js standard library.',
+  '- `scripts/knowledge-*.mjs`: local development-only import, validation, review-report, publication, availability and creator-deficit commands. They enforce fixed arguments and repository-contained real paths; they are not public Route Handlers.',
 ]);
 assert.match(
   architecture,
@@ -197,10 +199,11 @@ assert.doesNotMatch(
 assertHasLines('PROJECT_STATUS', status, [
   '正式工程已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天外壳、`POST /api/chat/demo` 本地确定性 NDJSON 演示流和保留的 `/api/health` 健康接口。',
   '一个普通回答演示流已实现并通过回归验证。',
-  '这不代表真实认证、数据库持久化、知识检索、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。',
+  '本地知识合同、发布门槛、不可变快照、确定性检索库和受控命令已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照、知识 API 或知识页面。这不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。',
   '- 产品负责人已于 2026-08-05 确认参考源码与狼头图片可以用于正式产品。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
   '- `/chat` 在服务端把缺失、数组或非法身份降级为游客；账户历史明确标注为演示。唯一支持问题 `新手一周练几次力量训练合适？` 会生成 3 个渐进回答块、2 条静态来源和完成事件，其他问题只显示精确范围提示且不创建回答。',
+  '- `knowledge:import / validate / review / publish / availability / deficit` 六个受控命令已实现：固定参数、真实路径限制、候选包跨文件合并、审核 JSONL 追加、原子候选写入、失败发布保留活动指针，以及 30 秒单次 URL 检查并在登录、验证码、401/403/429 时停止。',
   'node scripts/verify-project-contracts.mjs',
 ]);
 
@@ -237,14 +240,14 @@ assert.match(
   'PROJECT_STATUS 必须记录工程地基的已验证状态',
 );
 const requiredStatusDisclaimer =
-  '这不代表真实认证、数据库持久化、知识检索、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。';
+  '本地知识合同、发布门槛、不可变快照、确定性检索库和受控命令已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照、知识 API 或知识页面。这不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。';
 const statusClaims = status
   .split(/\r?\n/)
   .map((line) => line.trim())
   .filter((line) => line !== requiredStatusDisclaimer)
   .join('\n');
 for (const forbiddenPositiveClaim of [
-  /(?:真实认证|数据库(?:持久化)?|知识库|知识检索|普通问答|问答服务|模型(?:编排)?).{0,12}(?:已实现|已经实现|已接入|已经接入|接入完成|已上线|已经上线)/,
+  /(?:真实认证|数据库(?:持久化)?|(?:真实|聊天|Web)知识(?:库|检索|接入)|任意问题回答|问答服务|模型(?:编排)?).{0,12}(?:已实现|已经实现|已接入|已经接入|接入完成|已上线|已经上线)/,
   /(?:发布|部署).{0,12}(?:就绪|已完成|已经完成|完成|已部署|已经部署|已上线|已经上线)/,
 ]) {
   assert.doesNotMatch(
@@ -276,3 +279,4 @@ console.log('✓ 正式页面外壳迁移范围与非目标契约齐全');
 console.log('✓ 正式页面外壳实现状态与非目标契约齐全');
 console.log('✓ 本地普通回答演示与真实服务能力边界齐全');
 console.log('✓ 本地普通回答演示的架构、设计与项目状态已同步');
+console.log('✓ 本地知识工程能力与真实语料发布边界齐全');

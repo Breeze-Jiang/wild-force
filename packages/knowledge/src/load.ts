@@ -11,7 +11,7 @@ import type {
   KnowledgeSnapshot,
   ReviewRecord,
 } from '@wild-force/contracts/knowledge';
-import { computeSnapshotFingerprint } from './fingerprint';
+import { computeSnapshotFingerprint } from './fingerprint.ts';
 
 export type KnowledgeLoadErrorCode =
   | 'KNOWLEDGE_NOT_PUBLISHED'

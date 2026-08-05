@@ -16,6 +16,12 @@
     "test:e2e": "playwright test",
     "db:check": "node scripts/verify-no-database-yet.mjs",
     "build": "corepack pnpm --filter @wild-force/web build",
+    "knowledge:import": "node scripts/knowledge-import.mjs",
+    "knowledge:validate": "node scripts/knowledge-validate.mjs",
+    "knowledge:review": "node scripts/knowledge-review-report.mjs",
+    "knowledge:publish": "node scripts/knowledge-publish.mjs",
+    "knowledge:availability": "node scripts/knowledge-check-availability.mjs",
+    "knowledge:deficit": "node scripts/knowledge-creator-deficit.mjs",
     "verify:structure": "node scripts/verify-foundation-structure.mjs",
     "verify:prototype": "node scripts/verify-login-prototypes.mjs && node scripts/verify-chat-prototype.mjs && node scripts/verify-project-contracts.mjs",
     "verify": "corepack pnpm format:check && corepack pnpm lint && corepack pnpm typecheck && corepack pnpm test && corepack pnpm test:integration && corepack pnpm db:check && corepack pnpm build && corepack pnpm test:e2e && corepack pnpm verify:structure && corepack pnpm verify:prototype"
