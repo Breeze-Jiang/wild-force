@@ -22,45 +22,65 @@ const reviewedCreatorShape = {
   canonicalProfileUrl: z.url(),
   profileFingerprint: fingerprintSchema,
   identityVerificationMethod: nonEmptyTextSchema,
+  professionalReferences: z.array(z.url()).min(1),
+  reviewedTopicScopes: nonEmptyTextsSchema.min(1),
+  commercialSeparation: z.literal('clear'),
+  sampleAuditWorkIds: z.array(idSchema).min(10),
   reviewer: nonEmptyTextSchema,
   reviewedAt: isoTimestampSchema,
   nextReviewAt: isoTimestampSchema,
 };
 
+const candidateCreatorSchema = z
+  .object({
+    ...creatorBaseShape,
+    admissionState: z.literal('candidate'),
+  })
+  .strict();
+
+const admittedCreatorSchema = z
+  .object({
+    ...creatorBaseShape,
+    ...reviewedCreatorShape,
+    admissionState: z.literal('admitted'),
+  })
+  .strict();
+
+const restrictedCreatorSchema = z
+  .object({
+    ...creatorBaseShape,
+    ...reviewedCreatorShape,
+    admissionState: z.literal('restricted'),
+    restrictionReasons: nonEmptyTextsSchema.min(1),
+  })
+  .strict();
+
+const rejectedCreatorSchema = z
+  .object({
+    ...creatorBaseShape,
+    admissionState: z.literal('rejected'),
+  })
+  .strict();
+
+const retiredCreatorSchema = z
+  .object({
+    ...creatorBaseShape,
+    admissionState: z.literal('retired'),
+  })
+  .strict();
+
 export const creatorRecordSchema = z.discriminatedUnion('admissionState', [
-  z
-    .object({
-      ...creatorBaseShape,
-      admissionState: z.literal('candidate'),
-    })
-    .strict(),
-  z
-    .object({
-      ...creatorBaseShape,
-      ...reviewedCreatorShape,
-      admissionState: z.literal('admitted'),
-    })
-    .strict(),
-  z
-    .object({
-      ...creatorBaseShape,
-      ...reviewedCreatorShape,
-      admissionState: z.literal('restricted'),
-    })
-    .strict(),
-  z
-    .object({
-      ...creatorBaseShape,
-      admissionState: z.literal('rejected'),
-    })
-    .strict(),
-  z
-    .object({
-      ...creatorBaseShape,
-      admissionState: z.literal('retired'),
-    })
-    .strict(),
+  candidateCreatorSchema,
+  admittedCreatorSchema,
+  restrictedCreatorSchema,
+  rejectedCreatorSchema,
+  retiredCreatorSchema,
 ]);
+
+export const publishedCreatorRecordSchema = z.discriminatedUnion(
+  'admissionState',
+  [admittedCreatorSchema, restrictedCreatorSchema],
+);
 
 export const sourceRecordSchema = z
   .object({
@@ -92,55 +112,106 @@ export const sourceRecordSchema = z
   })
   .strict();
 
-const contentOriginSchema = z.discriminatedUnion('kind', [
-  z
-    .object({
-      kind: z.literal('source'),
-      sourceId: idSchema,
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal('creator'),
-      creatorId: idSchema,
-    })
-    .strict(),
-]);
-
-export const contentItemSchema = z
-  .object({
-    id: idSchema,
-    origin: contentOriginSchema,
-    contentKind: z.enum(['document', 'web-page', 'creator-work']),
-    title: nonEmptyTextSchema,
-    publishedAt: isoTimestampSchema.optional(),
-    originalUrl: z.url(),
-    availability: z.enum([
-      'available',
-      'access-blocked',
-      'unavailable',
-      'unknown',
-    ]),
-    excerpt: nonEmptyTextSchema.optional(),
-    summaryZh: nonEmptyTextSchema,
-    contentFingerprint: fingerprintSchema,
-    extractionMethod: z.enum([
-      'publisher-metadata',
-      'public-caption',
-      'manual-transcription',
-      'project-summary',
-    ]),
-    commercialContent: z.boolean(),
-    risk: z.enum(['ordinary', 'medical-high-risk']),
-    reviewState: z.enum([
-      'candidate',
-      'reviewed',
-      'published',
-      'rejected',
-      'retired',
-    ]),
+export const publishedSourceRecordSchema = sourceRecordSchema
+  .extend({
+    reviewState: z.literal('admitted'),
   })
   .strict();
+
+const sourceOriginSchema = z
+  .object({
+    kind: z.literal('source'),
+    sourceId: idSchema,
+  })
+  .strict();
+
+const creatorOriginSchema = z
+  .object({
+    kind: z.literal('creator'),
+    creatorId: idSchema,
+  })
+  .strict();
+
+const contentBaseShape = {
+  id: idSchema,
+  title: nonEmptyTextSchema,
+  publishedAt: isoTimestampSchema.optional(),
+  originalUrl: z.url(),
+  availability: z.enum([
+    'available',
+    'access-blocked',
+    'unavailable',
+    'unknown',
+  ]),
+  excerpt: nonEmptyTextSchema.optional(),
+  summaryZh: nonEmptyTextSchema,
+  contentFingerprint: fingerprintSchema,
+  extractionMethod: z.enum([
+    'publisher-metadata',
+    'public-caption',
+    'manual-transcription',
+    'project-summary',
+  ]),
+  commercialContent: z.boolean(),
+  risk: z.enum(['ordinary', 'medical-high-risk']),
+  reviewState: z.enum([
+    'candidate',
+    'reviewed',
+    'published',
+    'rejected',
+    'retired',
+  ]),
+};
+
+const sourceContentItemSchema = z
+  .object({
+    ...contentBaseShape,
+    origin: sourceOriginSchema,
+    contentKind: z.enum(['document', 'web-page']),
+  })
+  .strict();
+
+const creatorContentItemSchema = z
+  .object({
+    ...contentBaseShape,
+    origin: creatorOriginSchema,
+    contentKind: z.literal('creator-work'),
+  })
+  .strict();
+
+export const contentItemSchema = z.union([
+  sourceContentItemSchema,
+  creatorContentItemSchema,
+]);
+
+const publishedContentShape = {
+  ...contentBaseShape,
+  availability: z.literal('available'),
+  commercialContent: z.literal(false),
+  risk: z.literal('ordinary'),
+  reviewState: z.literal('published'),
+};
+
+const publishedSourceContentItemSchema = z
+  .object({
+    ...publishedContentShape,
+    origin: sourceOriginSchema,
+    contentKind: z.enum(['document', 'web-page']),
+  })
+  .strict();
+
+const publishedCreatorContentItemSchema = z
+  .object({
+    ...publishedContentShape,
+    origin: creatorOriginSchema,
+    contentKind: z.literal('creator-work'),
+  })
+  .strict();
+
+export const publishedContentItemSchema = z.union([
+  publishedSourceContentItemSchema,
+  publishedCreatorContentItemSchema,
+]);
 
 export const knowledgeClaimSchema = z
   .object({
@@ -180,8 +251,18 @@ export const knowledgeClaimSchema = z
   })
   .strict();
 
+export const publishedKnowledgeClaimSchema = knowledgeClaimSchema
+  .extend({
+    risk: z.literal('ordinary'),
+    evidenceStrength: z.enum(['high', 'moderate', 'limited']),
+    publicationState: z.literal('published'),
+    reviewerDecision: z.enum(['approve', 'restrict']),
+  })
+  .strict();
+
 export const evidenceRelationSchema = z
   .object({
+    id: idSchema,
     claimId: idSchema,
     contentItemId: idSchema,
     relation: z.enum(['supports', 'qualifies', 'conflicts', 'demonstrates']),
@@ -193,37 +274,86 @@ export const evidenceRelationSchema = z
   })
   .strict();
 
-export const actionDemoSchema = z
-  .object({
-    id: idSchema,
-    movementId: idSchema,
-    creatorWorkId: idSchema,
-    creatorId: idSchema,
-    visibleTitle: nonEmptyTextSchema,
-    purpose: nonEmptyTextSchema,
-    targetArea: nonEmptyTextSchema,
-    stepSummary: nonEmptyTextsSchema.min(1),
-    verifiedTechniquePoints: nonEmptyTextsSchema.min(1),
-    commonErrors: nonEmptyTextsSchema,
-    safetyNotes: nonEmptyTextsSchema.min(1),
-    playbackMode: z.enum([
-      'official-embed',
-      'external-original',
-      'unavailable',
-    ]),
-    officialEmbedReference: nonEmptyTextSchema.optional(),
-    originalUrl: z.url(),
-    availability: z.enum(['available', 'unavailable']),
-    lastCheckedAt: isoTimestampSchema,
-    publicationState: z.enum([
-      'candidate',
-      'reviewed',
-      'published',
-      'rejected',
-      'retired',
-    ]),
-  })
-  .strict();
+const actionDemoBaseShape = {
+  id: idSchema,
+  movementId: idSchema,
+  creatorWorkId: idSchema,
+  creatorId: idSchema,
+  visibleTitle: nonEmptyTextSchema,
+  purpose: nonEmptyTextSchema,
+  targetArea: nonEmptyTextSchema,
+  stepSummary: nonEmptyTextsSchema.min(1),
+  verifiedTechniquePoints: nonEmptyTextsSchema.min(1),
+  commonErrors: nonEmptyTextsSchema,
+  safetyNotes: nonEmptyTextsSchema.min(1),
+  originalUrl: z.url(),
+  lastCheckedAt: isoTimestampSchema,
+  publicationState: z.enum([
+    'candidate',
+    'reviewed',
+    'published',
+    'rejected',
+    'retired',
+  ]),
+};
+
+export const actionDemoSchema = z.discriminatedUnion('playbackMode', [
+  z
+    .object({
+      ...actionDemoBaseShape,
+      playbackMode: z.literal('official-embed'),
+      officialEmbedReference: nonEmptyTextSchema,
+      availability: z.literal('available'),
+    })
+    .strict(),
+  z
+    .object({
+      ...actionDemoBaseShape,
+      playbackMode: z.literal('external-original'),
+      availability: z.literal('available'),
+    })
+    .strict(),
+  z
+    .object({
+      ...actionDemoBaseShape,
+      playbackMode: z.literal('unavailable'),
+      availability: z.literal('unavailable'),
+    })
+    .strict(),
+]);
+
+const publishedActionDemoBaseShape = {
+  ...actionDemoBaseShape,
+  publicationState: z.literal('published'),
+};
+
+export const publishedActionDemoSchema = z.discriminatedUnion(
+  'playbackMode',
+  [
+    z
+      .object({
+        ...publishedActionDemoBaseShape,
+        playbackMode: z.literal('official-embed'),
+        officialEmbedReference: nonEmptyTextSchema,
+        availability: z.literal('available'),
+      })
+      .strict(),
+    z
+      .object({
+        ...publishedActionDemoBaseShape,
+        playbackMode: z.literal('external-original'),
+        availability: z.literal('available'),
+      })
+      .strict(),
+    z
+      .object({
+        ...publishedActionDemoBaseShape,
+        playbackMode: z.literal('unavailable'),
+        availability: z.literal('unavailable'),
+      })
+      .strict(),
+  ],
+);
 
 export const reviewRecordSchema = z
   .object({
@@ -271,7 +401,9 @@ export const snapshotManifestSchema = z
         sources: z.array(idSchema),
         contentItems: z.array(idSchema),
         claims: z.array(idSchema),
+        evidenceRelations: z.array(idSchema),
         actionDemos: z.array(idSchema),
+        reviews: z.array(idSchema),
       })
       .strict(),
     contentFingerprints: z.record(idSchema, fingerprintSchema),
@@ -279,18 +411,111 @@ export const snapshotManifestSchema = z
   })
   .strict();
 
-export const knowledgeSnapshotSchema = candidateBundleSchema
+const publishedKnowledgeBundleSchema = z
+  .object({
+    schemaVersion: z.literal('1'),
+    creators: z.array(publishedCreatorRecordSchema),
+    sources: z.array(publishedSourceRecordSchema),
+    contentItems: z.array(publishedContentItemSchema),
+    claims: z.array(publishedKnowledgeClaimSchema),
+    evidenceRelations: z.array(evidenceRelationSchema),
+    actionDemos: z.array(publishedActionDemoSchema),
+    reviews: z.array(reviewRecordSchema),
+  })
+  .strict();
+
+function sameValues(left: string[], right: string[]) {
+  return (
+    left.length === right.length &&
+    left.every((value, index) => value === right[index])
+  );
+}
+
+export const knowledgeSnapshotSchema = publishedKnowledgeBundleSchema
   .extend({
     manifest: snapshotManifestSchema,
   })
-  .strict();
+  .strict()
+  .superRefine((snapshot, context) => {
+    const expectedRecordIds = {
+      creators: snapshot.creators.map(({ id }) => id),
+      sources: snapshot.sources.map(({ id }) => id),
+      contentItems: snapshot.contentItems.map(({ id }) => id),
+      claims: snapshot.claims.map(({ id }) => id),
+      evidenceRelations: snapshot.evidenceRelations.map(({ id }) => id),
+      actionDemos: snapshot.actionDemos.map(({ id }) => id),
+      reviews: snapshot.reviews.map(({ id }) => id),
+    };
+
+    for (const key of Object.keys(expectedRecordIds) as Array<
+      keyof typeof expectedRecordIds
+    >) {
+      if (!sameValues(snapshot.manifest.recordIds[key], expectedRecordIds[key])) {
+        context.addIssue({
+          code: 'custom',
+          message: `manifest.recordIds.${key} must match snapshot records`,
+          path: ['manifest', 'recordIds', key],
+        });
+      }
+    }
+
+    const expectedFingerprints = new Map(
+      [...snapshot.sources, ...snapshot.contentItems].map((record) => [
+        record.id,
+        record.contentFingerprint,
+      ]),
+    );
+    const actualFingerprintIds = Object.keys(
+      snapshot.manifest.contentFingerprints,
+    );
+    if (
+      actualFingerprintIds.length !== expectedFingerprints.size ||
+      actualFingerprintIds.some(
+        (recordId) =>
+          snapshot.manifest.contentFingerprints[recordId] !==
+          expectedFingerprints.get(recordId),
+      )
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'manifest.contentFingerprints must match source and content records',
+        path: ['manifest', 'contentFingerprints'],
+      });
+    }
+  });
+
+const topicFilterSchema = z.enum([
+  'training-frequency',
+  'training-volume',
+  'training-intensity',
+  'progressive-overload',
+  'exercise-learning',
+  'rest-intervals',
+  'warm-up',
+  'recovery',
+  'sleep',
+  'fat-loss',
+  'muscle-gain',
+  'protein',
+  'supplements',
+]);
+
+const movementFilterSchema = z.enum([
+  'squat',
+  'hinge-deadlift',
+  'bench-press',
+  'row',
+  'vertical-pull',
+  'overhead-press',
+  'split-squat-lunge',
+]);
 
 export const knowledgeSearchRequestSchema = z
   .object({
     query: z.string().trim().min(1).max(200),
-    topic: idSchema.optional(),
-    movement: idSchema.optional(),
-    population: idSchema.optional(),
+    topic: topicFilterSchema.optional(),
+    movement: movementFilterSchema.optional(),
+    population: z.literal('healthy-adult-beginners').optional(),
     limit: z.number().int().min(1).max(20).default(8),
   })
   .strict();
@@ -305,12 +530,12 @@ const queryInterpretationSchema = z
 
 const knowledgeSearchResultSchema = z
   .object({
-    claim: knowledgeClaimSchema,
+    claim: publishedKnowledgeClaimSchema,
     score: z.number().nonnegative(),
-    sources: z.array(sourceRecordSchema),
+    sources: z.array(publishedSourceRecordSchema),
     relations: z.array(evidenceRelationSchema),
-    creatorViewpoints: z.array(contentItemSchema),
-    actionDemos: z.array(actionDemoSchema),
+    creatorViewpoints: z.array(publishedCreatorContentItemSchema),
+    actionDemos: z.array(publishedActionDemoSchema),
   })
   .strict();
 
@@ -356,11 +581,22 @@ export const knowledgeSearchErrorSchema = z
   .strict();
 
 export type CreatorRecord = z.infer<typeof creatorRecordSchema>;
+export type PublishedCreatorRecord = z.infer<
+  typeof publishedCreatorRecordSchema
+>;
 export type SourceRecord = z.infer<typeof sourceRecordSchema>;
+export type PublishedSourceRecord = z.infer<
+  typeof publishedSourceRecordSchema
+>;
 export type ContentItem = z.infer<typeof contentItemSchema>;
+export type PublishedContentItem = z.infer<typeof publishedContentItemSchema>;
 export type KnowledgeClaim = z.infer<typeof knowledgeClaimSchema>;
+export type PublishedKnowledgeClaim = z.infer<
+  typeof publishedKnowledgeClaimSchema
+>;
 export type EvidenceRelation = z.infer<typeof evidenceRelationSchema>;
 export type ActionDemo = z.infer<typeof actionDemoSchema>;
+export type PublishedActionDemo = z.infer<typeof publishedActionDemoSchema>;
 export type ReviewRecord = z.infer<typeof reviewRecordSchema>;
 export type CandidateBundle = z.infer<typeof candidateBundleSchema>;
 export type SnapshotManifest = z.infer<typeof snapshotManifestSchema>;

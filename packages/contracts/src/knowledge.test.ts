@@ -29,6 +29,24 @@ const creator = {
   sampleAuditWorkIds: [],
 } as const;
 
+const admittedCreator = {
+  ...creator,
+  admissionState: 'admitted',
+  canonicalProfileUrl: 'https://www.douyin.com/user/example',
+  profileFingerprint: hash,
+  identityVerificationMethod: 'Public share link and profile match.',
+  professionalReferences: ['https://example.com/public-professional-profile'],
+  reviewedTopicScopes: ['strength-training'],
+  commercialSeparation: 'clear',
+  sampleAuditWorkIds: Array.from(
+    { length: 10 },
+    (_, index) => `content-douyin-tanchengyi-sample-${index + 1}`,
+  ),
+  reviewer: 'product-owner',
+  reviewedAt: timestamp,
+  nextReviewAt: '2026-11-06T00:00:00.000+00:00',
+} as const;
+
 const source = {
   id: 'source-who-2020-physical-activity',
   kind: 'guideline',
@@ -91,6 +109,7 @@ const claim = {
 } as const;
 
 const relation = {
+  id: 'relation-frequency-who-supports',
   claimId: claim.id,
   contentItemId: contentItem.id,
   relation: 'supports',
@@ -186,14 +205,42 @@ describe('knowledge stored-object contracts', () => {
         canonicalProfileUrl: 'https://www.douyin.com/user/example',
         profileFingerprint: hash,
         identityVerificationMethod: 'Public share link and profile match.',
+        professionalReferences: [
+          'https://example.com/public-professional-profile',
+        ],
         reviewer: 'product-owner',
         reviewedAt: timestamp,
         nextReviewAt: '2026-11-06T00:00:00.000+00:00',
         reviewedTopicScopes: ['exercise-demonstration'],
         restrictionReasons: ['Exercise demonstrations only.'],
         commercialSeparation: 'clear',
+        sampleAuditWorkIds: Array.from(
+          { length: 10 },
+          (_, index) => `content-douyin-tanchengyi-sample-${index + 1}`,
+        ),
       }).success,
     ).toBe(true);
+  });
+
+  it('rejects creator admission without a ten-work audit and clear commercial separation', () => {
+    expect(
+      creatorRecordSchema.safeParse({
+        ...admittedCreator,
+        sampleAuditWorkIds: admittedCreator.sampleAuditWorkIds.slice(0, 9),
+      }).success,
+    ).toBe(false);
+    expect(
+      creatorRecordSchema.safeParse({
+        ...admittedCreator,
+        commercialSeparation: 'ambiguous',
+      }).success,
+    ).toBe(false);
+    expect(
+      creatorRecordSchema.safeParse({
+        ...admittedCreator,
+        professionalReferences: [],
+      }).success,
+    ).toBe(false);
   });
 
   it('requires a complete candidate bundle', () => {
@@ -214,37 +261,125 @@ describe('knowledge stored-object contracts', () => {
       }).success,
     ).toBe(false);
   });
+
+  it('keeps source and creator content kinds aligned', () => {
+    expect(
+      contentItemSchema.safeParse({
+        ...contentItem,
+        contentKind: 'creator-work',
+      }).success,
+    ).toBe(false);
+    expect(
+      contentItemSchema.safeParse({
+        ...contentItem,
+        origin: { kind: 'creator', creatorId: creator.id },
+        contentKind: 'document',
+      }).success,
+    ).toBe(false);
+  });
+
+  it('keeps playback mode, embed reference and availability aligned', () => {
+    expect(
+      actionDemoSchema.safeParse({
+        ...demo,
+        playbackMode: 'official-embed',
+      }).success,
+    ).toBe(false);
+    expect(
+      actionDemoSchema.safeParse({
+        ...demo,
+        availability: 'unavailable',
+      }).success,
+    ).toBe(false);
+    expect(
+      actionDemoSchema.safeParse({
+        ...demo,
+        playbackMode: 'unavailable',
+        availability: 'unavailable',
+      }).success,
+    ).toBe(true);
+  });
 });
 
 describe('knowledge snapshot contract', () => {
-  it('accepts an immutable manifest shape and rejects missing collections', () => {
-    const snapshot = {
-      ...bundle,
-      manifest: {
-        version: '2026-08-06.1',
-        createdAt: timestamp,
-        schemaVersion: '1',
-        previousVersion: null,
-        recordIds: {
-          creators: [creator.id],
-          sources: [source.id],
-          contentItems: [contentItem.id],
-          claims: [claim.id],
-          actionDemos: [demo.id],
-        },
-        contentFingerprints: {
-          [contentItem.id]: hash,
-          [source.id]: hash,
-        },
-        snapshotFingerprint: hash,
+  const snapshot = {
+    ...bundle,
+    creators: [admittedCreator],
+    manifest: {
+      version: '2026-08-06.1',
+      createdAt: timestamp,
+      schemaVersion: '1',
+      previousVersion: null,
+      recordIds: {
+        creators: [creator.id],
+        sources: [source.id],
+        contentItems: [contentItem.id],
+        claims: [claim.id],
+        evidenceRelations: [relation.id],
+        actionDemos: [demo.id],
+        reviews: [review.id],
       },
-    } as const;
+      contentFingerprints: {
+        [contentItem.id]: hash,
+        [source.id]: hash,
+      },
+      snapshotFingerprint: hash,
+    },
+  } as const;
 
+  it('accepts a published immutable manifest shape and rejects missing collections', () => {
     expect(knowledgeSnapshotSchema.parse(snapshot)).toEqual(snapshot);
     expect(
       knowledgeSnapshotSchema.safeParse({
         schemaVersion: '1',
         manifest: snapshot.manifest,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('rejects candidate records from a published snapshot', () => {
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        creators: [creator],
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        claims: [{ ...claim, publicationState: 'candidate' }],
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        contentItems: [
+          { ...contentItem, reviewState: 'reviewed', availability: 'available' },
+        ],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('requires manifest ids and content fingerprints to match records', () => {
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        manifest: {
+          ...snapshot.manifest,
+          recordIds: {
+            ...snapshot.manifest.recordIds,
+            evidenceRelations: [],
+          },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        manifest: {
+          ...snapshot.manifest,
+          contentFingerprints: { [source.id]: hash },
+        },
       }).success,
     ).toBe(false);
   });
@@ -268,6 +403,12 @@ describe('knowledge search contracts', () => {
       knowledgeSearchRequestSchema.safeParse({
         query: '深蹲',
         unknownFilter: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSearchRequestSchema.safeParse({
+        query: '深蹲',
+        movement: 'unknown-movement',
       }).success,
     ).toBe(false);
   });
@@ -336,5 +477,31 @@ describe('knowledge search contracts', () => {
         results: [],
       }).success,
     ).toBe(false);
+  });
+
+  it('rejects unpublished records from matched results', () => {
+    const matched = {
+      outcome: 'matched',
+      snapshotVersion: '2026-08-06.1',
+      query: '新手训练频率',
+      interpretation: {
+        normalizedTerms: ['新手训练频率'],
+        topics: ['training-frequency'],
+        movements: [],
+      },
+      results: [
+        {
+          claim: { ...claim, publicationState: 'candidate' },
+          score: 100,
+          sources: [source],
+          relations: [relation],
+          creatorViewpoints: [],
+          actionDemos: [],
+        },
+      ],
+    };
+    expect(knowledgeSearchResponseSchema.safeParse(matched).success).toBe(
+      false,
+    );
   });
 });
