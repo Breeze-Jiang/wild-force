@@ -8,6 +8,7 @@
     "./load": "./src/load.ts",
     "./paths": "./src/paths.ts",
     "./publish": "./src/publish.ts",
+    "./search": "./src/search.ts",
     "./validate": "./src/validate.ts"
   },
   "dependencies": {
