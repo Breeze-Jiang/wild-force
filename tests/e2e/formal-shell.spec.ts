@@ -101,3 +101,88 @@ test('supports phone/password, whitelist failure, contact and guest routes', asy
   await page.getByRole('button', { name: '游客体验' }).click();
   await expect(page).toHaveURL('/chat?identity=guest');
 });
+
+test('normalizes identity and keeps the welcome composer honest', async ({
+  page,
+}) => {
+  await page.goto('/chat?identity=admin');
+  await expect(page.getByText('游客对话不会保存')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: '演示会话' })).toBeHidden();
+
+  await page.getByRole('button', { name: /深蹲时膝盖/ }).click();
+  await expect(page.getByLabel('向阿野提问')).toHaveValue(
+    '深蹲时膝盖到底能不能超过脚尖？',
+  );
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('问答服务将在下一切片接入')).toBeVisible();
+  await expect(page.locator('[data-answer]')).toHaveCount(0);
+
+  await page.getByLabel('向阿野提问').fill('');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('请先输入一个健身问题')).toBeVisible();
+  await expect(page.getByLabel('向阿野提问')).toBeFocused();
+});
+
+test('shows only clearly labeled demonstration history for account mode', async ({
+  page,
+}) => {
+  await page.goto('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByRole('navigation', { name: '演示会话' })).toBeVisible();
+  await expect(page.getByText('演示历史 · 不代表云端已保存')).toBeVisible();
+  if (viewport && viewport.width <= 760) {
+    await page
+      .getByRole('dialog', { name: '会话历史' })
+      .getByRole('button', { name: '关闭会话栏' })
+      .click();
+  }
+  await page.getByRole('button', { name: '退出登录演示' }).click();
+  await expect(page).toHaveURL('/login');
+});
+
+test('collapses and restores the desktop conversation sidebar', async ({
+  page,
+}) => {
+  const viewport = page.viewportSize();
+  test.skip(!viewport || viewport.width <= 760);
+
+  await page.goto('/chat?identity=account');
+  const shell = page.locator('main[data-sidebar-state]');
+  const sidebar = page.locator('#chat-sidebar');
+  await expect(shell).toHaveAttribute('data-sidebar-state', 'expanded');
+  expect(Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(272);
+
+  await page.getByRole('button', { name: '收起会话栏' }).click();
+  await expect(shell).toHaveAttribute('data-sidebar-state', 'collapsed');
+  expect(Math.round((await sidebar.boundingBox())?.width ?? 0)).toBe(72);
+
+  await page.getByRole('button', { name: '展开会话栏' }).click();
+  await expect(shell).toHaveAttribute('data-sidebar-state', 'expanded');
+});
+
+test('contains and restores focus for the mobile conversation drawer', async ({
+  page,
+}) => {
+  const viewport = page.viewportSize();
+  test.skip(!viewport || viewport.width > 760);
+
+  await page.goto('/chat?identity=guest');
+  const trigger = page.getByRole('button', { name: '会话', exact: true });
+  await trigger.click();
+  const drawer = page.getByRole('dialog', { name: '会话历史' });
+  await expect(drawer).toHaveAttribute('data-mobile-open', 'true');
+  expect(Math.round((await drawer.boundingBox())?.width ?? 0)).toBe(288);
+  await expect(
+    drawer.getByRole('button', { name: '关闭会话栏' }),
+  ).toBeFocused();
+
+  await page.keyboard.press('Shift+Tab');
+  expect(
+    await drawer.evaluate((node) => node.contains(document.activeElement)),
+  ).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});
