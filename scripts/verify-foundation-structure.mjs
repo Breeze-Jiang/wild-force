@@ -49,6 +49,7 @@ const required = [
   'tsconfig.base.json',
   'apps/web/package.json',
   'packages/contracts/package.json',
+  'packages/knowledge/package.json',
   'packages/ui/package.json',
 ];
 
@@ -102,11 +103,22 @@ const contractsPackage = JSON.parse(
     'utf8',
   ),
 );
+const knowledgePackage = JSON.parse(
+  await readFile(
+    path.join(repositoryRoot, 'packages/knowledge/package.json'),
+    'utf8',
+  ),
+);
 assert.equal(webPackage.devDependencies.typescript, '6.0.3');
 assert.equal(webPackage.dependencies.next, '16.2.12');
 assert.equal(webPackage.dependencies.react, '19.2.8');
 assert.equal(webPackage.dependencies['react-dom'], '19.2.8');
 assert.equal(contractsPackage.devDependencies.typescript, '6.0.3');
+assert.equal(
+  knowledgePackage.dependencies['@wild-force/contracts'],
+  'workspace:*',
+);
+assert.equal(knowledgePackage.devDependencies.typescript, '6.0.3');
 
 const lockfile = await readFile(
   path.join(repositoryRoot, 'pnpm-lock.yaml'),
@@ -137,6 +149,29 @@ for (const sourcePath of formalSourceFiles) {
       specifier.replaceAll('\\', '/').split('/').includes('prototypes'),
       false,
       `${relativePath} must not import prototypes`,
+    );
+  }
+}
+
+const knowledgeSourceFiles = await collectSourceFiles(
+  path.join(repositoryRoot, 'packages', 'knowledge', 'src'),
+);
+for (const sourcePath of knowledgeSourceFiles) {
+  const source = await readFile(sourcePath, 'utf8');
+  const relativePath = path.relative(repositoryRoot, sourcePath);
+  for (const specifier of moduleSpecifiers(source)) {
+    const normalized = specifier.replaceAll('\\', '/');
+    const pathSegments = normalized
+      .split('/')
+      .filter((segment) => segment && segment !== '.' && segment !== '..');
+    assert.equal(
+      normalized === 'next' ||
+        normalized.startsWith('next/') ||
+        pathSegments.includes('apps') ||
+        normalized === '@wild-force/web' ||
+        normalized.startsWith('@wild-force/web/'),
+      false,
+      `${relativePath} must not depend on the web app or Next.js`,
     );
   }
 }

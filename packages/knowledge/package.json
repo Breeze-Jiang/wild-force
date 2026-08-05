@@ -1,0 +1,21 @@
+{
+  "name": "@wild-force/knowledge",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./load": "./src/load.ts",
+    "./paths": "./src/paths.ts"
+  },
+  "dependencies": {
+    "@wild-force/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

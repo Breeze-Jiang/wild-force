@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@wild-force/contracts": "workspace:*",
+    "@wild-force/knowledge": "workspace:*",
     "@wild-force/ui": "workspace:*",
     "next": "16.2.12",
     "react": "19.2.8",

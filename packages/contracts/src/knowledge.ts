@@ -3,6 +3,9 @@ import { z } from 'zod';
 const idSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const isoTimestampSchema = z.iso.datetime({ offset: true });
 const fingerprintSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
+const snapshotVersionSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}\.\d+$/);
 const nonEmptyTextSchema = z.string().trim().min(1);
 const nonEmptyTextsSchema = z.array(nonEmptyTextSchema);
 const uniqueAuditWorkIdsSchema = z
@@ -394,13 +397,10 @@ export const candidateBundleSchema = z
 
 export const snapshotManifestSchema = z
   .object({
-    version: z.string().regex(/^\d{4}-\d{2}-\d{2}\.\d+$/),
+    version: snapshotVersionSchema,
     createdAt: isoTimestampSchema,
     schemaVersion: z.literal('1'),
-    previousVersion: z
-      .string()
-      .regex(/^\d{4}-\d{2}-\d{2}\.\d+$/)
-      .nullable(),
+    previousVersion: snapshotVersionSchema.nullable(),
     recordIds: z
       .object({
         creators: z.array(idSchema),
@@ -414,6 +414,12 @@ export const snapshotManifestSchema = z
       .strict(),
     contentFingerprints: z.record(idSchema, fingerprintSchema),
     snapshotFingerprint: fingerprintSchema,
+  })
+  .strict();
+
+export const activeSnapshotPointerSchema = z
+  .object({
+    version: snapshotVersionSchema,
   })
   .strict();
 
@@ -614,6 +620,9 @@ export type PublishedActionDemo = z.infer<typeof publishedActionDemoSchema>;
 export type ReviewRecord = z.infer<typeof reviewRecordSchema>;
 export type CandidateBundle = z.infer<typeof candidateBundleSchema>;
 export type SnapshotManifest = z.infer<typeof snapshotManifestSchema>;
+export type ActiveSnapshotPointer = z.infer<
+  typeof activeSnapshotPointerSchema
+>;
 export type KnowledgeSnapshot = z.infer<typeof knowledgeSnapshotSchema>;
 export type KnowledgeSearchRequest = z.infer<
   typeof knowledgeSearchRequestSchema

@@ -22,6 +22,7 @@
   },
   "devDependencies": {
     "@wild-force/contracts": "workspace:*",
+    "@wild-force/knowledge": "workspace:*",
     "@playwright/test": "1.62.1",
     "@types/node": "24.13.3",
     "@types/react": "19.2.18",
