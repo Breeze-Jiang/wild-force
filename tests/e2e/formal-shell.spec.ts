@@ -33,32 +33,18 @@ async function expectNoPersistence(page: import('@playwright/test').Page) {
   expect(await page.context().cookies()).toEqual([]);
   expect(
     await page.evaluate(async () => {
-      let indexed = 0;
-      let cacheEntries = 0;
-
-      try {
-        indexed =
-          typeof indexedDB.databases === 'function'
-            ? (await indexedDB.databases()).length
-            : 0;
-      } catch {
-        indexed = 0;
+      if (typeof indexedDB.databases !== 'function') {
+        throw new Error('IndexedDB database enumeration is unavailable');
       }
-
-      try {
-        cacheEntries =
-          typeof window.caches === 'undefined'
-            ? 0
-            : (await window.caches.keys()).length;
-      } catch {
-        cacheEntries = 0;
+      if (typeof window.caches === 'undefined') {
+        throw new Error('Cache Storage enumeration is unavailable');
       }
 
       return {
         local: localStorage.length,
         session: sessionStorage.length,
-        indexed,
-        caches: cacheEntries,
+        indexed: (await indexedDB.databases()).length,
+        caches: (await window.caches.keys()).length,
       };
     }),
   ).toEqual({ local: 0, session: 0, indexed: 0, caches: 0 });
@@ -112,6 +98,7 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
   ]) {
     await page.goto(route);
     await expectNoOverflow(page);
+    await expectNoPersistence(page);
   }
 
   for (const identity of ['guest', 'account']) {
@@ -128,6 +115,7 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
   await page.getByRole('button', { name: '进入阿野' }).click();
   await expect(page).toHaveURL('/chat?identity=account');
   await expectNoPersistence(page);
+  await page.waitForLoadState('networkidle');
 
   expect(observed.external).toEqual([]);
   expect(observed.errors).toEqual([]);
@@ -291,10 +279,13 @@ test('contains and restores focus for the mobile conversation drawer', async ({
   await expect(trigger).toBeFocused();
 
   await trigger.click();
-  await page
-    .getByRole('button', { name: '关闭会话栏' })
-    .last()
-    .click();
+  const backdrop = page.getByRole('button', { name: '关闭会话栏' }).last();
+  const backdropBox = await backdrop.boundingBox();
+  if (!backdropBox) throw new Error('Mobile drawer backdrop must be visible');
+  await page.mouse.click(
+    backdropBox.x + backdropBox.width - 16,
+    backdropBox.y + backdropBox.height / 2,
+  );
   await expect(trigger).toBeFocused();
 });
 
