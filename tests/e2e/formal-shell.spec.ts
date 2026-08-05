@@ -323,6 +323,76 @@ test('expands safe sources, copies and records local feedback', async ({
   await dialog.getByRole('button', { name: '提交本地反馈' }).click();
   await expect(page.getByText('已记录在当前页面，刷新后清空')).toBeVisible();
   await expect(page.getByRole('button', { name: '需改进' })).toBeFocused();
+
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await expect(page.locator('[data-answer]')).toHaveCount(0);
+  await expect(page.getByLabel('向阿野提问')).toHaveValue('');
+  await page.reload();
+  await expect(page.getByText('已记录在当前页面，刷新后清空')).toHaveCount(
+    0,
+  );
+});
+
+test('reports clipboard denial without changing the completed answer', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => Promise.reject(new Error('denied')),
+      },
+    });
+  });
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await page.getByRole('button', { name: '复制回答' }).click();
+  await expect(
+    page.getByText('复制失败，请手动选择文字复制'),
+  ).toBeVisible();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+});
+
+test('recovers from the controlled failure at every configured viewport', async ({
+  page,
+}, testInfo) => {
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== 'string') {
+    throw new Error('Playwright baseURL must be configured');
+  }
+  const observed = observeBrowser(page, new URL(baseURL).origin);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/chat?identity=guest&demo=failure');
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+
+  await expect(page.locator('[data-answer-status="failed"]')).toBeVisible();
+  await expect(page.locator('[data-answer-block]')).toHaveCount(1);
+  await expect(page.getByRole('button', { name: '展开 2 条来源' })).toHaveCount(
+    0,
+  );
+  await page.getByRole('button', { name: '重新尝试' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await expect(page.locator('[data-user-question]')).toHaveCount(1);
+  await expect(page.locator('[data-answer-block]')).toHaveCount(3);
+  await expect(page.getByRole('button', { name: '展开 2 条来源' })).toBeVisible();
+
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="failed"]')).toBeVisible();
+
+  await expectNoOverflow(page);
+  await expectNoPersistence(page);
+  expect(observed.external).toEqual([]);
+  expect(observed.errors).toEqual([]);
 });
 
 test('shows only clearly labeled demonstration history for account mode', async ({

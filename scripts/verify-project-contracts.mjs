@@ -29,20 +29,36 @@ const files = {
     'specs',
     '2026-08-05-wild-force-formal-shell-migration-design.md',
   ),
+  demoAnswer: path.join(
+    root,
+    'docs',
+    'superpowers',
+    'specs',
+    '2026-08-05-wild-force-demo-answer-stream-design.md',
+  ),
 };
 
 for (const file of Object.values(files)) await access(file);
 
-const [prd, design, architecture, status, boundaries, stack, formalShell] =
-  await Promise.all([
-    readFile(files.prd, 'utf8'),
-    readFile(files.design, 'utf8'),
-    readFile(files.architecture, 'utf8'),
-    readFile(files.status, 'utf8'),
-    readFile(files.boundaries, 'utf8'),
-    readFile(files.stack, 'utf8'),
-    readFile(files.formalShell, 'utf8'),
-  ]);
+const [
+  prd,
+  design,
+  architecture,
+  status,
+  boundaries,
+  stack,
+  formalShell,
+  demoAnswer,
+] = await Promise.all([
+  readFile(files.prd, 'utf8'),
+  readFile(files.design, 'utf8'),
+  readFile(files.architecture, 'utf8'),
+  readFile(files.status, 'utf8'),
+  readFile(files.boundaries, 'utf8'),
+  readFile(files.stack, 'utf8'),
+  readFile(files.formalShell, 'utf8'),
+  readFile(files.demoAnswer, 'utf8'),
+]);
 
 function assertHasLines(documentName, contents, requiredLines) {
   const actualLines = new Set(
@@ -56,6 +72,39 @@ function assertHasLines(documentName, contents, requiredLines) {
     assert.ok(
       actualLines.has(requiredLine),
       `${documentName} 缺少或改写了批准契约：${requiredLine}`,
+    );
+  }
+}
+
+function assertNoFalseDemoDeliveryClaims(documentName, contents) {
+  const positiveClaimLines = contents
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .filter(
+      (line) =>
+        !/(?:不代表|不得|不能|不包含|不支持|不接入|未实现|尚未|仍未|不存在|非目标|No-Go|remain absent|does not|no real)/i.test(
+          line,
+        ),
+    )
+    .join('\n');
+
+  for (const forbiddenPositiveClaim of [
+    /(?:真实)?知识库.{0,16}(?:已接入|已经接入|已实现|已经实现|可用)/,
+    /(?:任意问题|任意问答|任意问题回答).{0,16}(?:支持|已实现|已经实现|可用)/,
+    /(?:真实)?模型(?:调用|编排|服务)?.{0,16}(?:已接入|已经接入|已实现|已经实现|调用成功)/,
+    /反馈.{0,16}(?:已持久化|已经持久化|已上传|已经上传|持久化完成)/,
+    /发布.{0,12}(?:就绪|已完成|已经完成|已上线)/,
+    /(?:已部署|已经部署|部署完成|已上线)/,
+    /real (?:knowledge|model).{0,24}(?:implemented|connected|available)/i,
+    /arbitrary question.{0,24}(?:supported|implemented|available)/i,
+    /feedback.{0,24}(?:persisted|uploaded)/i,
+    /(?:release-ready|deployed)/i,
+  ]) {
+    assert.doesNotMatch(
+      positiveClaimLines,
+      forbiddenPositiveClaim,
+      `${documentName} 错误地把本地演示描述为真实服务能力`,
     );
   }
 }
@@ -158,6 +207,19 @@ assertHasLines('正式页面外壳迁移设计', formalShell, [
   '- 演示手机白名单：`13800138000`；',
   '- 非空输入提交不创建回答，显示“问答服务将在下一切片接入”；',
 ]);
+assertHasLines('本地普通回答演示设计', demoAnswer, [
+  '> 新手一周练几次力量训练合适？',
+  '> 静态演示依据 · 尚未接入知识库',
+  '- The aggregate gate is `corepack pnpm verify`; it includes formatting, lint, type checks, unit and integration tests, the no-database boundary, build, Playwright, structure and retained prototype checks.',
+  'The allowed delivery claim is: one ordinary-answer demonstration stream is implemented and regression-verified. Real authentication, persistent history, knowledge retrieval, model orchestration, arbitrary question answering, release readiness and deployment remain absent.',
+]);
+for (const [documentName, contents] of [
+  ['ARCHITECTURE', architecture],
+  ['DESIGN', design],
+  ['PROJECT_STATUS', status],
+]) {
+  assertNoFalseDemoDeliveryClaims(documentName, contents);
+}
 assert.match(
   status,
   /已完成第 6 步“建立轻量架构与可验证工程地基”/,
@@ -191,3 +253,4 @@ console.log('✓ PROJECT_STATUS 已进入可验证工程地基阶段');
 console.log('✓ 正式工程关键边界数值和 No-Go 契约齐全');
 console.log('✓ 正式页面外壳迁移范围与非目标契约齐全');
 console.log('✓ 正式页面外壳实现状态与非目标契约齐全');
+console.log('✓ 本地普通回答演示与真实服务能力边界齐全');
