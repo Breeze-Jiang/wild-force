@@ -156,22 +156,61 @@ for (const sourcePath of formalSourceFiles) {
 const knowledgeSourceFiles = await collectSourceFiles(
   path.join(repositoryRoot, 'packages', 'knowledge', 'src'),
 );
+const forbiddenKnowledgePackages = new Set([
+  '@types/pg',
+  'drizzle-kit',
+  'drizzle-orm',
+  'pg',
+  'pg-boss',
+  'pgvector',
+]);
+
+function knowledgeImportIsForbidden(specifier) {
+  const normalized = specifier.replaceAll('\\', '/');
+  const pathSegments = normalized
+    .split('/')
+    .filter((segment) => segment && segment !== '.' && segment !== '..');
+  return (
+    normalized === 'next' ||
+    normalized.startsWith('next/') ||
+    pathSegments.includes('apps') ||
+    pathSegments.includes('db') ||
+    normalized === '@wild-force/web' ||
+    normalized.startsWith('@wild-force/web/') ||
+    normalized === '@wild-force/db' ||
+    normalized.startsWith('@wild-force/db/') ||
+    forbiddenKnowledgePackages.has(normalized)
+  );
+}
+
+for (const forbiddenExample of [
+  'next/server',
+  '../../../apps/web/source',
+  '../db/client',
+  '@wild-force/db',
+  'drizzle-orm',
+  'pg',
+]) {
+  assert.equal(
+    knowledgeImportIsForbidden(forbiddenExample),
+    true,
+    `${forbiddenExample} must remain forbidden to the knowledge package`,
+  );
+}
+assert.equal(knowledgeImportIsForbidden('node:path'), false);
+assert.equal(
+  knowledgeImportIsForbidden('@wild-force/contracts/knowledge'),
+  false,
+);
+
 for (const sourcePath of knowledgeSourceFiles) {
   const source = await readFile(sourcePath, 'utf8');
   const relativePath = path.relative(repositoryRoot, sourcePath);
   for (const specifier of moduleSpecifiers(source)) {
-    const normalized = specifier.replaceAll('\\', '/');
-    const pathSegments = normalized
-      .split('/')
-      .filter((segment) => segment && segment !== '.' && segment !== '..');
     assert.equal(
-      normalized === 'next' ||
-        normalized.startsWith('next/') ||
-        pathSegments.includes('apps') ||
-        normalized === '@wild-force/web' ||
-        normalized.startsWith('@wild-force/web/'),
+      knowledgeImportIsForbidden(specifier),
       false,
-      `${relativePath} must not depend on the web app or Next.js`,
+      `${relativePath} must not depend on web, Next.js or database code`,
     );
   }
 }

@@ -85,6 +85,7 @@ describe('strict knowledge loading', () => {
   it.each([
     ['{', 'KNOWLEDGE_SNAPSHOT_INVALID'],
     [JSON.stringify({ version: '2026-08-06.1', extra: true }), 'KNOWLEDGE_SNAPSHOT_INVALID'],
+    [JSON.stringify({ version: '../outside' }), 'KNOWLEDGE_SNAPSHOT_INVALID'],
   ])('rejects an invalid active pointer: %s', async (body, code) => {
     const publishedRoot = await temporaryRoot();
     await writeFile(path.join(publishedRoot, 'active.json'), body, 'utf8');
@@ -107,6 +108,19 @@ describe('strict knowledge loading', () => {
     await writeFile(
       path.join(versionRoot, 'snapshot.json'),
       JSON.stringify(emptySnapshot),
+      'utf8',
+    );
+
+    await expect(loadActiveSnapshot(publishedRoot)).rejects.toMatchObject({
+      code: 'KNOWLEDGE_SNAPSHOT_INVALID',
+    });
+  });
+
+  it('rejects a valid pointer whose snapshot file is missing', async () => {
+    const publishedRoot = await temporaryRoot();
+    await writeFile(
+      path.join(publishedRoot, 'active.json'),
+      JSON.stringify({ version: '2026-08-06.1' }),
       'utf8',
     );
 
@@ -158,7 +172,7 @@ describe('strict knowledge loading', () => {
       affectedIds: ['source-example-001'],
     } as const;
     await writeFile(candidatePath, JSON.stringify(emptyBundle), 'utf8');
-    await writeFile(reviewPath, `${JSON.stringify(review)}\n`, 'utf8');
+    await writeFile(reviewPath, `\r\n${JSON.stringify(review)}\r\n\r\n`, 'utf8');
 
     await expect(readCandidateBundle(candidatePath)).resolves.toEqual(
       emptyBundle,
@@ -173,5 +187,14 @@ describe('strict knowledge loading', () => {
     await expect(readCandidateBundle(candidatePath)).rejects.toBeInstanceOf(
       KnowledgeLoadError,
     );
+
+    await writeFile(
+      reviewPath,
+      `${JSON.stringify(review)}\n{\n`,
+      'utf8',
+    );
+    await expect(readReviewRecords(reviewPath)).rejects.toMatchObject({
+      code: 'KNOWLEDGE_REVIEW_INVALID',
+    });
   });
 });
