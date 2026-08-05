@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1",
+  "creators": [
+    {
+      "id": "creator-douyin-tanchengyi",
+      "platform": "douyin",
+      "displayedName": "谭成义",
+      "displayedPlatformId": "nishitiantan",
+      "professionalReferences": [],
+      "reviewedTopicScopes": [],
+      "admissionState": "candidate",
+      "restrictionReasons": [
+        "用户提供的截图仅能确认显示名和抖音号，尚未核验规范主页 URL。",
+        "专业资质、适用主题和身份背景尚未通过独立公开资料核验。",
+        "截图显示经营信息，商业内容与非商业知识分享尚未逐作品分离审核。"
+      ],
+      "commercialSeparation": "unknown",
+      "sampleAuditWorkIds": []
+    },
+    {
+      "id": "creator-douyin-kaishengwang",
+      "platform": "douyin",
+      "displayedName": "凯圣王",
+      "displayedPlatformId": "68028191395",
+      "professionalReferences": [],
+      "reviewedTopicScopes": [],
+      "admissionState": "candidate",
+      "restrictionReasons": [
+        "用户提供的截图仅能确认显示名和抖音号，尚未核验规范主页 URL。",
+        "截图中的康复培训、门店与应用介绍不能作为专业资质证明，身份背景尚未独立核验。",
+        "截图显示合作上星图和经营信息，商业内容与非商业知识分享尚未逐作品分离审核。"
+      ],
+      "commercialSeparation": "unknown",
+      "sampleAuditWorkIds": []
+    }
+  ],
+  "sources": [],
+  "contentItems": [],
+  "claims": [],
+  "evidenceRelations": [],
+  "actionDemos": [],
+  "reviews": []
+}

@@ -351,6 +351,159 @@ describe('controlled knowledge command line workflow', () => {
     });
   });
 
+  it('rejects an invalid creator share-link intake file', async () => {
+    const repositoryRoot = await temporaryRepository();
+    await writeCandidateBundle(
+      repositoryRoot,
+      'creator-bundle.json',
+      emptyCreatorBundle(),
+    );
+    await writeFile(
+      path.join(
+        repositoryRoot,
+        'content',
+        'knowledge',
+        'candidates',
+        'creator-share-links.json',
+      ),
+      `${JSON.stringify([
+        {
+          creatorId: 'creator-douyin-tanchengyi',
+          publicShareUrl: 'javascript:alert(1)',
+          providedAt: '2026-08-06T00:00:00.000+00:00',
+          providedBy: 'product-owner',
+          unreviewedPayload: true,
+        },
+      ])}\n`,
+      'utf8',
+    );
+
+    const result = await runCli(
+      'knowledge-creator-deficit.mjs',
+      [],
+      repositoryRoot,
+    );
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('share links are missing or invalid');
+  });
+
+  it.each([
+    [
+      'an unknown creator',
+      [
+        {
+          creatorId: 'creator-douyin-unknown',
+          publicShareUrl: 'https://v.douyin.com/unknown/',
+          providedAt: '2026-08-06T00:00:00.000+00:00',
+          providedBy: 'product-owner',
+        },
+      ],
+    ],
+    [
+      'a duplicate public URL',
+      [
+        {
+          creatorId: 'creator-douyin-tanchengyi',
+          publicShareUrl: 'https://v.douyin.com/duplicate/',
+          providedAt: '2026-08-06T00:00:00.000+00:00',
+          providedBy: 'product-owner',
+        },
+        {
+          creatorId: 'creator-douyin-kaishengwang',
+          publicShareUrl: 'https://v.douyin.com/duplicate/',
+          providedAt: '2026-08-06T00:01:00.000+00:00',
+          providedBy: 'product-owner',
+        },
+      ],
+    ],
+  ])('rejects %s in creator share links', async (_label, shareLinks) => {
+    const repositoryRoot = await temporaryRepository();
+    await writeCandidateBundle(
+      repositoryRoot,
+      'creator-bundle.json',
+      emptyCreatorBundle(),
+    );
+    await writeFile(
+      path.join(
+        repositoryRoot,
+        'content',
+        'knowledge',
+        'candidates',
+        'creator-share-links.json',
+      ),
+      `${JSON.stringify(shareLinks)}\n`,
+      'utf8',
+    );
+
+    const result = await runCli(
+      'knowledge-creator-deficit.mjs',
+      [],
+      repositoryRoot,
+    );
+
+    expect(result.code).toBe(1);
+    expect(result.stdout).toBe('');
+    expect(result.stderr).toContain('share links are missing or invalid');
+  });
+
+  it('counts only eligible creator works backed by registered public links', async () => {
+    const repositoryRoot = await temporaryRepository();
+    const complete = buildCompleteFixture();
+    await writeCandidateBundle(
+      repositoryRoot,
+      'creator-bundle.json',
+      complete,
+    );
+    const shareLinks = complete.contentItems.flatMap((item) =>
+      item.origin.kind === 'creator'
+        ? [
+            {
+              creatorId: item.origin.creatorId,
+              publicShareUrl: item.originalUrl,
+              providedAt: '2026-08-06T00:00:00.000+00:00',
+              providedBy: 'product-owner',
+            },
+          ]
+        : [],
+    );
+    await writeFile(
+      path.join(
+        repositoryRoot,
+        'content',
+        'knowledge',
+        'candidates',
+        'creator-share-links.json',
+      ),
+      `${JSON.stringify(shareLinks)}\n`,
+      'utf8',
+    );
+
+    const result = await runCli(
+      'knowledge-creator-deficit.mjs',
+      [],
+      repositoryRoot,
+    );
+
+    expect(result.code).toBe(0);
+    expect(JSON.parse(result.stdout)).toMatchObject({
+      status: 'complete',
+      creators: [
+        {
+          creatorId: 'creator-douyin-kaishengwang',
+          candidateLinksRequired: 0,
+          publishedWorksRequired: 0,
+        },
+        {
+          creatorId: 'creator-douyin-tanchengyi',
+          candidateLinksRequired: 0,
+          publishedWorksRequired: 0,
+        },
+      ],
+    });
+  });
+
   it('does not create an active pointer when publication gates fail', async () => {
     const repositoryRoot = await temporaryRepository();
     await writeCandidateBundle(

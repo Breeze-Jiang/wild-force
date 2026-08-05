@@ -4,6 +4,7 @@ import {
   candidateBundleSchema,
   contentItemSchema,
   creatorRecordSchema,
+  creatorShareLinkSchema,
   evidenceRelationSchema,
   knowledgeClaimSchema,
   knowledgeSearchRequestSchema,
@@ -40,6 +41,13 @@ const creator = {
   restrictionReasons: [],
   commercialSeparation: 'unknown',
   sampleAuditWorkIds: [],
+} as const;
+
+const creatorShareLink = {
+  creatorId: 'creator-douyin-tanchengyi',
+  publicShareUrl: 'https://v.douyin.com/example/',
+  providedAt: timestamp,
+  providedBy: 'product-owner',
 } as const;
 
 const admittedCreator = {
@@ -233,6 +241,24 @@ describe('knowledge stored-object contracts', () => {
         ),
       }).success,
     ).toBe(true);
+  });
+
+  it('keeps creator share-link intake strict and HTTP(S)-only', () => {
+    expect(creatorShareLinkSchema.parse(creatorShareLink)).toEqual(
+      creatorShareLink,
+    );
+    expect(
+      creatorShareLinkSchema.safeParse({
+        ...creatorShareLink,
+        unreviewedPayload: true,
+      }).success,
+    ).toBe(false);
+    expect(
+      creatorShareLinkSchema.safeParse({
+        ...creatorShareLink,
+        publicShareUrl: 'javascript:alert(1)',
+      }).success,
+    ).toBe(false);
   });
 
   it('rejects creator admission without a ten-work audit and clear commercial separation', () => {

@@ -1,0 +1,2085 @@
+{
+  "schemaVersion": "1",
+  "creators": [],
+  "sources": [
+    {
+      "id": "source-who-2020-physical-activity",
+      "kind": "guideline",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "World Health Organization"
+      ],
+      "title": "WHO guidelines on physical activity and sedentary behaviour",
+      "originalUrl": "https://www.who.int/publications/i/item/9789240015128",
+      "publicationLabel": "25 November 2020; ISBN 9789240015128",
+      "language": "en",
+      "publisherDomain": "who.int",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:b8931abb454ab9f6b278e673b23a2a695aca7f76b1a9800bd0997ea0fba07efb",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Publisher shows CC BY-NC-SA 3.0 IGO; project stores metadata, a short excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults aged 18-64"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "general physical activity and muscle-strengthening frequency"
+      ],
+      "topicTags": [
+        "training-frequency",
+        "progressive-overload"
+      ]
+    },
+    {
+      "id": "source-hhs-2018-physical-activity",
+      "kind": "guideline",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "U.S. Department of Health and Human Services"
+      ],
+      "title": "Physical Activity Guidelines for Americans, 2nd edition",
+      "originalUrl": "https://health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+      "publicationLabel": "Second edition, 2018",
+      "language": "en",
+      "publisherDomain": "health.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:7bc8040bb2248895b489fdc2748ba9608ea255fd105c2d96a202b6c07fa2aefb",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "U.S. government report; project stores metadata, a short excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "applicability": [
+        "general physical activity and muscle-strengthening frequency"
+      ],
+      "topicTags": [
+        "training-frequency"
+      ]
+    },
+    {
+      "id": "source-who-2024-physical-activity-fact-sheet",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "World Health Organization"
+      ],
+      "title": "Physical activity",
+      "originalUrl": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "publicationLabel": "26 June 2024 fact sheet",
+      "language": "en",
+      "publisherDomain": "who.int",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:b526a062d218c35c1ba316cdc5e2c7a8b54cce90329002c5ff62239104bd681f",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, a short excerpt and its source note only; the WHO page remains canonical.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "general population"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "beginning with small amounts of physical activity"
+      ],
+      "topicTags": [
+        "training-frequency",
+        "progressive-overload"
+      ]
+    },
+    {
+      "id": "source-acsm-2009-progression-models",
+      "kind": "position-stand",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "American College of Sports Medicine"
+      ],
+      "title": "American College of Sports Medicine position stand. Progression models in resistance training for healthy adults.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "publicationLabel": "Medicine & Science in Sports & Exercise, March 2009; DOI 10.1249/MSS.0b013e3181915670",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:b0d87ba498793178c00d6261e5400b5f2d400579ecdca91af11c47f41eb165a5",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only; journal full text is not stored.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy adult resistance-training novices"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "frequency",
+        "loading",
+        "progression",
+        "rest intervals",
+        "training volume"
+      ],
+      "topicTags": [
+        "training-frequency",
+        "training-volume",
+        "training-intensity",
+        "progressive-overload",
+        "rest-intervals"
+      ]
+    },
+    {
+      "id": "source-acsm-2011-exercise-prescription",
+      "kind": "position-stand",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "Garber CE",
+        "American College of Sports Medicine"
+      ],
+      "title": "American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/21694556/",
+      "publicationLabel": "Medicine & Science in Sports & Exercise, July 2011; DOI 10.1249/MSS.0b013e318213fefb",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:364e98e62a69b68320a08b0dd1ac421f427ee972a46b1290c77cc1a95c197bbd",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "apparently healthy adults"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "resistance exercise frequency",
+        "individualization",
+        "gradual progression"
+      ],
+      "topicTags": [
+        "training-frequency",
+        "training-intensity",
+        "progressive-overload",
+        "exercise-learning"
+      ]
+    },
+    {
+      "id": "source-schoenfeld-2017-training-volume",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Schoenfeld BJ",
+        "Ogborn D",
+        "Krieger JW"
+      ],
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/27433992/",
+      "publicationLabel": "Journal of Sports Sciences, June 2017; DOI 10.1080/02640414.2016.1210197",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:d803cb234cdf859cf818431bbf4b1d2f89ebc4467cf70a0cd884d4ea3a381fae",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults represented in resistance-training studies"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "weekly training volume and hypertrophy"
+      ],
+      "topicTags": [
+        "training-volume",
+        "muscle-gain"
+      ]
+    },
+    {
+      "id": "source-grgic-2018-rest-intervals",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Grgic J",
+        "Schoenfeld BJ",
+        "Skrepnik M",
+        "Davies TB",
+        "Mikulic P"
+      ],
+      "title": "Effects of Rest Interval Duration in Resistance Training on Measures of Muscular Strength: A Systematic Review.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28933024/",
+      "publicationLabel": "Sports Medicine, January 2018; DOI 10.1007/s40279-017-0788-x",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:825c5e61f2cbf01e692a9da5a14ac164b714e35750b0e946bb2e1b718f6180e4",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "trained and untrained adults in resistance-training studies"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "rest intervals for muscular-strength adaptations"
+      ],
+      "topicTags": [
+        "rest-intervals"
+      ]
+    },
+    {
+      "id": "source-grgic-2022-failure-training",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Grgic J",
+        "Schoenfeld BJ",
+        "Orazem J",
+        "Sabol F"
+      ],
+      "title": "Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy: A systematic review and meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/33497853/",
+      "publicationLabel": "Journal of Sport and Health Science, March 2022; DOI 10.1016/j.jshs.2021.01.007",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:7aa1cf333721d1c3097ca292656b6b9ccffdcf1a4ec54ee4ca0ae347b2dc33a7",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "young adults represented in resistance-training studies"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "failure versus non-failure training"
+      ],
+      "topicTags": [
+        "exercise-learning",
+        "training-intensity"
+      ]
+    },
+    {
+      "id": "source-schoenfeld-2017-loads",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Schoenfeld BJ",
+        "Grgic J",
+        "Ogborn D",
+        "Krieger JW"
+      ],
+      "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28834797/",
+      "publicationLabel": "Journal of Strength and Conditioning Research, December 2017; DOI 10.1519/JSC.0000000000002200",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:37762ad5cc5b1344953a751b00e453907469709e23973cf27065fc0009cc7adc",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy resistance-training participants"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "training load, maximal strength and hypertrophy"
+      ],
+      "topicTags": [
+        "training-intensity",
+        "muscle-gain"
+      ]
+    },
+    {
+      "id": "source-fradkin-2010-warm-up",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Fradkin AJ",
+        "Zazryn TR",
+        "Smoliga JM"
+      ],
+      "title": "Effects of warming-up on physical performance: a systematic review with meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/19996770/",
+      "publicationLabel": "Journal of Strength and Conditioning Research, January 2010; DOI 10.1519/JSC.0b013e3181c643a0",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:b87a00194b62c16e70e4dbece3ae9b5ab987eba2b59b903e9b2d577e170278a3",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "human sport and exercise participants"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "warm-up and subsequent physical performance"
+      ],
+      "topicTags": [
+        "warm-up"
+      ]
+    },
+    {
+      "id": "source-mcgowan-2015-warm-up",
+      "kind": "research",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "McGowan CJ",
+        "Pyne DB",
+        "Thompson KG",
+        "Rattray B"
+      ],
+      "title": "Warm-Up Strategies for Sport and Exercise: Mechanisms and Applications.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26400696/",
+      "publicationLabel": "Sports Medicine, November 2015; DOI 10.1007/s40279-015-0376-x",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:d2177c5c69c388b512109fe9df0d2a70c4192728309de153a1efac4f50ca07d6",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "sport and exercise participants"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "active warm-up mechanisms and task-specific design"
+      ],
+      "topicTags": [
+        "warm-up"
+      ]
+    },
+    {
+      "id": "source-nhlbi-2022-sleep",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "National Heart, Lung, and Blood Institute",
+        "National Institutes of Health"
+      ],
+      "title": "Sleep Deprivation and Deficiency - How Much Sleep Is Enough",
+      "originalUrl": "https://www.nhlbi.nih.gov/health/sleep-deprivation/how-much-sleep",
+      "publicationLabel": "Last updated 24 March 2022",
+      "language": "en",
+      "publisherDomain": "nhlbi.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:a4e613cf745efaa2becb7e034dab4487edea92561445817e5b2e387ae3f7fd46",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, short excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults aged 18 or older"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "applicability": [
+        "adult sleep duration and sleep debt"
+      ],
+      "topicTags": [
+        "sleep",
+        "recovery"
+      ]
+    },
+    {
+      "id": "source-aasm-srs-2015-sleep-consensus",
+      "kind": "position-stand",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "American Academy of Sleep Medicine",
+        "Sleep Research Society",
+        "Watson NF et al."
+      ],
+      "title": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26039963/",
+      "publicationLabel": "Sleep, 1 June 2015; DOI 10.5665/sleep.4716",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:561587259c57614b5d1a10e579f1907bc4782b737c90fe9059c9edfdd6be7701",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed/PMC metadata, one short full-text excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy adults"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "minimum regular sleep duration for adult health"
+      ],
+      "topicTags": [
+        "sleep"
+      ]
+    },
+    {
+      "id": "source-niddk-body-weight-planner",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "National Institute of Diabetes and Digestive and Kidney Diseases",
+        "National Institutes of Health"
+      ],
+      "title": "Body Weight Planner",
+      "originalUrl": "https://www.niddk.nih.gov/bwp",
+      "language": "en",
+      "publisherDomain": "niddk.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:6bc07381f6e4183b42a2997e1d46fbfabc0e8a31d569a5029ccdcf9ebac48648",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, the tool boundary, short excerpts and its source note only; no user inputs are stored.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults aged 18 or older"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "applicability": [
+        "energy intake and activity changes for weight planning"
+      ],
+      "topicTags": [
+        "fat-loss"
+      ]
+    },
+    {
+      "id": "source-niddk-2024-weight-loss-program",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "National Institute of Diabetes and Digestive and Kidney Diseases",
+        "National Institutes of Health"
+      ],
+      "title": "Choosing a Safe & Successful Weight-loss Program",
+      "originalUrl": "https://www.niddk.nih.gov/health-information/weight-management/choosing-a-safe-successful-weight-loss-program",
+      "publicationLabel": "Last reviewed February 2024",
+      "language": "en",
+      "publisherDomain": "niddk.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:ab4bb826c55702b5208c359dae640ac17681d6339404da6c0f1f46caff0b9741",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, short excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "adults seeking general weight-management information"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "applicability": [
+        "realistic goals and a sustainable lower-calorie eating plan"
+      ],
+      "topicTags": [
+        "fat-loss"
+      ]
+    },
+    {
+      "id": "source-morton-2018-protein-supplementation",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Morton RW et al."
+      ],
+      "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+      "publicationLabel": "British Journal of Sports Medicine, March 2018; DOI 10.1136/bjsports-2017-097608",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:5e56367ec0a6e96b5a9d6c25952a778e0b894f9cd504bfe23684cdfc7b772b6b",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy adults performing resistance training"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "protein supplementation with prolonged resistance training"
+      ],
+      "topicTags": [
+        "muscle-gain",
+        "protein"
+      ]
+    },
+    {
+      "id": "source-thomas-2016-nutrition-performance",
+      "kind": "position-stand",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "Thomas DT",
+        "Erdman KA",
+        "Burke LM",
+        "Academy of Nutrition and Dietetics",
+        "Dietitians of Canada",
+        "American College of Sports Medicine"
+      ],
+      "title": "Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26920240/",
+      "publicationLabel": "Journal of the Academy of Nutrition and Dietetics, March 2016; DOI 10.1016/j.jand.2015.12.006",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:14c94c0dd27a6aefeba68ed935f8b9903104783c440bec0c4852c73eb13ce282",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "athletes and exercising adults"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "nutrition for performance and recovery; athlete guidance is not directly generalized to all beginners"
+      ],
+      "topicTags": [
+        "recovery",
+        "muscle-gain",
+        "protein"
+      ]
+    },
+    {
+      "id": "source-ahrq-2024-protein-requirements",
+      "kind": "systematic-review",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "Agency for Healthcare Research and Quality",
+        "Burstad K et al."
+      ],
+      "title": "Evaluation of Dietary Protein and Amino Acid Requirements: A Systematic Review",
+      "originalUrl": "https://www.ncbi.nlm.nih.gov/books/NBK614621/",
+      "publicationLabel": "November 2024; Report No. 24(25)-EHC030",
+      "language": "en",
+      "publisherDomain": "ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:938410152eec75b34987524e6b269b7c0e418a5c5924d178d18e8d3ccc8380b2",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Publisher marks the report public domain; project still stores metadata, one short excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "apparently healthy individuals by life stage and sex"
+      ],
+      "geography": [
+        "United States"
+      ],
+      "applicability": [
+        "uncertainty in precise average protein and indispensable amino-acid requirements"
+      ],
+      "topicTags": [
+        "protein"
+      ]
+    },
+    {
+      "id": "source-issn-2017-protein",
+      "kind": "position-stand",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "International Society of Sports Nutrition",
+        "Jäger R et al."
+      ],
+      "title": "International Society of Sports Nutrition Position Stand: protein and exercise.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
+      "publicationLabel": "2017; DOI 10.1186/s12970-017-0177-8",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:f2c855f3524ebb4aea6890ad7cdbcbc418e57258722cce9d7b4e4cade503e6a5",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy exercising individuals"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "protein intake and whole-food versus supplement context"
+      ],
+      "topicTags": [
+        "protein"
+      ]
+    },
+    {
+      "id": "source-issn-2017-creatine",
+      "kind": "position-stand",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "International Society of Sports Nutrition",
+        "Kreider RB et al."
+      ],
+      "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28615996/",
+      "publicationLabel": "2017; DOI 10.1186/s12970-017-0173-z",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:ca7bbeac72e08ccb2bed71ed30a409ce7e86ecbc6afca29842a0e7d477edebba",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy exercise and sport participants"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "creatine evidence for high-intensity exercise and training adaptations"
+      ],
+      "topicTags": [
+        "supplements"
+      ]
+    },
+    {
+      "id": "source-issn-2021-caffeine",
+      "kind": "position-stand",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "International Society of Sports Nutrition",
+        "Guest NS et al."
+      ],
+      "title": "International society of sports nutrition position stand: caffeine and exercise performance.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/33388079/",
+      "publicationLabel": "2 January 2021; DOI 10.1186/s12970-020-00383-4",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:e99f2bd7be87ea0bae69c75a93ada4f40292c107556ad404d61040ae88c63fe6",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "healthy trained and untrained exercise participants"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "caffeine performance effects and individual variability"
+      ],
+      "topicTags": [
+        "supplements",
+        "sleep"
+      ]
+    },
+    {
+      "id": "source-ioc-2018-supplements",
+      "kind": "position-stand",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "International Olympic Committee consensus group",
+        "Maughan RJ et al."
+      ],
+      "title": "IOC consensus statement: dietary supplements and the high-performance athlete.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/29540367/",
+      "publicationLabel": "British Journal of Sports Medicine, April 2018; DOI 10.1136/bjsports-2018-099027",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:697c2a2436a7cb19084ec777d159d5997f9b44428e512ef1813ef88f670931ff",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "high-performance athletes"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "supplement evidence, product risk and professional oversight; not a beginner dosing guide"
+      ],
+      "topicTags": [
+        "supplements"
+      ]
+    },
+    {
+      "id": "source-ais-group-a-supplements",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "Australian Institute of Sport",
+        "Australian Sports Commission"
+      ],
+      "title": "Group A",
+      "originalUrl": "https://www.ausport.gov.au/ais/nutrition/supplements/group_a",
+      "language": "en",
+      "publisherDomain": "ausport.gov.au",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:bc1ce5f31dcebb6b22203cb0e29e6eafd6a5921503fc9ab6249fbbc1ff802a17",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, short excerpts and its source note only; linked practitioner documents are not mirrored.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "identified athletes in sport supplement programs"
+      ],
+      "geography": [
+        "Australia"
+      ],
+      "applicability": [
+        "strong evidence only for specific sport situations and protocols"
+      ],
+      "topicTags": [
+        "supplements",
+        "protein"
+      ]
+    },
+    {
+      "id": "source-who-2026-healthy-diet",
+      "kind": "official-web",
+      "tier": "A",
+      "authorsOrInstitution": [
+        "World Health Organization"
+      ],
+      "title": "Healthy diet",
+      "originalUrl": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "publicationLabel": "26 January 2026 fact sheet",
+      "language": "en",
+      "publisherDomain": "who.int",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:8ce1e9a822ec652f501899ee6d5d7d5725cb344182d9c1de765ed96a5d31d84d",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores metadata, short excerpts and its source note only; the WHO page remains canonical.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "general population"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "adequacy, balance, moderation and diversity in healthy diets"
+      ],
+      "topicTags": [
+        "fat-loss",
+        "muscle-gain",
+        "protein"
+      ]
+    },
+    {
+      "id": "source-dupuy-2018-recovery",
+      "kind": "systematic-review",
+      "tier": "B",
+      "authorsOrInstitution": [
+        "Dupuy O",
+        "Douzi W",
+        "Theurot D",
+        "Bosquet L",
+        "Dugué B"
+      ],
+      "title": "An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques to Reduce Markers of Muscle Damage, Soreness, Fatigue, and Inflammation: A Systematic Review With Meta-Analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/29755363/",
+      "publicationLabel": "Frontiers in Physiology, 2018; DOI 10.3389/fphys.2018.00403",
+      "language": "en",
+      "publisherDomain": "pubmed.ncbi.nlm.nih.gov",
+      "retrievedAt": "2026-08-06T06:45:00+08:00",
+      "contentFingerprint": "sha256:fe8fec75af8530ad644222b028b757878e3bf75e2b92c0d29c32031e4a1ddf37",
+      "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
+      "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
+      "fullContentStoragePermitted": false,
+      "reviewState": "candidate",
+      "population": [
+        "exercise participants represented in recovery studies"
+      ],
+      "geography": [
+        "global"
+      ],
+      "applicability": [
+        "post-exercise soreness and perceived fatigue; not injury treatment"
+      ],
+      "topicTags": [
+        "recovery"
+      ]
+    }
+  ],
+  "contentItems": [
+    {
+      "id": "content-authority-who-2020-physical-activity",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-who-2020-physical-activity"
+      },
+      "contentKind": "document",
+      "title": "WHO guidelines on physical activity and sedentary behaviour",
+      "originalUrl": "https://www.who.int/publications/i/item/9789240015128",
+      "availability": "available",
+      "excerpt": "Adults should also do muscle-strengthening activities at moderate or greater intensity that involve all major muscle groups on 2 or more days a week, as these provide additional health benefits.",
+      "summaryZh": "对 18–64 岁成年人，WHO 建议每周至少两天进行覆盖主要肌群的中等或更高强度肌肉强化活动；未达到完整建议时，从少量活动开始仍有健康收益。",
+      "contentFingerprint": "sha256:b8931abb454ab9f6b278e673b23a2a695aca7f76b1a9800bd0997ea0fba07efb",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-hhs-2018-physical-activity",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-hhs-2018-physical-activity"
+      },
+      "contentKind": "document",
+      "title": "Physical Activity Guidelines for Americans, 2nd edition",
+      "originalUrl": "https://health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf",
+      "availability": "available",
+      "excerpt": "Adults should also do muscle-strengthening activities of moderate or greater intensity and that involve all major muscle groups on 2 or more days a week, as these activities provide additional health benefits.",
+      "summaryZh": "美国成人指南同样建议每周至少两天进行覆盖主要肌群的肌肉强化活动，并强调少量活动优于完全不活动。",
+      "contentFingerprint": "sha256:7bc8040bb2248895b489fdc2748ba9608ea255fd105c2d96a202b6c07fa2aefb",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-who-2024-physical-activity-fact-sheet",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-who-2024-physical-activity-fact-sheet"
+      },
+      "contentKind": "web-page",
+      "title": "Physical activity",
+      "originalUrl": "https://www.who.int/news-room/fact-sheets/detail/physical-activity",
+      "availability": "available",
+      "excerpt": "Doing some physical activity is better than none; all physical activity counts; all age groups should limit the amount of time being sedentary; and muscle strengthening benefits everyone.",
+      "summaryZh": "新手不必先达到完整处方才开始；从可完成的小剂量活动起步并逐步增加，比完全不活动更好。",
+      "contentFingerprint": "sha256:b526a062d218c35c1ba316cdc5e2c7a8b54cce90329002c5ff62239104bd681f",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-acsm-2009-progression-models",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-acsm-2009-progression-models"
+      },
+      "contentKind": "document",
+      "title": "American College of Sports Medicine position stand. Progression models in resistance training for healthy adults.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/19204579/",
+      "availability": "available",
+      "excerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "summaryZh": "对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。",
+      "contentFingerprint": "sha256:b0d87ba498793178c00d6261e5400b5f2d400579ecdca91af11c47f41eb165a5",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-acsm-2011-exercise-prescription",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-acsm-2011-exercise-prescription"
+      },
+      "contentKind": "document",
+      "title": "American College of Sports Medicine position stand. Quantity and quality of exercise for developing and maintaining cardiorespiratory, musculoskeletal, and neuromotor fitness in apparently healthy adults: guidance for prescribing exercise.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/21694556/",
+      "availability": "available",
+      "excerpt": "On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.",
+      "summaryZh": "训练频率、强度和训练量需要按照既往活动、能力、反应和目标逐步调整；对新手不应一次性跃升训练负荷。",
+      "contentFingerprint": "sha256:364e98e62a69b68320a08b0dd1ac421f427ee972a46b1290c77cc1a95c197bbd",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-schoenfeld-2017-training-volume",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-schoenfeld-2017-training-volume"
+      },
+      "contentKind": "document",
+      "title": "Dose-response relationship between weekly resistance training volume and increases in muscle mass: A systematic review and meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/27433992/",
+      "availability": "available",
+      "excerpt": "The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.",
+      "summaryZh": "汇总研究显示每周阻力训练量与肌肥大总体呈剂量反应，但这不等于所有新手都应直接使用高训练量；应从可恢复的量起步。",
+      "contentFingerprint": "sha256:d803cb234cdf859cf818431bbf4b1d2f89ebc4467cf70a0cd884d4ea3a381fae",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-grgic-2018-rest-intervals",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-grgic-2018-rest-intervals"
+      },
+      "contentKind": "document",
+      "title": "Effects of Rest Interval Duration in Resistance Training on Measures of Muscular Strength: A Systematic Review.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28933024/",
+      "availability": "available",
+      "excerpt": "With regard to untrained individuals, it seems that short to moderate RIs (60-120 s) are sufficient for maximizing muscular strength gains. Longer duration RIs (> 2 min) are required to maximize strength gains in resistance-trained individuals.",
+      "summaryZh": "对未训练者，60–120 秒组间休息通常足以获得力量增长；训练经验增加或追求最大力量时，较长休息可能更有利。",
+      "contentFingerprint": "sha256:825c5e61f2cbf01e692a9da5a14ac164b714e35750b0e946bb2e1b718f6180e4",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-grgic-2022-failure-training",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-grgic-2022-failure-training"
+      },
+      "contentKind": "document",
+      "title": "Effects of resistance training performed to repetition failure or non-failure on muscular strength and hypertrophy: A systematic review and meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/33497853/",
+      "availability": "available",
+      "excerpt": "Training to muscle failure does not seem to be required for gains in strength and muscle size.",
+      "summaryZh": "新手没有必要把每组都做到力竭才能获得力量和肌肉增长，可以优先保留动作质量和可恢复性。",
+      "contentFingerprint": "sha256:7aa1cf333721d1c3097ca292656b6b9ccffdcf1a4ec54ee4ca0ae347b2dc33a7",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-schoenfeld-2017-loads",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-schoenfeld-2017-loads"
+      },
+      "contentKind": "document",
+      "title": "Strength and Hypertrophy Adaptations Between Low- vs. High-Load Resistance Training: A Systematic Review and Meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28834797/",
+      "availability": "available",
+      "excerpt": "The findings indicate that maximal strength benefits are obtained from the use of heavy loads while muscle hypertrophy can be equally achieved across a spectrum of loading ranges.",
+      "summaryZh": "最大力量提升通常更偏向较高负荷；在研究条件下，肌肥大可以通过多种负荷范围实现。",
+      "contentFingerprint": "sha256:37762ad5cc5b1344953a751b00e453907469709e23973cf27065fc0009cc7adc",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-fradkin-2010-warm-up",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-fradkin-2010-warm-up"
+      },
+      "contentKind": "document",
+      "title": "Effects of warming-up on physical performance: a systematic review with meta-analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/19996770/",
+      "availability": "available",
+      "excerpt": "Warm-up was shown to improve performance in 79% of the criterions examined. Performance improvements can be demonstrated after completion of adequate warm-up activities, and there is little evidence to suggest that warming-up is detrimental to sports participants.",
+      "summaryZh": "适当热身通常有助于随后表现，但具体内容和剂量需要与训练任务匹配。",
+      "contentFingerprint": "sha256:b87a00194b62c16e70e4dbece3ae9b5ab987eba2b59b903e9b2d577e170278a3",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-mcgowan-2015-warm-up",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-mcgowan-2015-warm-up"
+      },
+      "contentKind": "document",
+      "title": "Warm-Up Strategies for Sport and Exercise: Mechanisms and Applications.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26400696/",
+      "availability": "available",
+      "excerpt": "Active warm-up induces greater metabolic changes, leading to increased preparedness for a subsequent exercise task. This review ... provides recommendations for warm-up strategy design for specific individual and team sports.",
+      "summaryZh": "主动热身可提高随后任务的准备程度，设计应考虑训练项目、环境和个人，而不是套用固定动作清单。",
+      "contentFingerprint": "sha256:d2177c5c69c388b512109fe9df0d2a70c4192728309de153a1efac4f50ca07d6",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-nhlbi-2022-sleep",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-nhlbi-2022-sleep"
+      },
+      "contentKind": "web-page",
+      "title": "Sleep Deprivation and Deficiency - How Much Sleep Is Enough",
+      "originalUrl": "https://www.nhlbi.nih.gov/health/sleep-deprivation/how-much-sleep",
+      "availability": "available",
+      "excerpt": "Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.",
+      "summaryZh": "成年人通常需要每晚约 7–8 小时睡眠；长期少睡会累积睡眠债，恢复计划不应只关注训练本身。",
+      "contentFingerprint": "sha256:a4e613cf745efaa2becb7e034dab4487edea92561445817e5b2e387ae3f7fd46",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-aasm-srs-2015-sleep-consensus",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-aasm-srs-2015-sleep-consensus"
+      },
+      "contentKind": "document",
+      "title": "Recommended Amount of Sleep for a Healthy Adult: A Joint Consensus Statement of the American Academy of Sleep Medicine and Sleep Research Society.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26039963/",
+      "availability": "available",
+      "excerpt": "Adults should sleep 7 or more hours per night on a regular basis to promote optimal health.",
+      "summaryZh": "健康成年人应规律获得每晚至少 7 小时睡眠；睡眠质量、时机和规律性也重要。",
+      "contentFingerprint": "sha256:561587259c57614b5d1a10e579f1907bc4782b737c90fe9059c9edfdd6be7701",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-niddk-body-weight-planner",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-niddk-body-weight-planner"
+      },
+      "contentKind": "web-page",
+      "title": "Body Weight Planner",
+      "originalUrl": "https://www.niddk.nih.gov/bwp",
+      "availability": "available",
+      "excerpt": "Changing your physical activity can help you reach and maintain your goal weight. The physical activity changes you make will impact how many calories you need to eat to reach your goal and maintain it after you have reached it. This information is for use in adults defined as individuals 18 years of age or older and not by younger people, or pregnant or breastfeeding women. This information is not intended to provide medical advice.",
+      "summaryZh": "体重变化计划需要同时考虑能量摄入和活动变化；工具结果不是医疗诊断或个体治疗方案。",
+      "contentFingerprint": "sha256:6bc07381f6e4183b42a2997e1d46fbfabc0e8a31d569a5029ccdcf9ebac48648",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-niddk-2024-weight-loss-program",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-niddk-2024-weight-loss-program"
+      },
+      "contentKind": "web-page",
+      "title": "Choosing a Safe & Successful Weight-loss Program",
+      "originalUrl": "https://www.niddk.nih.gov/health-information/weight-management/choosing-a-safe-successful-weight-loss-program",
+      "availability": "available",
+      "excerpt": "Successful weight-loss programs help you set realistic goals for weight loss. Experts recommend an initial weight-loss goal of 5% to 10% of your starting weight within 6 months. Successful weight-loss programs provide guidance and support for adopting a healthy eating plan that is low in calories.",
+      "summaryZh": "减脂应采用现实、可持续的目标和营养完整的低能量饮食方案，而不是极端或未经验证的速成方案。",
+      "contentFingerprint": "sha256:ab4bb826c55702b5208c359dae640ac17681d6339404da6c0f1f46caff0b9741",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-morton-2018-protein-supplementation",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-morton-2018-protein-supplementation"
+      },
+      "contentKind": "document",
+      "title": "A systematic review, meta-analysis and meta-regression of the effect of protein supplementation on resistance training-induced gains in muscle mass and strength in healthy adults.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28698222/",
+      "availability": "available",
+      "excerpt": "Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.",
+      "summaryZh": "在持续阻力训练背景下，蛋白质补充平均可小幅增加力量和肌肉量；总蛋白达到约 1.6 g/kg/日后，额外瘦体重收益趋于平台。",
+      "contentFingerprint": "sha256:5e56367ec0a6e96b5a9d6c25952a778e0b894f9cd504bfe23684cdfc7b772b6b",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-thomas-2016-nutrition-performance",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-thomas-2016-nutrition-performance"
+      },
+      "contentKind": "document",
+      "title": "Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/26920240/",
+      "availability": "available",
+      "excerpt": "The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.",
+      "summaryZh": "完整饮食与训练恢复相关，但运动员建议不应直接外推为普通新手的固定剂量；个体化运动营养应由合格专业人员完成。",
+      "contentFingerprint": "sha256:14c94c0dd27a6aefeba68ed935f8b9903104783c440bec0c4852c73eb13ce282",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-ahrq-2024-protein-requirements",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-ahrq-2024-protein-requirements"
+      },
+      "contentKind": "document",
+      "title": "Evaluation of Dietary Protein and Amino Acid Requirements: A Systematic Review",
+      "originalUrl": "https://www.ncbi.nlm.nih.gov/books/NBK614621/",
+      "availability": "available",
+      "excerpt": "Overall, evidence from January 2000 to May 2024 is inconclusive across populations to determine the average daily dietary protein and indispensable amino acid requirements.",
+      "summaryZh": "对健康人群的精确平均蛋白质和必需氨基酸需求仍有不确定性，因此知识库不把单一数字包装成所有人的精确目标。",
+      "contentFingerprint": "sha256:938410152eec75b34987524e6b269b7c0e418a5c5924d178d18e8d3ccc8380b2",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-issn-2017-protein",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-issn-2017-protein"
+      },
+      "contentKind": "document",
+      "title": "International Society of Sports Nutrition Position Stand: protein and exercise.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28642676/",
+      "availability": "available",
+      "excerpt": "For building muscle mass and for maintaining muscle mass through a positive muscle protein balance, an overall daily protein intake in the range of 1.4-2.0 g protein/kg body weight/day is sufficient for most exercising individuals. While it is possible for physically active individuals to obtain their daily protein requirements through the consumption of whole foods, supplementation is a practical way of ensuring intake of adequate protein quality and quantity.",
+      "summaryZh": "规律训练者的蛋白质需求可能高于普通最低基准；优先从完整食物满足，补充剂只是便利工具，不是必需品。",
+      "contentFingerprint": "sha256:f2c855f3524ebb4aea6890ad7cdbcbc418e57258722cce9d7b4e4cade503e6a5",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-issn-2017-creatine",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-issn-2017-creatine"
+      },
+      "contentKind": "document",
+      "title": "International Society of Sports Nutrition position stand: safety and efficacy of creatine supplementation in exercise, sport, and medicine.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/28615996/",
+      "availability": "available",
+      "excerpt": "Studies have consistently shown that creatine supplementation increases intramuscular creatine concentrations which may help explain the observed improvements in high intensity exercise performance leading to greater training adaptations.",
+      "summaryZh": "肌酸是证据较多的运动补剂之一，可在特定高强度训练情境改善表现和适应；它不能替代训练和饮食。",
+      "contentFingerprint": "sha256:ca7bbeac72e08ccb2bed71ed30a409ce7e86ecbc6afca29842a0e7d477edebba",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-issn-2021-caffeine",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-issn-2021-caffeine"
+      },
+      "contentKind": "document",
+      "title": "International society of sports nutrition position stand: caffeine and exercise performance.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/33388079/",
+      "availability": "available",
+      "excerpt": "Supplementation with caffeine has been shown to acutely enhance various aspects of exercise performance in many but not all studies. Inter-individual differences ... as well as adverse effects on sleep or feelings of anxiety following caffeine ingestion may be attributed to genetic variation ... Other factors such as habitual caffeine intake also may play a role.",
+      "summaryZh": "咖啡因在不少但并非所有研究中改善运动表现；睡眠、焦虑和效果存在明显个体差异。",
+      "contentFingerprint": "sha256:e99f2bd7be87ea0bae69c75a93ada4f40292c107556ad404d61040ae88c63fe6",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-ioc-2018-supplements",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-ioc-2018-supplements"
+      },
+      "contentKind": "document",
+      "title": "IOC consensus statement: dietary supplements and the high-performance athlete.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/29540367/",
+      "availability": "available",
+      "excerpt": "Only a few (including caffeine, creatine, specific buffering agents and nitrate) have good evidence of benefits. Protection of the athlete's health and awareness of the potential for harm must be paramount; expert professional opinion and assistance is strongly advised before an athlete embarks on supplement use.",
+      "summaryZh": "补剂整体证据不均，只有少数成分在特定情境有较好证据；污染、健康风险和反兴奋剂风险需要先评估。",
+      "contentFingerprint": "sha256:697c2a2436a7cb19084ec777d159d5997f9b44428e512ef1813ef88f670931ff",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-ais-group-a-supplements",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-ais-group-a-supplements"
+      },
+      "contentKind": "web-page",
+      "title": "Group A",
+      "originalUrl": "https://www.ausport.gov.au/ais/nutrition/supplements/group_a",
+      "availability": "available",
+      "excerpt": "Evidence level: Strong scientific evidence for use in specific situations in sport using evidence-based protocols. Use within Supplement Programs: Permitted for use by identified athletes according to best practice protocols.",
+      "summaryZh": "AIS 只把特定补剂在特定运动情境下列为强证据，并要求按最佳实践使用；这不是面向所有新手的“必买清单”。",
+      "contentFingerprint": "sha256:bc1ce5f31dcebb6b22203cb0e29e6eafd6a5921503fc9ab6249fbbc1ff802a17",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-who-2026-healthy-diet",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-who-2026-healthy-diet"
+      },
+      "contentKind": "web-page",
+      "title": "Healthy diet",
+      "originalUrl": "https://www.who.int/news-room/fact-sheets/detail/healthy-diet",
+      "availability": "available",
+      "excerpt": "Healthy diets come in many forms, but the four core principles of adequacy, balance, moderation and diversity should be the foundation of any healthy diet. The exact make-up of a diversified, balanced and healthy diet will vary depending on individual characteristics ... cultural context, locally-available foods and dietary customs.",
+      "summaryZh": "减脂或增肌饮食仍应满足充足、平衡、适度和多样性；具体组成需结合活动量、文化和可获得食物，而不是照搬单一菜单。",
+      "contentFingerprint": "sha256:8ce1e9a822ec652f501899ee6d5d7d5725cb344182d9c1de765ed96a5d31d84d",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-authority-dupuy-2018-recovery",
+      "origin": {
+        "kind": "source",
+        "sourceId": "source-dupuy-2018-recovery"
+      },
+      "contentKind": "document",
+      "title": "An Evidence-Based Approach for Choosing Post-exercise Recovery Techniques to Reduce Markers of Muscle Damage, Soreness, Fatigue, and Inflammation: A Systematic Review With Meta-Analysis.",
+      "originalUrl": "https://pubmed.ncbi.nlm.nih.gov/29755363/",
+      "availability": "available",
+      "excerpt": "Active recovery, massage, compression garments, immersion, contrast water therapy, and cryotherapy induced a small to large decrease in the magnitude of DOMS, while there was no change for the other methods. Massage seems to be the most effective method for reducing DOMS and perceived fatigue.",
+      "summaryZh": "不同辅助恢复手段对延迟性酸痛和主观疲劳的平均效果不同；它们是可选工具，不应替代睡眠、饮食或合理训练安排。",
+      "contentFingerprint": "sha256:fe8fec75af8530ad644222b028b757878e3bf75e2b92c0d29c32031e4a1ddf37",
+      "extractionMethod": "project-summary",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    }
+  ],
+  "claims": [
+    {
+      "id": "claim-training-frequency",
+      "statementZh": "健康成年新手可从每周 2–3 次力量训练开始，分散安排并覆盖主要肌群。",
+      "topic": "training-frequency",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "训练频率按个人恢复能力和日程调整"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "high",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "新手训练频率",
+        "每周练几次",
+        "主要肌群"
+      ],
+      "synonyms": [
+        "力量训练频率",
+        "一周训练次数"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-training-volume",
+      "statementZh": "肌肥大与周训练量总体呈剂量反应；新手应结合动作质量、训练表现和恢复情况逐步调整周训练量。",
+      "topic": "training-volume",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "动作质量稳定且当前训练量可以恢复"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "训练量",
+        "每周组数",
+        "增肌组数"
+      ],
+      "synonyms": [
+        "周训练量",
+        "有效组数"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-training-intensity",
+      "statementZh": "新手可用约 8–12RM 学习基础力量训练；最大力量更偏向较高负荷，而肌肥大可以来自多种负荷范围。",
+      "topic": "training-intensity",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "能在可控动作质量下完成目标次数"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "训练强度",
+        "8到12RM",
+        "大重量"
+      ],
+      "synonyms": [
+        "负荷范围",
+        "重复次数范围"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-progressive-overload",
+      "statementZh": "当能稳定超过目标次数 1–2 次且动作质量不下降时，可以小幅增加负荷；强度和训练量应逐步调整。",
+      "topic": "progressive-overload",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "当前负荷下动作稳定且恢复正常"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "technique",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "渐进超负荷",
+        "什么时候加重量",
+        "递增负荷"
+      ],
+      "synonyms": [
+        "逐步加重",
+        "训练进阶"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-exercise-learning",
+      "statementZh": "学习动作阶段不必每组都做到力竭，应优先保持动作质量并控制疲劳，以便持续练习和恢复。",
+      "topic": "exercise-learning",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "以动作学习和长期训练一致性为主要目标"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "动作学习",
+        "每组力竭",
+        "新手动作质量"
+      ],
+      "synonyms": [
+        "动作技术",
+        "保留次数"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-rest-intervals",
+      "statementZh": "未训练者组间休息 60–120 秒通常足以支持力量增长；经验增加、负荷更高或以最大力量为目标时可休息超过 2 分钟。",
+      "topic": "rest-intervals",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "根据动作难度、负荷和下一组表现调整"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "组间休息",
+        "休息多久",
+        "力量训练间歇"
+      ],
+      "synonyms": [
+        "间歇时间",
+        "组间间隔"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-warm-up",
+      "statementZh": "与随后训练任务相关的主动热身通常能提高准备程度并改善随后表现。",
+      "topic": "warm-up",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "热身内容与随后动作和负荷相匹配"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "热身",
+        "训练前准备",
+        "专项热身"
+      ],
+      "synonyms": [
+        "主动热身",
+        "力量训练热身"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-recovery",
+      "statementZh": "恢复应重视规律睡眠和合理营养；按摩、主动恢复等工具可按个人反应作为辅助，但不能替代基础恢复或伤病处理。",
+      "topic": "recovery",
+      "population": [
+        "健康成年力量训练新手"
+      ],
+      "conditions": [
+        "用于普通训练后的疲劳和酸痛管理"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "训练恢复",
+        "肌肉酸痛",
+        "主动恢复"
+      ],
+      "synonyms": [
+        "恢复方法",
+        "训练后恢复"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-sleep",
+      "statementZh": "成年人应保持规律睡眠，每晚至少约 7 小时；长期规律少睡会累积睡眠债。",
+      "topic": "sleep",
+      "population": [
+        "健康成年人"
+      ],
+      "conditions": [
+        "按个人睡眠需要保持规律作息"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "high",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "睡眠",
+        "睡多久",
+        "睡眠债"
+      ],
+      "synonyms": [
+        "训练恢复睡眠",
+        "成人睡眠时长"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-fat-loss",
+      "statementZh": "减脂宜采用可持续、营养完整的低能量方案，同时考虑饮食摄入和身体活动，并设定现实目标。",
+      "topic": "fat-loss",
+      "population": [
+        "希望减脂的健康成年人"
+      ],
+      "conditions": [
+        "方案能够长期执行并覆盖基本营养需要"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "recommendation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "减脂",
+        "热量缺口",
+        "减重饮食"
+      ],
+      "synonyms": [
+        "减重",
+        "低能量饮食"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-muscle-gain",
+      "statementZh": "持续阻力训练配合充足蛋白质可促进肌肉和力量增长；平均而言，总蛋白约 1.6 g/kg/日之后的额外瘦体重收益趋于平台。",
+      "topic": "muscle-gain",
+      "population": [
+        "进行规律阻力训练的健康成年人"
+      ],
+      "conditions": [
+        "持续训练且总能量和膳食质量基本充足"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "explanation",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "增肌",
+        "蛋白质增肌",
+        "肌肉增长"
+      ],
+      "synonyms": [
+        "肌肥大",
+        "增加肌肉"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-protein",
+      "statementZh": "规律训练者的蛋白质需求可能高于普通成年人，但精确需求存在个体差异和证据不确定性；应优先从完整食物获得，补充剂主要提供便利。",
+      "topic": "protein",
+      "population": [
+        "进行规律训练的健康成年人"
+      ],
+      "conditions": [
+        "结合总能量、饮食结构、体重和训练目标判断"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "uncertainty",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "蛋白质",
+        "每天吃多少蛋白",
+        "蛋白粉"
+      ],
+      "synonyms": [
+        "蛋白摄入",
+        "蛋白补充"
+      ],
+      "relatedMovementIds": []
+    },
+    {
+      "id": "claim-supplements",
+      "statementZh": "补剂不能替代训练和饮食；只有少数成分在特定情境下证据较好，实际效果和不良反应存在个体差异。",
+      "topic": "supplements",
+      "population": [
+        "健康成年训练者"
+      ],
+      "conditions": [
+        "先评估目标、证据、产品质量和个体耐受性"
+      ],
+      "exclusions": [
+        "疼痛、急性伤病、疾病、孕期、未成年人、用药或需要个体化治疗者"
+      ],
+      "risk": "ordinary",
+      "claimType": "uncertainty",
+      "evidenceStrength": "moderate",
+      "publicationState": "candidate",
+      "reviewerDecision": "pending",
+      "searchKeywords": [
+        "健身补剂",
+        "肌酸",
+        "咖啡因"
+      ],
+      "synonyms": [
+        "运动补充剂",
+        "补剂有没有用"
+      ],
+      "relatedMovementIds": []
+    }
+  ],
+  "evidenceRelations": [
+    {
+      "id": "relation-training-frequency-who-2020-physical-activity",
+      "claimId": "claim-training-frequency",
+      "contentItemId": "content-authority-who-2020-physical-activity",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Adults should also do muscle-strengthening activities at moderate or greater intensity that involve all major muscle groups on 2 or more days a week, as these provide additional health benefits.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-frequency-hhs-2018-physical-activity",
+      "claimId": "claim-training-frequency",
+      "contentItemId": "content-authority-hhs-2018-physical-activity",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Adults should also do muscle-strengthening activities of moderate or greater intensity and that involve all major muscle groups on 2 or more days a week, as these activities provide additional health benefits.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-frequency-who-2024-physical-activity-fact-sheet",
+      "claimId": "claim-training-frequency",
+      "contentItemId": "content-authority-who-2024-physical-activity-fact-sheet",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Doing some physical activity is better than none; all physical activity counts; all age groups should limit the amount of time being sedentary; and muscle strengthening benefits everyone.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-frequency-acsm-2009-progression-models",
+      "claimId": "claim-training-frequency",
+      "contentItemId": "content-authority-acsm-2009-progression-models",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-frequency-acsm-2011-exercise-prescription",
+      "claimId": "claim-training-frequency",
+      "contentItemId": "content-authority-acsm-2011-exercise-prescription",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-volume-acsm-2009-progression-models",
+      "claimId": "claim-training-volume",
+      "contentItemId": "content-authority-acsm-2009-progression-models",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-volume-schoenfeld-2017-training-volume",
+      "claimId": "claim-training-volume",
+      "contentItemId": "content-authority-schoenfeld-2017-training-volume",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-intensity-acsm-2009-progression-models",
+      "claimId": "claim-training-intensity",
+      "contentItemId": "content-authority-acsm-2009-progression-models",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-intensity-acsm-2011-exercise-prescription",
+      "claimId": "claim-training-intensity",
+      "contentItemId": "content-authority-acsm-2011-exercise-prescription",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-training-intensity-schoenfeld-2017-loads",
+      "claimId": "claim-training-intensity",
+      "contentItemId": "content-authority-schoenfeld-2017-loads",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The findings indicate that maximal strength benefits are obtained from the use of heavy loads while muscle hypertrophy can be equally achieved across a spectrum of loading ranges.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-progressive-overload-acsm-2009-progression-models",
+      "claimId": "claim-progressive-overload",
+      "contentItemId": "content-authority-acsm-2009-progression-models",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-progressive-overload-acsm-2011-exercise-prescription",
+      "claimId": "claim-progressive-overload",
+      "contentItemId": "content-authority-acsm-2011-exercise-prescription",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-exercise-learning-acsm-2011-exercise-prescription",
+      "claimId": "claim-exercise-learning",
+      "contentItemId": "content-authority-acsm-2011-exercise-prescription",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-exercise-learning-grgic-2022-failure-training",
+      "claimId": "claim-exercise-learning",
+      "contentItemId": "content-authority-grgic-2022-failure-training",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Training to muscle failure does not seem to be required for gains in strength and muscle size.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-rest-intervals-acsm-2009-progression-models",
+      "claimId": "claim-rest-intervals",
+      "contentItemId": "content-authority-acsm-2009-progression-models",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-rest-intervals-grgic-2018-rest-intervals",
+      "claimId": "claim-rest-intervals",
+      "contentItemId": "content-authority-grgic-2018-rest-intervals",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "With regard to untrained individuals, it seems that short to moderate RIs (60-120 s) are sufficient for maximizing muscular strength gains. Longer duration RIs (> 2 min) are required to maximize strength gains in resistance-trained individuals.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-warm-up-fradkin-2010-warm-up",
+      "claimId": "claim-warm-up",
+      "contentItemId": "content-authority-fradkin-2010-warm-up",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Warm-up was shown to improve performance in 79% of the criterions examined. Performance improvements can be demonstrated after completion of adequate warm-up activities, and there is little evidence to suggest that warming-up is detrimental to sports participants.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-warm-up-mcgowan-2015-warm-up",
+      "claimId": "claim-warm-up",
+      "contentItemId": "content-authority-mcgowan-2015-warm-up",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Active warm-up induces greater metabolic changes, leading to increased preparedness for a subsequent exercise task. This review ... provides recommendations for warm-up strategy design for specific individual and team sports.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-recovery-nhlbi-2022-sleep",
+      "claimId": "claim-recovery",
+      "contentItemId": "content-authority-nhlbi-2022-sleep",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-recovery-thomas-2016-nutrition-performance",
+      "claimId": "claim-recovery",
+      "contentItemId": "content-authority-thomas-2016-nutrition-performance",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-recovery-dupuy-2018-recovery",
+      "claimId": "claim-recovery",
+      "contentItemId": "content-authority-dupuy-2018-recovery",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Active recovery, massage, compression garments, immersion, contrast water therapy, and cryotherapy induced a small to large decrease in the magnitude of DOMS, while there was no change for the other methods. Massage seems to be the most effective method for reducing DOMS and perceived fatigue.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-sleep-nhlbi-2022-sleep",
+      "claimId": "claim-sleep",
+      "contentItemId": "content-authority-nhlbi-2022-sleep",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-sleep-aasm-srs-2015-sleep-consensus",
+      "claimId": "claim-sleep",
+      "contentItemId": "content-authority-aasm-srs-2015-sleep-consensus",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Adults should sleep 7 or more hours per night on a regular basis to promote optimal health.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-fat-loss-niddk-body-weight-planner",
+      "claimId": "claim-fat-loss",
+      "contentItemId": "content-authority-niddk-body-weight-planner",
+      "relation": "supports",
+      "supportedScope": "仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Changing your physical activity can help you reach and maintain your goal weight. The physical activity changes you make will impact how many calories you need to eat to reach your goal and maintain it after you have reached it. This information is for use in adults defined as individuals 18 years of age or older and not by younger people, or pregnant or breastfeeding women. This information is not intended to provide medical advice.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-fat-loss-niddk-2024-weight-loss-program",
+      "claimId": "claim-fat-loss",
+      "contentItemId": "content-authority-niddk-2024-weight-loss-program",
+      "relation": "supports",
+      "supportedScope": "仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Successful weight-loss programs help you set realistic goals for weight loss. Experts recommend an initial weight-loss goal of 5% to 10% of your starting weight within 6 months. Successful weight-loss programs provide guidance and support for adopting a healthy eating plan that is low in calories.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-fat-loss-who-2026-healthy-diet",
+      "claimId": "claim-fat-loss",
+      "contentItemId": "content-authority-who-2026-healthy-diet",
+      "relation": "qualifies",
+      "supportedScope": "仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Healthy diets come in many forms, but the four core principles of adequacy, balance, moderation and diversity should be the foundation of any healthy diet. The exact make-up of a diversified, balanced and healthy diet will vary depending on individual characteristics ... cultural context, locally-available foods and dietary customs.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-muscle-gain-schoenfeld-2017-training-volume",
+      "claimId": "claim-muscle-gain",
+      "contentItemId": "content-authority-schoenfeld-2017-training-volume",
+      "relation": "supports",
+      "supportedScope": "仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-muscle-gain-morton-2018-protein-supplementation",
+      "claimId": "claim-muscle-gain",
+      "contentItemId": "content-authority-morton-2018-protein-supplementation",
+      "relation": "supports",
+      "supportedScope": "仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-muscle-gain-thomas-2016-nutrition-performance",
+      "claimId": "claim-muscle-gain",
+      "contentItemId": "content-authority-thomas-2016-nutrition-performance",
+      "relation": "qualifies",
+      "supportedScope": "仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-protein-morton-2018-protein-supplementation",
+      "claimId": "claim-protein",
+      "contentItemId": "content-authority-morton-2018-protein-supplementation",
+      "relation": "supports",
+      "supportedScope": "仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-protein-thomas-2016-nutrition-performance",
+      "claimId": "claim-protein",
+      "contentItemId": "content-authority-thomas-2016-nutrition-performance",
+      "relation": "supports",
+      "supportedScope": "仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-protein-ahrq-2024-protein-requirements",
+      "claimId": "claim-protein",
+      "contentItemId": "content-authority-ahrq-2024-protein-requirements",
+      "relation": "qualifies",
+      "supportedScope": "仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Overall, evidence from January 2000 to May 2024 is inconclusive across populations to determine the average daily dietary protein and indispensable amino acid requirements.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-protein-issn-2017-protein",
+      "claimId": "claim-protein",
+      "contentItemId": "content-authority-issn-2017-protein",
+      "relation": "supports",
+      "supportedScope": "仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "For building muscle mass and for maintaining muscle mass through a positive muscle protein balance, an overall daily protein intake in the range of 1.4-2.0 g protein/kg body weight/day is sufficient for most exercising individuals. While it is possible for physically active individuals to obtain their daily protein requirements through the consumption of whole foods, supplementation is a practical way of ensuring intake of adequate protein quality and quantity.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-supplements-issn-2017-creatine",
+      "claimId": "claim-supplements",
+      "contentItemId": "content-authority-issn-2017-creatine",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Studies have consistently shown that creatine supplementation increases intramuscular creatine concentrations which may help explain the observed improvements in high intensity exercise performance leading to greater training adaptations.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-supplements-issn-2021-caffeine",
+      "claimId": "claim-supplements",
+      "contentItemId": "content-authority-issn-2021-caffeine",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Supplementation with caffeine has been shown to acutely enhance various aspects of exercise performance in many but not all studies. Inter-individual differences ... as well as adverse effects on sleep or feelings of anxiety following caffeine ingestion may be attributed to genetic variation ... Other factors such as habitual caffeine intake also may play a role.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "B",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-supplements-ioc-2018-supplements",
+      "claimId": "claim-supplements",
+      "contentItemId": "content-authority-ioc-2018-supplements",
+      "relation": "supports",
+      "supportedScope": "仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Only a few (including caffeine, creatine, specific buffering agents and nitrate) have good evidence of benefits. Protection of the athlete's health and awareness of the potential for harm must be paramount; expert professional opinion and assistance is strongly advised before an athlete embarks on supplement use.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    },
+    {
+      "id": "relation-supplements-ais-group-a-supplements",
+      "claimId": "claim-supplements",
+      "contentItemId": "content-authority-ais-group-a-supplements",
+      "relation": "qualifies",
+      "supportedScope": "仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。",
+      "evidenceExcerpt": "Evidence level: Strong scientific evidence for use in specific situations in sport using evidence-based protocols. Use within Supplement Programs: Permitted for use by identified athletes according to best practice protocols.",
+      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "evidenceTier": "A",
+      "verifiedAt": "2026-08-06T06:45:00+08:00"
+    }
+  ],
+  "actionDemos": [],
+  "reviews": []
+}

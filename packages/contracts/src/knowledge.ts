@@ -97,6 +97,17 @@ export const creatorRecordSchema = z.discriminatedUnion('admissionState', [
   retiredCreatorSchema,
 ]);
 
+export const creatorShareLinkSchema = z
+  .object({
+    creatorId: idSchema,
+    publicShareUrl: httpUrlSchema,
+    providedAt: isoTimestampSchema,
+    providedBy: nonEmptyTextSchema,
+  })
+  .strict();
+
+export const creatorShareLinksSchema = z.array(creatorShareLinkSchema);
+
 export const publishedCreatorRecordSchema = z.discriminatedUnion(
   'admissionState',
   [admittedCreatorSchema, restrictedCreatorSchema],
@@ -629,6 +640,7 @@ export const knowledgeSearchErrorSchema = z
   .strict();
 
 export type CreatorRecord = z.infer<typeof creatorRecordSchema>;
+export type CreatorShareLink = z.infer<typeof creatorShareLinkSchema>;
 export type PublishedCreatorRecord = z.infer<
   typeof publishedCreatorRecordSchema
 >;

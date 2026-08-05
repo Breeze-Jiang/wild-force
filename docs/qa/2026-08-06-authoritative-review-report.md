@@ -1,0 +1,712 @@
+# 野性力量知识审核报告
+
+> 本报告只用于人工审核。候选内容不会自动发布，创作者观点不能独立作为科学结论。
+
+- 候选结论：13
+- 权威来源：25
+- 创作者记录：0
+
+## claim-exercise-learning
+
+- 拟展示观点：学习动作阶段不必每组都做到力竭，应优先保持动作质量并控制疲劳，以便持续练习和恢复。
+- 主题：exercise-learning
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2011-exercise-prescription
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/21694556/
+- 摘录来源：project-summary
+- 摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 项目摘要：训练频率、强度和训练量需要按照既往活动、能力、反应和目标逐步调整；对新手不应一次性跃升训练负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-grgic-2022-failure-training
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/33497853/
+- 摘录来源：project-summary
+- 摘录：Training to muscle failure does not seem to be required for gains in strength and muscle size.
+- 项目摘要：新手没有必要把每组都做到力竭才能获得力量和肌肉增长，可以优先保留动作质量和可恢复性。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Training to muscle failure does not seem to be required for gains in strength and muscle size.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-fat-loss
+
+- 拟展示观点：减脂宜采用可持续、营养完整的低能量方案，同时考虑饮食摄入和身体活动，并设定现实目标。
+- 主题：fat-loss
+- 适用人群：希望减脂的健康成年人
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-niddk-2024-weight-loss-program
+- 原始链接：https://www.niddk.nih.gov/health-information/weight-management/choosing-a-safe-successful-weight-loss-program
+- 摘录来源：project-summary
+- 摘录：Successful weight-loss programs help you set realistic goals for weight loss. Experts recommend an initial weight-loss goal of 5% to 10% of your starting weight within 6 months. Successful weight-loss programs provide guidance and support for adopting a healthy eating plan that is low in calories.
+- 项目摘要：减脂应采用现实、可持续的目标和营养完整的低能量饮食方案，而不是极端或未经验证的速成方案。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-niddk-body-weight-planner
+- 原始链接：https://www.niddk.nih.gov/bwp
+- 摘录来源：project-summary
+- 摘录：Changing your physical activity can help you reach and maintain your goal weight. The physical activity changes you make will impact how many calories you need to eat to reach your goal and maintain it after you have reached it. This information is for use in adults defined as individuals 18 years of age or older and not by younger people, or pregnant or breastfeeding women. This information is not intended to provide medical advice.
+- 项目摘要：体重变化计划需要同时考虑能量摄入和活动变化；工具结果不是医疗诊断或个体治疗方案。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-who-2026-healthy-diet
+- 原始链接：https://www.who.int/news-room/fact-sheets/detail/healthy-diet
+- 摘录来源：project-summary
+- 摘录：Healthy diets come in many forms, but the four core principles of adequacy, balance, moderation and diversity should be the foundation of any healthy diet. The exact make-up of a diversified, balanced and healthy diet will vary depending on individual characteristics ... cultural context, locally-available foods and dietary customs.
+- 项目摘要：减脂或增肌饮食仍应满足充足、平衡、适度和多样性；具体组成需结合活动量、文化和可获得食物，而不是照搬单一菜单。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Successful weight-loss programs help you set realistic goals for weight loss. Experts recommend an initial weight-loss goal of 5% to 10% of your starting weight within 6 months. Successful weight-loss programs provide guidance and support for adopting a healthy eating plan that is low in calories.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Changing your physical activity can help you reach and maintain your goal weight. The physical activity changes you make will impact how many calories you need to eat to reach your goal and maintain it after you have reached it. This information is for use in adults defined as individuals 18 years of age or older and not by younger people, or pregnant or breastfeeding women. This information is not intended to provide medical advice.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于希望减脂的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Healthy diets come in many forms, but the four core principles of adequacy, balance, moderation and diversity should be the foundation of any healthy diet. The exact make-up of a diversified, balanced and healthy diet will vary depending on individual characteristics ... cultural context, locally-available foods and dietary customs.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-muscle-gain
+
+- 拟展示观点：持续阻力训练配合充足蛋白质可促进肌肉和力量增长；平均而言，总蛋白约 1.6 g/kg/日之后的额外瘦体重收益趋于平台。
+- 主题：muscle-gain
+- 适用人群：进行规律阻力训练的健康成年人
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-morton-2018-protein-supplementation
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28698222/
+- 摘录来源：project-summary
+- 摘录：Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.
+- 项目摘要：在持续阻力训练背景下，蛋白质补充平均可小幅增加力量和肌肉量；总蛋白达到约 1.6 g/kg/日后，额外瘦体重收益趋于平台。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-schoenfeld-2017-training-volume
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/27433992/
+- 摘录来源：project-summary
+- 摘录：The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.
+- 项目摘要：汇总研究显示每周阻力训练量与肌肥大总体呈剂量反应，但这不等于所有新手都应直接使用高训练量；应从可恢复的量起步。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-thomas-2016-nutrition-performance
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/26920240/
+- 摘录来源：project-summary
+- 摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 项目摘要：完整饮食与训练恢复相关，但运动员建议不应直接外推为普通新手的固定剂量；个体化运动营养应由合格专业人员完成。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier B
+- 支持范围：仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于进行规律阻力训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-progressive-overload
+
+- 拟展示观点：当能稳定超过目标次数 1–2 次且动作质量不下降时，可以小幅增加负荷；强度和训练量应逐步调整。
+- 主题：progressive-overload
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2009-progression-models
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19204579/
+- 摘录来源：project-summary
+- 摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 项目摘要：对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-acsm-2011-exercise-prescription
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/21694556/
+- 摘录来源：project-summary
+- 摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 项目摘要：训练频率、强度和训练量需要按照既往活动、能力、反应和目标逐步调整；对新手不应一次性跃升训练负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-protein
+
+- 拟展示观点：规律训练者的蛋白质需求可能高于普通成年人，但精确需求存在个体差异和证据不确定性；应优先从完整食物获得，补充剂主要提供便利。
+- 主题：protein
+- 适用人群：进行规律训练的健康成年人
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-ahrq-2024-protein-requirements
+- 原始链接：https://www.ncbi.nlm.nih.gov/books/NBK614621/
+- 摘录来源：project-summary
+- 摘录：Overall, evidence from January 2000 to May 2024 is inconclusive across populations to determine the average daily dietary protein and indispensable amino acid requirements.
+- 项目摘要：对健康人群的精确平均蛋白质和必需氨基酸需求仍有不确定性，因此知识库不把单一数字包装成所有人的精确目标。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-issn-2017-protein
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28642676/
+- 摘录来源：project-summary
+- 摘录：For building muscle mass and for maintaining muscle mass through a positive muscle protein balance, an overall daily protein intake in the range of 1.4-2.0 g protein/kg body weight/day is sufficient for most exercising individuals. While it is possible for physically active individuals to obtain their daily protein requirements through the consumption of whole foods, supplementation is a practical way of ensuring intake of adequate protein quality and quantity.
+- 项目摘要：规律训练者的蛋白质需求可能高于普通最低基准；优先从完整食物满足，补充剂只是便利工具，不是必需品。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-morton-2018-protein-supplementation
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28698222/
+- 摘录来源：project-summary
+- 摘录：Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.
+- 项目摘要：在持续阻力训练背景下，蛋白质补充平均可小幅增加力量和肌肉量；总蛋白达到约 1.6 g/kg/日后，额外瘦体重收益趋于平台。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-thomas-2016-nutrition-performance
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/26920240/
+- 摘录来源：project-summary
+- 摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 项目摘要：完整饮食与训练恢复相关，但运动员建议不应直接外推为普通新手的固定剂量；个体化运动营养应由合格专业人员完成。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Overall, evidence from January 2000 to May 2024 is inconclusive across populations to determine the average daily dietary protein and indispensable amino acid requirements.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For building muscle mass and for maintaining muscle mass through a positive muscle protein balance, an overall daily protein intake in the range of 1.4-2.0 g protein/kg body weight/day is sufficient for most exercising individuals. While it is possible for physically active individuals to obtain their daily protein requirements through the consumption of whole foods, supplementation is a practical way of ensuring intake of adequate protein quality and quantity.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Dietary protein supplementation significantly enhanced changes in muscle strength and size during prolonged RET in healthy adults. Protein supplementation beyond total protein intakes of 1.62 g/kg/day resulted in no further RET-induced gains in FFM.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于进行规律训练的健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-recovery
+
+- 拟展示观点：恢复应重视规律睡眠和合理营养；按摩、主动恢复等工具可按个人反应作为辅助，但不能替代基础恢复或伤病处理。
+- 主题：recovery
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-dupuy-2018-recovery
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/29755363/
+- 摘录来源：project-summary
+- 摘录：Active recovery, massage, compression garments, immersion, contrast water therapy, and cryotherapy induced a small to large decrease in the magnitude of DOMS, while there was no change for the other methods. Massage seems to be the most effective method for reducing DOMS and perceived fatigue.
+- 项目摘要：不同辅助恢复手段对延迟性酸痛和主观疲劳的平均效果不同；它们是可选工具，不应替代睡眠、饮食或合理训练安排。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-nhlbi-2022-sleep
+- 原始链接：https://www.nhlbi.nih.gov/health/sleep-deprivation/how-much-sleep
+- 摘录来源：project-summary
+- 摘录：Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.
+- 项目摘要：成年人通常需要每晚约 7–8 小时睡眠；长期少睡会累积睡眠债，恢复计划不应只关注训练本身。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-thomas-2016-nutrition-performance
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/26920240/
+- 摘录来源：project-summary
+- 摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 项目摘要：完整饮食与训练恢复相关，但运动员建议不应直接外推为普通新手的固定剂量；个体化运动营养应由合格专业人员完成。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：qualifies / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Active recovery, massage, compression garments, immersion, contrast water therapy, and cryotherapy induced a small to large decrease in the magnitude of DOMS, while there was no change for the other methods. Massage seems to be the most effective method for reducing DOMS and perceived fatigue.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The performance of, and recovery from, sporting activities are enhanced by well-chosen nutrition strategies. Athletes should be referred to a registered dietitian nutritionist for a personalized nutrition plan.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-rest-intervals
+
+- 拟展示观点：未训练者组间休息 60–120 秒通常足以支持力量增长；经验增加、负荷更高或以最大力量为目标时可休息超过 2 分钟。
+- 主题：rest-intervals
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2009-progression-models
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19204579/
+- 摘录来源：project-summary
+- 摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 项目摘要：对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-grgic-2018-rest-intervals
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28933024/
+- 摘录来源：project-summary
+- 摘录：With regard to untrained individuals, it seems that short to moderate RIs (60-120 s) are sufficient for maximizing muscular strength gains. Longer duration RIs (&gt; 2 min) are required to maximize strength gains in resistance-trained individuals.
+- 项目摘要：对未训练者，60–120 秒组间休息通常足以获得力量增长；训练经验增加或追求最大力量时，较长休息可能更有利。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：With regard to untrained individuals, it seems that short to moderate RIs (60-120 s) are sufficient for maximizing muscular strength gains. Longer duration RIs (&gt; 2 min) are required to maximize strength gains in resistance-trained individuals.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-sleep
+
+- 拟展示观点：成年人应保持规律睡眠，每晚至少约 7 小时；长期规律少睡会累积睡眠债。
+- 主题：sleep
+- 适用人群：健康成年人
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-aasm-srs-2015-sleep-consensus
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/26039963/
+- 摘录来源：project-summary
+- 摘录：Adults should sleep 7 or more hours per night on a regular basis to promote optimal health.
+- 项目摘要：健康成年人应规律获得每晚至少 7 小时睡眠；睡眠质量、时机和规律性也重要。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-nhlbi-2022-sleep
+- 原始链接：https://www.nhlbi.nih.gov/health/sleep-deprivation/how-much-sleep
+- 摘录来源：project-summary
+- 摘录：Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.
+- 项目摘要：成年人通常需要每晚约 7–8 小时睡眠；长期少睡会累积睡眠债，恢复计划不应只关注训练本身。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Adults should sleep 7 or more hours per night on a regular basis to promote optimal health.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年人的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Adults 18 years or older: 7 to 8 hours a day. If you regularly lose sleep or choose to sleep less than needed, the sleep loss adds up. The total sleep lost is called your sleep debt.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-supplements
+
+- 拟展示观点：补剂不能替代训练和饮食；只有少数成分在特定情境下证据较好，实际效果和不良反应存在个体差异。
+- 主题：supplements
+- 适用人群：健康成年训练者
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-ais-group-a-supplements
+- 原始链接：https://www.ausport.gov.au/ais/nutrition/supplements/group_a
+- 摘录来源：project-summary
+- 摘录：Evidence level: Strong scientific evidence for use in specific situations in sport using evidence-based protocols. Use within Supplement Programs: Permitted for use by identified athletes according to best practice protocols.
+- 项目摘要：AIS 只把特定补剂在特定运动情境下列为强证据，并要求按最佳实践使用；这不是面向所有新手的“必买清单”。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-ioc-2018-supplements
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/29540367/
+- 摘录来源：project-summary
+- 摘录：Only a few (including caffeine, creatine, specific buffering agents and nitrate) have good evidence of benefits. Protection of the athlete's health and awareness of the potential for harm must be paramount; expert professional opinion and assistance is strongly advised before an athlete embarks on supplement use.
+- 项目摘要：补剂整体证据不均，只有少数成分在特定情境有较好证据；污染、健康风险和反兴奋剂风险需要先评估。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-issn-2017-creatine
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28615996/
+- 摘录来源：project-summary
+- 摘录：Studies have consistently shown that creatine supplementation increases intramuscular creatine concentrations which may help explain the observed improvements in high intensity exercise performance leading to greater training adaptations.
+- 项目摘要：肌酸是证据较多的运动补剂之一，可在特定高强度训练情境改善表现和适应；它不能替代训练和饮食。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-issn-2021-caffeine
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/33388079/
+- 摘录来源：project-summary
+- 摘录：Supplementation with caffeine has been shown to acutely enhance various aspects of exercise performance in many but not all studies. Inter-individual differences ... as well as adverse effects on sleep or feelings of anxiety following caffeine ingestion may be attributed to genetic variation ... Other factors such as habitual caffeine intake also may play a role.
+- 项目摘要：咖啡因在不少但并非所有研究中改善运动表现；睡眠、焦虑和效果存在明显个体差异。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Evidence level: Strong scientific evidence for use in specific situations in sport using evidence-based protocols. Use within Supplement Programs: Permitted for use by identified athletes according to best practice protocols.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Only a few (including caffeine, creatine, specific buffering agents and nitrate) have good evidence of benefits. Protection of the athlete's health and awareness of the potential for harm must be paramount; expert professional opinion and assistance is strongly advised before an athlete embarks on supplement use.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Studies have consistently shown that creatine supplementation increases intramuscular creatine concentrations which may help explain the observed improvements in high intensity exercise performance leading to greater training adaptations.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：qualifies / Tier B
+- 支持范围：仅用于健康成年训练者的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Supplementation with caffeine has been shown to acutely enhance various aspects of exercise performance in many but not all studies. Inter-individual differences ... as well as adverse effects on sleep or feelings of anxiety following caffeine ingestion may be attributed to genetic variation ... Other factors such as habitual caffeine intake also may play a role.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-training-frequency
+
+- 拟展示观点：健康成年新手可从每周 2–3 次力量训练开始，分散安排并覆盖主要肌群。
+- 主题：training-frequency
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2009-progression-models
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19204579/
+- 摘录来源：project-summary
+- 摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 项目摘要：对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-acsm-2011-exercise-prescription
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/21694556/
+- 摘录来源：project-summary
+- 摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 项目摘要：训练频率、强度和训练量需要按照既往活动、能力、反应和目标逐步调整；对新手不应一次性跃升训练负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-hhs-2018-physical-activity
+- 原始链接：https://health.gov/sites/default/files/2019-09/Physical_Activity_Guidelines_2nd_edition.pdf
+- 摘录来源：project-summary
+- 摘录：Adults should also do muscle-strengthening activities of moderate or greater intensity and that involve all major muscle groups on 2 or more days a week, as these activities provide additional health benefits.
+- 项目摘要：美国成人指南同样建议每周至少两天进行覆盖主要肌群的肌肉强化活动，并强调少量活动优于完全不活动。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-who-2020-physical-activity
+- 原始链接：https://www.who.int/publications/i/item/9789240015128
+- 摘录来源：project-summary
+- 摘录：Adults should also do muscle-strengthening activities at moderate or greater intensity that involve all major muscle groups on 2 or more days a week, as these provide additional health benefits.
+- 项目摘要：对 18–64 岁成年人，WHO 建议每周至少两天进行覆盖主要肌群的中等或更高强度肌肉强化活动；未达到完整建议时，从少量活动开始仍有健康收益。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-who-2024-physical-activity-fact-sheet
+- 原始链接：https://www.who.int/news-room/fact-sheets/detail/physical-activity
+- 摘录来源：project-summary
+- 摘录：Doing some physical activity is better than none; all physical activity counts; all age groups should limit the amount of time being sedentary; and muscle strengthening benefits everyone.
+- 项目摘要：新手不必先达到完整处方才开始；从可完成的小剂量活动起步并逐步增加，比完全不活动更好。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Adults should also do muscle-strengthening activities of moderate or greater intensity and that involve all major muscle groups on 2 or more days a week, as these activities provide additional health benefits.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Adults should also do muscle-strengthening activities at moderate or greater intensity that involve all major muscle groups on 2 or more days a week, as these provide additional health benefits.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Doing some physical activity is better than none; all physical activity counts; all age groups should limit the amount of time being sedentary; and muscle strengthening benefits everyone.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-training-intensity
+
+- 拟展示观点：新手可用约 8–12RM 学习基础力量训练；最大力量更偏向较高负荷，而肌肥大可以来自多种负荷范围。
+- 主题：training-intensity
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2009-progression-models
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19204579/
+- 摘录来源：project-summary
+- 摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 项目摘要：对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-acsm-2011-exercise-prescription
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/21694556/
+- 摘录来源：project-summary
+- 摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 项目摘要：训练频率、强度和训练量需要按照既往活动、能力、反应和目标逐步调整；对新手不应一次性跃升训练负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-schoenfeld-2017-loads
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/28834797/
+- 摘录来源：project-summary
+- 摘录：The findings indicate that maximal strength benefits are obtained from the use of heavy loads while muscle hypertrophy can be equally achieved across a spectrum of loading ranges.
+- 项目摘要：最大力量提升通常更偏向较高负荷；在研究条件下，肌肥大可以通过多种负荷范围实现。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：qualifies / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：On 2-3 d·wk, adults should also perform resistance exercises for each of the major muscle groups. The exercise program should be modified according to an individual's habitual physical activity, physical function, health status, exercise responses, and stated goals. Gradual progression of exercise intensity and volume may reduce the risks of exercise.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The findings indicate that maximal strength benefits are obtained from the use of heavy loads while muscle hypertrophy can be equally achieved across a spectrum of loading ranges.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-training-volume
+
+- 拟展示观点：肌肥大与周训练量总体呈剂量反应；新手应结合动作质量、训练表现和恢复情况逐步调整周训练量。
+- 主题：training-volume
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-acsm-2009-progression-models
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19204579/
+- 摘录来源：project-summary
+- 摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 项目摘要：对健康成年新手，这份 ACSM 立场文件支持以 8–12RM、每周 2–3 天作为可用起点，并在目标次数上限能够多完成 1–2 次后小幅增加负荷。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-schoenfeld-2017-training-volume
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/27433992/
+- 摘录来源：project-summary
+- 摘录：The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.
+- 项目摘要：汇总研究显示每周阻力训练量与肌肥大总体呈剂量反应，但这不等于所有新手都应直接使用高训练量；应从可恢复的量起步。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier A
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：The findings indicate a graded dose-response relationship whereby increases in RT volume produce greater gains in muscle hypertrophy.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+
+## claim-warm-up
+
+- 拟展示观点：与随后训练任务相关的主动热身通常能提高准备程度并改善随后表现。
+- 主题：warm-up
+- 适用人群：健康成年力量训练新手
+- 风险：ordinary
+- 当前发布状态：candidate
+
+### 原始链接与摘录来源
+
+- 内容 ID：content-authority-fradkin-2010-warm-up
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/19996770/
+- 摘录来源：project-summary
+- 摘录：Warm-up was shown to improve performance in 79% of the criterions examined. Performance improvements can be demonstrated after completion of adequate warm-up activities, and there is little evidence to suggest that warming-up is detrimental to sports participants.
+- 项目摘要：适当热身通常有助于随后表现，但具体内容和剂量需要与训练任务匹配。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+- 内容 ID：content-authority-mcgowan-2015-warm-up
+- 原始链接：https://pubmed.ncbi.nlm.nih.gov/26400696/
+- 摘录来源：project-summary
+- 摘录：Active warm-up induces greater metabolic changes, leading to increased preparedness for a subsequent exercise task. This review ... provides recommendations for warm-up strategy design for specific individual and team sports.
+- 项目摘要：主动热身可提高随后任务的准备程度，设计应考虑训练项目、环境和个人，而不是套用固定动作清单。
+- 广告/风险/身份警告：无自动警告，仍需人工复核
+
+### 证据关系
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Warm-up was shown to improve performance in 79% of the criterions examined. Performance improvements can be demonstrated after completion of adequate warm-up activities, and there is little evidence to suggest that warming-up is detrimental to sports participants.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+- 关系：supports / Tier B
+- 支持范围：仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。
+- 最小证据摘录：Active warm-up induces greater metabolic changes, leading to increased preparedness for a subsequent exercise task. This review ... provides recommendations for warm-up strategy design for specific individual and team sports.
+- 审核备注：已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。
+
+### 审核动作清单
+
+- [ ] 对照原始页面或原作品
+- [ ] 核实标题、身份、日期与适用范围
+- [ ] 核实广告、利益冲突与高风险边界
+- [ ] 核实 Tier A/B 支持、限定或冲突关系
+- [ ] 选择 approve / restrict / reject / correct / retire
+

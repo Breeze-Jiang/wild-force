@@ -648,9 +648,9 @@ git commit -m "feat: add deterministic knowledge retrieval"
 
 **Interfaces:**
 - `knowledge:import -- --input <json> --repository-root <path>`：解析严格候选包，写入前验证，绝不发布。
-- `knowledge:validate -- --candidate|--published`：输出 JSON 计数和排序错误，错误时退出 `1`；`--published` 从已纳入快照指纹的 `manifest.validationSummary` 复核发布前候选数量与发布数量，不把已从运行时快照剔除的候选作品误判为缺失。
-- `knowledge:review -- --output <md>`：输出原链接、摘录来源、观点、证据、广告/风险/身份警告和审核动作清单。
-- `knowledge:publish -- --version YYYY-MM-DD.N`：正式阈值通过才切换活动指针。
+- `knowledge:validate --candidate|--published`：输出 JSON 计数和排序错误，错误时退出 `1`；`--published` 从已纳入快照指纹的 `manifest.validationSummary` 复核发布前候选数量与发布数量，不把已从运行时快照剔除的候选作品误判为缺失。
+- `knowledge:review --output <md>`：输出原链接、摘录来源、观点、证据、广告/风险/身份警告和审核动作清单。
+- `knowledge:publish --version YYYY-MM-DD.N`：正式阈值通过才切换活动指针。
 - `knowledge:availability -- --input <json>`：仅访问明确输入 URL；30 秒超时；`401/403/429` 或页面出现 `验证码/登录后继续/captcha` 时记录 `access-blocked` 并停止该 URL，不重试。
 - `knowledge:creator-deficit`：输出每位创作者 `candidateLinksRequired` 与 `publishedWorksRequired`。
 
@@ -799,7 +799,7 @@ git commit -m "feat: add curated knowledge search page"
 
 - [ ] **Step 3: 运行机械计数**
 
-Run: `corepack pnpm knowledge:validate -- --candidate`
+Run: `corepack pnpm knowledge:validate --candidate`
 
 Expected: JSON 中 `authoritativeSourceCount >= 25`、固定 13 个主题全部出现；若不足则命令退出 `1` 并列出准确缺口，不能继续声称权威语料已填满。
 
@@ -819,6 +819,10 @@ git commit -m "content: add reviewed authoritative fitness sources"
 ### Task 10: 建立两名抖音创作者的受控导入与缺口报告
 
 **Files:**
+- Modify: `packages/contracts/src/knowledge.ts`
+- Modify: `packages/contracts/src/knowledge.test.ts`
+- Modify: `scripts/knowledge-creator-deficit.mjs`
+- Modify: `tests/integration/knowledge-cli.test.ts`
 - Create/Modify: `content/knowledge/candidates/creator-bundle.json`
 - Create: `content/knowledge/candidates/creator-share-links.json`
 - Create: `docs/qa/2026-08-06-douyin-creator-deficit.md`
@@ -827,11 +831,11 @@ git commit -m "content: add reviewed authoritative fitness sources"
 - 初始创作者固定为谭成义 / `nishitiantan` 与凯圣王 / `68028191395`，初始状态 `candidate`。
 - `creator-share-links.json` 每条只含 `creatorId`、`publicShareUrl`、`providedAt`、`providedBy`，未知字段拒绝；没有用户提供的公开分享链接时数组为空。
 
-- [ ] **Step 1: 录入候选账号但不伪造 canonical profile**
+- [x] **Step 1: 录入候选账号但不伪造 canonical profile**
 
 两个 CreatorRecord 只保存截图已证明的 displayed name/id，canonical URL、profile fingerprint、身份背景和 admitted 状态必须等公开页面或用户分享链接可核验后再写。
 
-- [ ] **Step 2: 运行当前缺口报告**
+- [x] **Step 2: 运行当前缺口报告**
 
 Run: `corepack pnpm knowledge:deficit`
 
@@ -843,7 +847,7 @@ Expected: 在尚无作品链接时，两名创作者各输出 `candidateLinksReq
 
 - [ ] **Step 4: 重跑缺口和发布前校验**
 
-Run: `corepack pnpm knowledge:deficit && corepack pnpm knowledge:validate -- --candidate`
+Run: `corepack pnpm knowledge:deficit && corepack pnpm knowledge:validate --candidate`
 
 Expected: 只有两人各达到 20 个候选且 10 个审核通过作品时两条命令才退出 `0`；否则精确报告差值且保持 No-Go。
 
@@ -868,19 +872,19 @@ git commit -m "content: record controlled douyin creator intake"
 
 - [ ] **Step 1: 生成审核报告并人工确认**
 
-Run: `corepack pnpm knowledge:review -- --output docs/qa/2026-08-06-knowledge-retrieval-audit.md`
+Run: `corepack pnpm knowledge:review --output docs/qa/2026-08-06-knowledge-retrieval-audit.md`
 
 Expected: 报告逐 claim 显示来源、支持/限定/冲突、适用范围、creator/广告/风险警告和 proposed summary。
 
 - [ ] **Step 2: 发布新版本**
 
-Run: `corepack pnpm knowledge:publish -- --version 2026-08-06.1`
+Run: `corepack pnpm knowledge:publish --version 2026-08-06.1`
 
 Expected: 校验通过时生成不可变版本并原子更新 `active.json`；任何缺口时退出 `1`，旧活动指针不变。若实际完成日不同，版本使用实际日期和递增序号，但不得覆盖既有目录。
 
 - [ ] **Step 3: 验证活动快照和代表性查询**
 
-Run: `corepack pnpm knowledge:validate -- --published`
+Run: `corepack pnpm knowledge:validate --published`
 
 Expected: 全部阈值和指纹通过。
 
