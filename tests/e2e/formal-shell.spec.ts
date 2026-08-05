@@ -186,3 +186,81 @@ test('contains and restores focus for the mobile conversation drawer', async ({
   await page.keyboard.press('Escape');
   await expect(trigger).toBeFocused();
 });
+
+test('keeps one portal wolf scene and unloads it before chat', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await expect(page.locator('[data-wolf-state]')).toHaveCount(1);
+  const wolfCanvas = page.locator('[data-wolf-canvas]');
+  await expect(wolfCanvas).toHaveCount(1);
+  const canvasHandle = await wolfCanvas.elementHandle();
+  const viewport = page.viewportSize();
+  const desktop = Boolean(viewport && viewport.width > 760);
+  const hasWebGl = desktop
+    ? ((await canvasHandle?.evaluate((canvas: HTMLCanvasElement) =>
+        Boolean(canvas.getContext('webgl')),
+      )) ?? false)
+    : false;
+  if (!desktop) {
+    await expect(wolfCanvas).toBeHidden();
+  }
+  if (hasWebGl) {
+    await expect(page.locator('[data-wolf-state]')).toHaveAttribute(
+      'data-wolf-state',
+      'active',
+    );
+  }
+  await page.getByRole('button', { name: 'OPEN' }).click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.locator('[data-wolf-state]')).toHaveCount(1);
+  await page.getByRole('button', { name: '游客体验' }).click();
+  await expect(page).toHaveURL('/chat?identity=guest');
+  await expect(
+    page.locator('[data-wolf-state], [data-wolf-canvas]'),
+  ).toHaveCount(0);
+  if (hasWebGl && canvasHandle) {
+    expect(
+      await canvasHandle.evaluate(
+        (canvas: HTMLCanvasElement) =>
+          canvas.getContext('webgl')?.isContextLost() ?? false,
+      ),
+    ).toBe(true);
+  }
+});
+
+test('uses the static wolf under reduced motion without blocking navigation', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  await expect(page.locator('[data-wolf-state]')).toHaveAttribute(
+    'data-wolf-state',
+    'static',
+  );
+  await page.getByRole('button', { name: 'OPEN' }).click();
+  await expect(page).toHaveURL('/login');
+});
+
+test('falls back to the static wolf when WebGL is unavailable', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = new Proxy(original, {
+      apply(target, thisArg, args) {
+        if (args[0] === 'webgl' || args[0] === 'experimental-webgl') {
+          return null;
+        }
+        return Reflect.apply(target, thisArg, args);
+      },
+    });
+  });
+  await page.goto('/');
+  await expect(page.locator('[data-wolf-state]')).toHaveAttribute(
+    'data-wolf-state',
+    'static',
+  );
+  await page.getByRole('button', { name: 'OPEN' }).click();
+  await expect(page).toHaveURL('/login');
+});

@@ -169,6 +169,27 @@
   object-fit: cover;
 }
 
+.wolfPicture,
+.wolfCanvas {
+  transition: opacity 420ms ease;
+}
+
+.wolfCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.wolfStage[data-wolf-state='active'] .wolfCanvas {
+  opacity: 1;
+}
+
+.wolfStage[data-wolf-state='active'] .wolfPicture {
+  opacity: 0;
+}
+
 .stageLabel,
 .wolfStage figcaption {
   position: absolute;
@@ -218,6 +239,10 @@
     inset: 0;
   }
 
+  .wolfCanvas {
+    display: none;
+  }
+
   .landing {
     grid-column: 1;
     padding: 28px 20px;
@@ -251,5 +276,9 @@
 @media (prefers-reduced-motion: reduce) {
   .openButton {
     transition: none;
+  }
+
+  .wolfCanvas {
+    display: none;
   }
 }
