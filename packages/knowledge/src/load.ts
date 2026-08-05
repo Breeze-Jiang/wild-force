@@ -11,6 +11,7 @@ import type {
   KnowledgeSnapshot,
   ReviewRecord,
 } from '@wild-force/contracts/knowledge';
+import { computeSnapshotFingerprint } from './fingerprint';
 
 export type KnowledgeLoadErrorCode =
   | 'KNOWLEDGE_NOT_PUBLISHED'
@@ -111,6 +112,12 @@ export async function loadActiveSnapshot(
     );
     if (snapshot.manifest.version !== pointer.version) {
       throw new Error('Active pointer and snapshot manifest differ.');
+    }
+    if (
+      snapshot.manifest.snapshotFingerprint !==
+      computeSnapshotFingerprint(snapshot)
+    ) {
+      throw new Error('Active snapshot content fingerprint does not match.');
     }
     return snapshot;
   } catch (error) {

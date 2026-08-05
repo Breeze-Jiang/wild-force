@@ -1,7 +1,9 @@
 import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { knowledgeSnapshotSchema } from '@wild-force/contracts/knowledge';
 import { afterEach, describe, expect, it } from 'vitest';
+import { computeSnapshotFingerprint } from './fingerprint';
 import {
   KnowledgeLoadError,
   loadActiveSnapshot,
@@ -11,7 +13,7 @@ import {
 import { resolveKnowledgePaths } from './paths';
 
 const timestamp = '2026-08-06T00:00:00.000+00:00';
-const hash = `sha256:${'a'.repeat(64)}`;
+const zeroFingerprint = `sha256:${'0'.repeat(64)}`;
 const temporaryRoots: string[] = [];
 
 async function temporaryRoot() {
@@ -20,7 +22,7 @@ async function temporaryRoot() {
   return root;
 }
 
-const emptySnapshot = {
+const emptySnapshotDraft = knowledgeSnapshotSchema.parse({
   schemaVersion: '1',
   creators: [],
   sources: [],
@@ -44,9 +46,16 @@ const emptySnapshot = {
       reviews: [],
     },
     contentFingerprints: {},
-    snapshotFingerprint: hash,
+    snapshotFingerprint: zeroFingerprint,
   },
-} as const;
+});
+const emptySnapshot = knowledgeSnapshotSchema.parse({
+  ...emptySnapshotDraft,
+  manifest: {
+    ...emptySnapshotDraft.manifest,
+    snapshotFingerprint: computeSnapshotFingerprint(emptySnapshotDraft),
+  },
+});
 
 afterEach(async () => {
   await Promise.all(
@@ -147,6 +156,32 @@ describe('strict knowledge loading', () => {
     await expect(loadActiveSnapshot(publishedRoot)).resolves.toEqual(
       emptySnapshot,
     );
+  });
+
+  it('rejects a schema-valid snapshot whose content fingerprint was not recomputed', async () => {
+    const publishedRoot = await temporaryRoot();
+    const versionRoot = path.join(publishedRoot, '2026-08-06.1');
+    await mkdir(versionRoot, { recursive: true });
+    await writeFile(
+      path.join(publishedRoot, 'active.json'),
+      JSON.stringify({ version: '2026-08-06.1' }),
+      'utf8',
+    );
+    await writeFile(
+      path.join(versionRoot, 'snapshot.json'),
+      JSON.stringify({
+        ...emptySnapshot,
+        manifest: {
+          ...emptySnapshot.manifest,
+          createdAt: '2026-08-06T01:00:00.000+00:00',
+        },
+      }),
+      'utf8',
+    );
+
+    await expect(loadActiveSnapshot(publishedRoot)).rejects.toMatchObject({
+      code: 'KNOWLEDGE_SNAPSHOT_INVALID',
+    });
   });
 
   it('strictly parses candidate bundles and append-only review lines', async () => {
