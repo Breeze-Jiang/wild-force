@@ -106,7 +106,11 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
     await page.goto(`/chat?identity=${identity}`);
     await page.getByRole('button', { name: /深蹲时膝盖/ }).click();
     await page.getByRole('button', { name: '发送' }).click();
-    await expect(page.getByText('问答服务将在下一切片接入')).toBeVisible();
+    await expect(
+      page.getByText(
+        '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
+      ),
+    ).toBeVisible();
     await expectNoPersistence(page);
   }
 
@@ -207,7 +211,11 @@ test('normalizes identity and keeps the welcome composer honest', async ({
     '深蹲时膝盖到底能不能超过脚尖？',
   );
   await page.getByRole('button', { name: '发送' }).click();
-  await expect(page.getByText('问答服务将在下一切片接入')).toBeVisible();
+  await expect(
+    page.getByText(
+      '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
+    ),
+  ).toBeVisible();
   await expect(page.locator('[data-answer]')).toHaveCount(0);
 
   await page.getByLabel('向阿野提问').fill('');
@@ -234,6 +242,33 @@ test('streams, stops and retries one supported question', async ({
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
   await expect(page.locator('[data-user-question]')).toHaveCount(1);
   await expect(page.locator('[data-answer-block]')).toHaveCount(3);
+});
+
+test('keeps unsupported input on welcome and renders the supported answer as a reading column', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+
+  await page.getByLabel('向阿野提问').fill('我想问另一个问题');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(
+    page.getByText(
+      '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
+    ),
+  ).toBeVisible();
+  await expect(page.locator('[data-user-question], [data-answer]')).toHaveCount(
+    0,
+  );
+
+  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('QUESTION / 01')).toBeVisible();
+  await expect(page.getByText('AYE / DEMO RESPONSE')).toBeVisible();
+  await expect(
+    page.getByText('静态演示依据 · 尚未接入知识库'),
+  ).toBeVisible();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
 });
 
 test('shows only clearly labeled demonstration history for account mode', async ({

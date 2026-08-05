@@ -213,6 +213,142 @@
   font-weight: 500;
 }
 
+.transcript {
+  width: min(100% - 48px, 840px);
+  min-height: 0;
+  margin: 0 auto;
+  padding: 48px 0 96px;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+
+.question {
+  padding-bottom: 32px;
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.question p,
+.answerHeader p {
+  margin: 0;
+  color: var(--energy);
+  font: 700 10px/1 var(--font-brand);
+  letter-spacing: 0.18em;
+}
+
+.question h1 {
+  max-width: 720px;
+  margin: 14px 0 0;
+  font-size: clamp(28px, 3vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+}
+
+.answer {
+  padding-top: 32px;
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.answerHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.answerHeader span {
+  color: var(--wolf-brown);
+  font: 700 10px/1.4 var(--font-brand);
+  letter-spacing: 0.08em;
+}
+
+.progress {
+  height: 2px;
+  display: block;
+  margin-bottom: 28px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.progress::after {
+  width: 28%;
+  height: 100%;
+  display: block;
+  background: var(--energy);
+  content: '';
+  animation: verify-progress 1100ms ease-in-out infinite alternate;
+}
+
+@keyframes verify-progress {
+  to {
+    transform: translateX(255%);
+  }
+}
+
+.answerBlock {
+  padding: 4px 0 28px;
+  border-bottom: 1px solid var(--line);
+}
+
+.answerBlock + .answerBlock {
+  padding-top: 28px;
+}
+
+.answerBlock h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+.answerBlock p,
+.answerBlock ul {
+  max-width: 720px;
+  margin: 0 0 16px;
+}
+
+.answerBlock li + li {
+  margin-top: 8px;
+}
+
+.answerLead {
+  font-size: clamp(20px, 2vw, 24px);
+  line-height: 1.55;
+  letter-spacing: -0.02em;
+}
+
+.boundary {
+  margin-top: 24px;
+  padding: 18px 0 0 18px;
+  border-left: 1px solid var(--danger);
+}
+
+.boundary b {
+  color: var(--danger);
+  font: 700 11px/1 var(--font-brand);
+  letter-spacing: 0.1em;
+}
+
+.boundary p {
+  margin: 10px 0 0;
+}
+
+.partialState {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line-strong);
+}
+
+.partialState p {
+  color: var(--wolf-brown);
+}
+
+.partialState button {
+  padding: 9px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+}
+
 .composer {
   width: min(100% - 48px, 960px);
   display: grid;
@@ -333,6 +469,15 @@
     font-size: clamp(36px, 11vw, 52px);
   }
 
+  .transcript {
+    width: calc(100% - 36px);
+    padding: 32px 0 72px;
+  }
+
+  .answerHeader {
+    display: grid;
+  }
+
   .prompts {
     grid-template-columns: 1fr;
   }
@@ -350,5 +495,10 @@
 @media (prefers-reduced-motion: reduce) {
   .sidebar {
     transition: none;
+  }
+
+  .progress::after {
+    width: 100%;
+    animation: none;
   }
 }
