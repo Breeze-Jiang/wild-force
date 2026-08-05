@@ -4,8 +4,11 @@ import { getRuntimeConfig } from '../lib/runtime-config';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Wild Force Engineering Foundation',
-  description: '野性力量正式工程地基验证页',
+  title: {
+    default: '野性力量 · 阿野',
+    template: '%s · 野性力量',
+  },
+  description: '野性力量健身知识 Agent 本地演示',
 };
 
 export default function RootLayout({

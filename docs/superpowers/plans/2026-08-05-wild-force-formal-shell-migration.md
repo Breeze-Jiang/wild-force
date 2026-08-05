@@ -344,7 +344,7 @@ Delete `tests/e2e/foundation.spec.ts` in the same change so the old diagnostic h
 Run:
 
 ```powershell
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium
 ```
 
 Expected: the first test fails because the current `/` route still shows `工程地基已就绪`; the health test passes.
@@ -484,7 +484,6 @@ export function BrandLanding() {
 Create the static version of `apps/web/src/features/formal-shell/wolf-stage.tsx`:
 
 ```tsx
-/* eslint-disable @next/next/no-img-element -- picture selects fixed approved desktop/mobile assets */
 import styles from './portal-shell.module.css';
 
 export function WolfStage() {
@@ -589,7 +588,7 @@ Run:
 ```powershell
 corepack pnpm typecheck
 corepack pnpm build
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium
 node scripts/verify-foundation-structure.mjs
 ```
 
@@ -679,7 +678,7 @@ test('supports phone/password, whitelist failure, contact and guest routes', asy
 Run:
 
 ```powershell
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="validates local login|supports phone"
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="validates local login|supports phone"
 ```
 
 Expected: exit non-zero because the login route still contains only static placeholder copy.
@@ -897,7 +896,7 @@ Run:
 ```powershell
 corepack pnpm typecheck
 corepack pnpm lint
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="login|phone"
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="login|phone"
 ```
 
 Expected: all commands exit `0`; invalid input focuses the first failed field, both credential modes work locally, whitelist registration is explicit, dialog focus returns, and guest/account URLs are exact.
@@ -961,7 +960,7 @@ test('shows only clearly labeled demonstration history for account mode', async 
 Run:
 
 ```powershell
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="identity|demonstration history"
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="identity|demonstration history"
 ```
 
 Expected: exit non-zero because `/chat` does not exist.
@@ -1230,7 +1229,7 @@ Run:
 ```powershell
 corepack pnpm typecheck
 corepack pnpm lint
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="identity|demonstration history"
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="identity|demonstration history"
 ```
 
 Expected: all commands exit `0`; invalid identity is guest, account history is visibly a demonstration, recommendation only fills, empty/non-empty submission semantics are exact, and no answer node exists.
@@ -1479,7 +1478,6 @@ Replace `apps/web/src/features/formal-shell/wolf-stage.tsx` with a Client Compon
 ```tsx
 'use client';
 
-/* eslint-disable @next/next/no-img-element -- picture selects fixed approved desktop/mobile assets */
 import { useEffect, useRef, useState } from 'react';
 import { createWolfRenderer, selectWolfMode } from './wolf-renderer';
 import type { WolfRendererState } from './wolf-renderer';
@@ -1597,7 +1595,7 @@ Run:
 corepack pnpm test:integration -- tests/integration/wolf-policy.test.ts
 corepack pnpm typecheck
 corepack pnpm lint
-corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="wolf"
+corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-chromium --grep="wolf"
 ```
 
 Expected: all commands exit `0`; policy tests report 4 passing cases; portal has one scene; chat has none; reduced motion remains navigable.
