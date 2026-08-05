@@ -5,6 +5,12 @@ const isoTimestampSchema = z.iso.datetime({ offset: true });
 const fingerprintSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const nonEmptyTextSchema = z.string().trim().min(1);
 const nonEmptyTextsSchema = z.array(nonEmptyTextSchema);
+const uniqueAuditWorkIdsSchema = z
+  .array(idSchema)
+  .min(10)
+  .refine((ids) => new Set(ids).size === ids.length, {
+    message: 'sample audit work ids must be unique',
+  });
 
 const creatorBaseShape = {
   id: idSchema,
@@ -25,7 +31,7 @@ const reviewedCreatorShape = {
   professionalReferences: z.array(z.url()).min(1),
   reviewedTopicScopes: nonEmptyTextsSchema.min(1),
   commercialSeparation: z.literal('clear'),
-  sampleAuditWorkIds: z.array(idSchema).min(10),
+  sampleAuditWorkIds: uniqueAuditWorkIdsSchema,
   reviewer: nonEmptyTextSchema,
   reviewedAt: isoTimestampSchema,
   nextReviewAt: isoTimestampSchema,
@@ -446,6 +452,14 @@ export const knowledgeSnapshotSchema = publishedKnowledgeBundleSchema
       actionDemos: snapshot.actionDemos.map(({ id }) => id),
       reviews: snapshot.reviews.map(({ id }) => id),
     };
+    const allRecordIds = Object.values(expectedRecordIds).flat();
+    if (new Set(allRecordIds).size !== allRecordIds.length) {
+      context.addIssue({
+        code: 'custom',
+        message: 'published snapshot record ids must be globally unique',
+        path: ['manifest', 'recordIds'],
+      });
+    }
 
     for (const key of Object.keys(expectedRecordIds) as Array<
       keyof typeof expectedRecordIds

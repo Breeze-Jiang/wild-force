@@ -232,6 +232,15 @@ describe('knowledge stored-object contracts', () => {
     expect(
       creatorRecordSchema.safeParse({
         ...admittedCreator,
+        sampleAuditWorkIds: Array.from(
+          { length: 10 },
+          () => 'content-douyin-tanchengyi-sample-1',
+        ),
+      }).success,
+    ).toBe(false);
+    expect(
+      creatorRecordSchema.safeParse({
+        ...admittedCreator,
         commercialSeparation: 'ambiguous',
       }).success,
     ).toBe(false);
@@ -361,6 +370,19 @@ describe('knowledge snapshot contract', () => {
   });
 
   it('requires manifest ids and content fingerprints to match records', () => {
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        sources: [source, source],
+        manifest: {
+          ...snapshot.manifest,
+          recordIds: {
+            ...snapshot.manifest.recordIds,
+            sources: [source.id, source.id],
+          },
+        },
+      }).success,
+    ).toBe(false);
     expect(
       knowledgeSnapshotSchema.safeParse({
         ...snapshot,
