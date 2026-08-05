@@ -47,6 +47,7 @@ export type KnowledgeValidationErrorCode =
   | 'DUPLICATE_ID'
   | 'DANGLING_REFERENCE'
   | 'EVIDENCE_TIER_MISMATCH'
+  | 'DUPLICATE_SOURCE_IDENTITY'
   | 'UNPUBLISHED_RECORD'
   | 'CREATOR_NOT_ADMITTED'
   | 'CREATOR_EVIDENCE_MISSING'
@@ -60,7 +61,10 @@ export type KnowledgeValidationErrorCode =
   | 'MEDICAL_CONTENT_FORBIDDEN'
   | 'COMMERCIAL_CONTENT_FORBIDDEN'
   | 'UNAVAILABLE_CONTENT_FORBIDDEN'
-  | 'REVIEW_MISSING';
+  | 'REVIEW_MISSING'
+  | 'REVIEW_ORDER_AMBIGUOUS'
+  | 'INVALID_REVIEW_ACTOR'
+  | 'ACTION_DEMO_MISMATCH';
 
 export type KnowledgeValidationError = {
   code: KnowledgeValidationErrorCode;
@@ -95,6 +99,18 @@ function sortErrors(errors: KnowledgeValidationError[]) {
       left.code.localeCompare(right.code) ||
       left.recordId.localeCompare(right.recordId) ||
       left.message.localeCompare(right.message),
+  );
+}
+
+function isAutomatedReviewActor(actor: string) {
+  const normalized = actor.trim().toLowerCase();
+  const tokens = normalized.split(/[^a-z0-9]+/).filter(Boolean);
+  return (
+    normalized.length === 0 ||
+    /人工智能|模型|智能体/.test(normalized) ||
+    tokens.some((token) =>
+      /^(?:ai|aiagent|aibot|agent|automatic|automated|automation|automator|bot|gpt\d*|llm|machine|model|synthetic)$/.test(token),
+    )
   );
 }
 
@@ -222,6 +238,15 @@ export function validateCandidateBundle(
   }
 
   for (const review of bundle.reviews) {
+    if (isAutomatedReviewActor(review.actor)) {
+      errors.push(
+        error(
+          'INVALID_REVIEW_ACTOR',
+          review.id,
+          'Automated systems cannot be recorded as the human reviewer.',
+        ),
+      );
+    }
     for (const affectedId of review.affectedIds) {
       if (!allIds.has(affectedId)) {
         errors.push(
@@ -295,11 +320,64 @@ export function validatePublicationBundle(
     ({ reviewState }) => reviewState === 'admitted',
   );
   const admittedSourceIds = new Set(admittedSources.map(({ id }) => id));
-  const approvedReviewIds = new Set(
-    bundle.reviews
-      .filter(({ action }) => action === 'approve' || action === 'restrict')
-      .flatMap(({ affectedIds }) => affectedIds),
-  );
+  const latestReviewById = new Map<
+    string,
+    CandidateBundle['reviews'][number]
+  >();
+  const reviewIdByRecordAndTime = new Map<string, string>();
+  const ambiguousReviewIds = new Set<string>();
+  for (const review of bundle.reviews) {
+    for (const affectedId of review.affectedIds) {
+      const recordAndTime = `${affectedId}\u0000${review.occurredAt}`;
+      const existingReviewId = reviewIdByRecordAndTime.get(recordAndTime);
+      if (existingReviewId && existingReviewId !== review.id) {
+        ambiguousReviewIds.add(affectedId);
+      } else {
+        reviewIdByRecordAndTime.set(recordAndTime, review.id);
+      }
+      const current = latestReviewById.get(affectedId);
+      if (!current || current.occurredAt < review.occurredAt) {
+        latestReviewById.set(affectedId, review);
+      }
+    }
+  }
+  for (const recordId of ambiguousReviewIds) {
+    errors.push(
+      error(
+        'REVIEW_ORDER_AMBIGUOUS',
+        recordId,
+        'Multiple review actions share the same timestamp, so the latest human decision is ambiguous.',
+      ),
+    );
+  }
+  const publicationReviewAllows = (recordId: string) => {
+    const review = latestReviewById.get(recordId);
+    return (
+      !ambiguousReviewIds.has(recordId) &&
+      review !== undefined &&
+      !isAutomatedReviewActor(review.actor) &&
+      (review.action === 'approve' || review.action === 'restrict')
+    );
+  };
+
+  const uniqueSourceUrls = new Set<string>();
+  const uniqueSourceFingerprints = new Set<string>();
+  for (const source of admittedSources) {
+    if (
+      uniqueSourceUrls.has(source.originalUrl) ||
+      uniqueSourceFingerprints.has(source.contentFingerprint)
+    ) {
+      errors.push(
+        error(
+          'DUPLICATE_SOURCE_IDENTITY',
+          source.id,
+          'Admitted sources must have unique original URLs and content fingerprints.',
+        ),
+      );
+    }
+    uniqueSourceUrls.add(source.originalUrl);
+    uniqueSourceFingerprints.add(source.contentFingerprint);
+  }
 
   const creatorCandidateCounts: Record<string, number> = {};
   const creatorPublishedCounts: Record<string, number> = {};
@@ -310,6 +388,8 @@ export function validatePublicationBundle(
         item.origin.kind === 'creator' &&
         item.origin.creatorId === creatorId &&
         item.availability === 'available' &&
+        item.commercialContent === false &&
+        item.risk === 'ordinary' &&
         !['rejected', 'retired'].includes(item.reviewState),
     );
     creatorCandidateCounts[creatorId] = works.length;
@@ -406,7 +486,9 @@ export function validatePublicationBundle(
     }
   }
 
+  const validClaimIds = new Set<string>();
   for (const claim of claims) {
+    let claimCanCoverTopic = publicationReviewAllows(claim.id);
     if (claim.risk === 'medical-high-risk') {
       errors.push(
         error(
@@ -415,6 +497,7 @@ export function validatePublicationBundle(
           'Medical high-risk claims cannot publish in this slice.',
         ),
       );
+      claimCanCoverTopic = false;
     }
     const claimRelations = bundle.evidenceRelations.filter(
       ({ claimId }) => claimId === claim.id,
@@ -428,6 +511,7 @@ export function validatePublicationBundle(
             `Published claim ${claim.id} references unpublished content.`,
           ),
         );
+        claimCanCoverTopic = false;
       }
     }
 
@@ -436,16 +520,43 @@ export function validatePublicationBundle(
       claimRelations,
       contentById,
       admittedSourceIds,
+    ).filter((relation) => {
+      const content = contentById.get(relation.contentItemId);
+      if (content?.origin.kind !== 'source') return false;
+      return (
+        content.availability === 'available' &&
+        content.commercialContent === false &&
+        content.risk === 'ordinary' &&
+        publicationReviewAllows(relation.id) &&
+        publicationReviewAllows(content.id) &&
+        publicationReviewAllows(content.origin.sourceId)
+      );
+    });
+    const authoritySources = authorityRelations.flatMap((relation) => {
+      const content = contentById.get(relation.contentItemId);
+      if (content?.origin.kind !== 'source') return [];
+      const source = sourcesById.get(content.origin.sourceId);
+      return source ? [source] : [];
+    });
+    const independentSourceIds = new Set(authoritySources.map(({ id }) => id));
+    const independentSourceUrls = new Set(
+      authoritySources.map(({ originalUrl }) => originalUrl),
     );
-    const independentSourceIds = new Set(
-      authorityRelations.flatMap((relation) => {
-        const content = contentById.get(relation.contentItemId);
-        return content?.origin.kind === 'source' ? [content.origin.sourceId] : [];
-      }),
+    const independentSourceFingerprints = new Set(
+      authoritySources.map(({ contentFingerprint }) => contentFingerprint),
     );
+    const independentSourceCount = Math.min(
+      independentSourceIds.size,
+      independentSourceUrls.size,
+      independentSourceFingerprints.size,
+    );
+    const rationaleReview = latestReviewById.get(claim.id);
     const singleSourceAllowed =
-      independentSourceIds.size === 1 &&
+      independentSourceCount === 1 &&
       claim.singleSourceRationale !== undefined &&
+      rationaleReview !== undefined &&
+      publicationReviewAllows(claim.id) &&
+      rationaleReview.reason.includes(claim.singleSourceRationale) &&
       [...independentSourceIds].some((sourceId) => {
         const source = sourcesById.get(sourceId);
         return source?.kind === 'guideline' || source?.kind === 'position-stand';
@@ -454,7 +565,7 @@ export function validatePublicationBundle(
       const content = contentById.get(relation.contentItemId);
       return content?.origin.kind === 'creator';
     });
-    if (independentSourceIds.size < 2 && !singleSourceAllowed) {
+    if (independentSourceCount < 2 && !singleSourceAllowed) {
       errors.push(
         error(
           hasCreatorRelation
@@ -464,6 +575,10 @@ export function validatePublicationBundle(
           'Published claim lacks two independent Tier A/B sources or an approved single-guideline rationale.',
         ),
       );
+      claimCanCoverTopic = false;
+    }
+    if (claimCanCoverTopic) {
+      validClaimIds.add(claim.id);
     }
   }
 
@@ -492,17 +607,19 @@ export function validatePublicationBundle(
     }
   }
 
+  const validPublishedDemoIds = new Set<string>();
   for (const demo of bundle.actionDemos.filter(
     ({ publicationState }) => publicationState === 'published',
   )) {
     const work = contentById.get(demo.creatorWorkId);
     const creator = creatorsById.get(demo.creatorId);
-    if (
-      work?.reviewState !== 'published' ||
+    const hasInvalidWorkReference =
+      work === undefined ||
+      work.reviewState !== 'published' ||
       work.origin.kind !== 'creator' ||
       work.origin.creatorId !== demo.creatorId ||
-      !creatorIsPublished(creator)
-    ) {
+      !creatorIsPublished(creator);
+    if (hasInvalidWorkReference) {
       errors.push(
         error(
           'UNPUBLISHED_RECORD',
@@ -511,9 +628,52 @@ export function validatePublicationBundle(
         ),
       );
     }
+    const matchingClaimExists = claims.some(
+      (claim) =>
+        validClaimIds.has(claim.id) &&
+        claim.relatedMovementIds.includes(demo.movementId) &&
+        bundle.evidenceRelations.some(
+          (relation) =>
+            relation.claimId === claim.id &&
+            relation.contentItemId === demo.creatorWorkId &&
+            relation.relation === 'demonstrates' &&
+            relation.evidenceTier === 'C' &&
+            publicationReviewAllows(relation.id),
+        ),
+    );
+    const demoMatchesWork =
+      work === undefined ||
+      work.originalUrl !== demo.originalUrl ||
+      work.availability !== demo.availability ||
+      work.availability !== 'available' ||
+      work.commercialContent ||
+      work.risk !== 'ordinary' ||
+      !matchingClaimExists;
+    if (demoMatchesWork) {
+      errors.push(
+        error(
+          'ACTION_DEMO_MISMATCH',
+          demo.id,
+          'Action demo must match the reviewed work URL, availability and movement claim.',
+        ),
+      );
+    }
+    if (
+      !hasInvalidWorkReference &&
+      !demoMatchesWork &&
+      publicationReviewAllows(demo.id) &&
+      publicationReviewAllows(demo.creatorWorkId) &&
+      publicationReviewAllows(demo.creatorId)
+    ) {
+      validPublishedDemoIds.add(demo.id);
+    }
   }
 
-  const coveredTopics = new Set(claims.map(({ topic }) => topic));
+  const coveredTopics = new Set(
+    claims
+      .filter(({ id }) => validClaimIds.has(id))
+      .map(({ topic }) => topic),
+  );
   for (const topic of REQUIRED_TOPICS) {
     if (!coveredTopics.has(topic)) {
       errors.push(
@@ -528,7 +688,7 @@ export function validatePublicationBundle(
 
   const coveredMovements = new Set(
     bundle.actionDemos
-      .filter(({ publicationState }) => publicationState === 'published')
+      .filter(({ id }) => validPublishedDemoIds.has(id))
       .map(({ movementId }) => movementId),
   );
   for (const movement of REQUIRED_MOVEMENTS) {
@@ -556,7 +716,7 @@ export function validatePublicationBundle(
     ),
   ];
   for (const record of recordsRequiringReview) {
-    if (!approvedReviewIds.has(record.id)) {
+    if (!publicationReviewAllows(record.id)) {
       errors.push(
         error(
           'REVIEW_MISSING',

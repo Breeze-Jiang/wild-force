@@ -10,7 +10,10 @@ import type {
 } from '@wild-force/contracts/knowledge';
 
 const timestamp = '2026-08-06T00:00:00.000+00:00';
-const hash = `sha256:${'a'.repeat(64)}`;
+
+function syntheticFingerprint(value: number) {
+  return `sha256:${value.toString(16).padStart(64, '0')}`;
+}
 
 export const REQUIRED_TOPICS = [
   'training-frequency',
@@ -63,7 +66,7 @@ export function buildCompleteFixture(): CandidateBundle {
     language: 'en',
     publisherDomain: 'example.test',
     retrievedAt: timestamp,
-    contentFingerprint: hash,
+    contentFingerprint: syntheticFingerprint(index + 1),
     lastVerifiedAt: timestamp,
     licenseUseNote: 'Synthetic test fixture only.',
     fullContentStoragePermitted: false,
@@ -83,7 +86,7 @@ export function buildCompleteFixture(): CandidateBundle {
     originalUrl: source.originalUrl,
     availability: 'available',
     summaryZh: `${source.title} 的合成测试摘要。`,
-    contentFingerprint: hash,
+    contentFingerprint: source.contentFingerprint,
     extractionMethod: 'project-summary',
     commercialContent: false,
     risk: 'ordinary',
@@ -147,7 +150,9 @@ export function buildCompleteFixture(): CandidateBundle {
           originalUrl: `https://example.test/douyin/${creatorIndex + 1}/${number}`,
           availability: 'available',
           summaryZh: '只用于验证创作者候选和发布阈值。',
-          contentFingerprint: hash,
+          contentFingerprint: syntheticFingerprint(
+            1_000 + creatorIndex * 20 + workIndex,
+          ),
           extractionMethod: 'project-summary',
           commercialContent: false,
           risk: 'ordinary',
@@ -229,7 +234,7 @@ export function buildCompleteFixture(): CandidateBundle {
         displayedName: definition.displayedName,
         displayedPlatformId: definition.displayedPlatformId,
         canonicalProfileUrl: `https://example.test/profile/${creatorIndex + 1}`,
-        profileFingerprint: hash,
+        profileFingerprint: syntheticFingerprint(2_000 + creatorIndex),
         identityVerificationMethod: 'Synthetic profile fixture.',
         professionalReferences: [
           `https://example.test/professional/${creatorIndex + 1}`,
