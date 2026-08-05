@@ -114,8 +114,8 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
   await page.getByLabel('验证码').fill('246810');
   await page.getByRole('button', { name: '进入阿野' }).click();
   await expect(page).toHaveURL('/chat?identity=account');
-  await expectNoPersistence(page);
   await page.waitForLoadState('networkidle');
+  await expectNoPersistence(page);
 
   expect(observed.external).toEqual([]);
   expect(observed.errors).toEqual([]);
