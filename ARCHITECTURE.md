@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The implemented engineering-foundation slice contains no persistent data, authentication, queue, model call, search, object storage or production deployment. Its evidence covers only the workspace, typed runtime configuration, health contract, branded diagnostic page and quality gates.
+The implemented formal-shell slice contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` welcome shell and the retained strict `/api/health` endpoint. It contains no real authentication, persistent data, queue, knowledge retrieval, model call, object storage, external provider or production deployment.
 
 ## Modules
 
@@ -24,11 +24,20 @@ packages/ui
   -> no runtime package dependency
 ```
 
-- `apps/web`: Next.js pages and Node.js Route Handlers. It owns runtime environment parsing and the diagnostic HTTP surface.
+- `apps/web`: Next.js pages and Node.js Route Handlers. It owns runtime environment parsing, the formal browser shell and the health HTTP surface.
 - `packages/contracts`: Zod on-wire schemas and inferred TypeScript types. It does not import Next.js or application modules.
 - `packages/ui`: framework-neutral CSS Design Tokens for the approved visual baseline. It does not import application, data or external-service code.
 
 `apps/web` may import `contracts` and `ui`. Neither package may import `apps/web`. Formal runtime code may not import `prototypes/`.
+
+## Formal shell modules
+
+- `apps/web/src/app/(portal)`: server route group for `/` and `/login`; its layout owns one persistent `PortalShell`.
+- `apps/web/src/features/formal-shell/contracts.ts`: pure identity normalization and local simulated-auth validation.
+- `PortalShell` / `WolfStage`: static-first portal scene; releases listeners, animation frames, textures and WebGL context when the route group unmounts.
+- `LoginExperience`: React-memory-only demonstration form; no network or browser persistence.
+- `apps/web/src/app/chat/page.tsx`: server normalization of the untrusted identity query.
+- `ChatWelcome` / `ChatSidebar`: welcome-only composer and accessible desktop/mobile navigation; no answer generation.
 
 ## Public interfaces
 
@@ -51,26 +60,51 @@ export type RuntimeConfig = {
 
 export function getRuntimeConfig(env: NodeJS.ProcessEnv): RuntimeConfig;
 export function buildHealthResponse(config: RuntimeConfig): HealthResponse;
+
+export type IdentityMode = 'guest' | 'account';
+export function parseIdentityMode(
+  value: string | string[] | undefined,
+): IdentityMode;
+export function validateMockAuth(input: MockAuthInput): MockAuthResult;
+export function selectWolfMode(
+  capabilities: WolfCapabilities,
+): 'static' | 'enhanced';
+export function createWolfRenderer(
+  options: WolfRendererOptions,
+): WolfRendererHandle;
 ```
 
 `GET /api/health` runs on the Node.js runtime and returns exactly `HealthResponse`. Unknown fields are rejected by the strict schema. Invalid runtime configuration prevents the handler from reporting a healthy state.
 
-## Foundation request flow
+The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.
+
+## Formal shell and health flow
 
 ```text
-Browser -> Next.js diagnostic page -> static branded HTML/CSS
+GET / -> static brand and wolf -> optional WebGL enhancement -> OPEN
+GET /login -> local React validation -> /chat?identity=account
+Guest action -> /chat?identity=guest
+GET /chat -> server identity normalization -> welcome-only chat shell
+Leaving (portal) -> cancel frame/listeners -> delete WebGL resources -> lose context
 Health caller -> GET /api/health -> parse server environment -> build typed response -> JSON
 ```
 
 ## Persistent and external state
 
-Not applicable in this slice because no database, queue, account, user content, model or provider adapter is created. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.
+No database, queue, account, user content, model or provider adapter is created in this slice. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.
+
+`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell does not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage and does not call an external provider.
 
 ## Failure behavior
 
 - Invalid `APP_ENV` or empty `APP_VERSION`: health construction fails validation and cannot return a false `ok` result.
+- Missing, array or invalid `identity`: `/chat` renders the guest state instead of granting account presentation state.
+- Invalid local simulated login: field-level errors render and focus the first invalid control; no navigation or network call occurs.
+- Empty chat submission: an inline error is shown and the composer regains focus. Non-empty submission shows `问答服务将在下一切片接入` and creates no answer.
+- Reduced motion, mobile capability or WebGL initialization/texture failure: the static wolf remains usable and navigation continues.
+- Leaving the portal route group: active renderer work is cancelled and its WebGL resources and context are released before chat renders.
 - Missing app code, invalid imports or incompatible dependencies: type-check or build fails.
-- Missing browser behavior or horizontal overflow: Playwright fails.
+- External requests, browser persistence, browser errors, missing keyboard behavior or horizontal overflow at any approved viewport: Playwright fails.
 - Presence of database packages in this slice: `db:check` fails.
 - Missing root contracts or forbidden prototype imports: the structural verification fails.
 

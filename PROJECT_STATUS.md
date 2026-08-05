@@ -2,13 +2,15 @@
 
 ## 当前阶段
 
-项目已完成第 6 步“建立轻量架构与可验证工程地基”。已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`；当前仓库已经用首个端到端切片证明正式工程可安装、可校验、可构建并可由真实浏览器观察。2026-08-05 已批准首个正式页面外壳迁移设计，下一步是在实施计划获批后迁移品牌入口、本地模拟登录和聊天欢迎页。
+项目已完成第 6 步“建立轻量架构与可验证工程地基”，并完成首个正式页面外壳切片。已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`，但后续服务选择尚未接入当前运行时。
 
-这不代表完整产品页面、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。
+首个正式页面外壳已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天欢迎页和保留的 `/api/health` 健康接口。
+
+这不代表真实认证、数据库持久化、知识检索、普通问答、模型编排、发布就绪或部署已经实现。
 
 ## 正式工程地基
 
-已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。此状态只表示工程地基已实现并通过本地回归，不表示真实认证、数据库、知识库、模型、发布或部署已完成。
+已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。正式外壳只使用 React 内存中的本地模拟状态，不调用外部服务，也不写入 Cookie、Local Storage、Session Storage、IndexedDB 或 Cache Storage。
 
 ## 已完成
 
@@ -27,7 +29,10 @@
 - `scripts/verify-chat-browser.mjs` 会启动临时本地服务器并真实验证桌面/移动登录与游客跨页流程、刷新、退出、非法身份降级，以及 1440×1000、1024×1000、720×500、390×844、7 个聊天状态、生成/重试、来源、反馈、会话、低动效和页面错误。
 - 完整聊天验收截图已实际写入 `artifacts/screenshots/`；观察记录见 `docs/qa/2026-07-31-chat-a-acceptance.md`。
 - 产品负责人已于 2026-08-05 确认参考源码与狼头图片可以用于正式产品。
-- 首个正式页面外壳迁移设计已批准，记录在 `docs/superpowers/specs/2026-08-05-wild-force-formal-shell-migration-design.md`；当前尚未开始实现。
+- 首个正式页面外壳迁移设计已实现：`/` 与 `/login` 共享静态优先、渐进增强的狼头舞台，进入 `/chat` 后释放 WebGL 资源；聊天页不包含狼头或持续 WebGL。
+- 本地模拟登录支持邮箱/手机、密码/验证码、白名单注册提示、联系管理员和游客入口；输入仅保存在 React 内存，刷新后清空。
+- `/chat` 在服务端把缺失、数组或非法身份降级为游客；账户历史明确标注为演示，非空提交只显示“问答服务将在下一切片接入”，不会生成固定回答。
+- 正式页面已在 1440×1000、1024×1000、720×500、390×844 四个视口完成无横向溢出、无外部请求、无浏览器持久化、无浏览器错误、侧栏/抽屉键盘与狼头降级/清理验收。
 
 ## 已验证质量门槛
 
@@ -42,8 +47,6 @@ corepack pnpm test:integration
 corepack pnpm db:check
 corepack pnpm build
 corepack pnpm test:e2e
-corepack pnpm test:e2e --project=desktop-chromium
-corepack pnpm test:e2e --project=mobile-chromium
 corepack pnpm verify:structure
 corepack pnpm verify:prototype
 corepack pnpm verify
@@ -58,7 +61,7 @@ git diff --check
 
 ## 尚未开始
 
-- 已批准的品牌入口、本地模拟登录与聊天欢迎页向正式 Next.js 工程的迁移实现；
+- 普通问答、固定示例答案、真实流式回答、来源详情和回答反馈在正式 Next.js 工程中的实现；
 - 真实邮箱、短信、密码、白名单和会话后端；
 - 知识库受控导入、来源白名单、实时检索、引用追踪和模型编排；
 - 真实多轮对话、跨设备云端历史和账号数据治理实现；
@@ -77,11 +80,11 @@ git diff --check
 4. 正式对接外部服务前，再次核验当前 API、价格、配额、地域、隐私和故障边界并获得凭证/费用授权；
 5. 域名、ICP 备案、生产资源、回滚和健康信号齐备前，正式发布与公网展示保持 No-Go。
 
-本切片只实现不含持久数据和外部服务的工程地基；当前所有身份、会话、反馈和来源仍明确属于本地演示。
+本切片只实现不含持久数据和外部服务的正式页面外壳；当前所有身份和会话历史仍明确属于本地演示，回答、反馈与来源服务尚不存在。
 
 ## 当前风险
 
-- 参考源码与狼头图片已获产品负责人确认可用于正式产品；实现时仍须使用正式静态资源路径，不把原型目录作为运行时依赖；
+- 参考源码与狼头图片已获产品负责人确认可用于正式产品；正式外壳只使用 `apps/web/public/brand` 的批准副本，不把原型目录作为运行时依赖；
 - 登录、反馈、历史和来源均为模拟数据，不能被当成生产能力；
 - 原生 200% 缩放、真实手机软键盘和触屏体验尚缺人工设备证据；
 - 中国大陆公开部署所需域名和 ICP 备案尚未完成；短信、邮件和模型虽已选定技术方向，但真实 API、费用、凭证和故障边界仍未完成接入前验证。

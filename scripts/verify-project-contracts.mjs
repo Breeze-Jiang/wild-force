@@ -93,8 +93,16 @@ assertHasLines('可验证技术栈', stack, [
 assertHasLines('架构合同', architecture, [
   '`apps/web` may import `contracts` and `ui`. Neither package may import `apps/web`. Formal runtime code may not import `prototypes/`.',
   'The following interfaces are implemented and executable in the pinned workspace:',
-  'Not applicable in this slice because no database, queue, account, user content, model or provider adapter is created. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.',
+  '- `apps/web/src/app/(portal)`: server route group for `/` and `/login`; its layout owns one persistent `PortalShell`.',
+  '- `apps/web/src/app/chat/page.tsx`: server normalization of the untrusted identity query.',
+  'The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.',
+  '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell does not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage and does not call an external provider.',
 ]);
+assert.match(
+  architecture,
+  /Formal runtime code may not import `prototypes\/`\./,
+  'ARCHITECTURE 必须禁止正式运行时导入 prototypes/',
+);
 
 assertHasLines('PRD', prd, [
   '- 正式工程的安全、隐私、性能、可用性、成本和失败处理硬边界以 `docs/superpowers/specs/2026-08-01-wild-force-engineering-boundaries-design.md` 为准；本文只保留影响产品行为的摘要。',
@@ -118,7 +126,7 @@ assert.match(
 );
 
 assertHasLines('DESIGN', design, [
-  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 已批准按 `docs/superpowers/specs/2026-08-05-wild-force-formal-shell-migration-design.md` 迁移首个正式页面外壳。后续只做局部优化，不推翻整体风格和页面结构。静态原型已完成 1440×1000、1024×1000、720×500、390×844、跨页身份、键盘和低动效 Chromium 验收；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
+  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 批准的首个正式页面外壳现已实现并通过 1440×1000、1024×1000、720×500、390×844 Chromium 验收，普通问答仍是下一独立切片。后续只做局部优化，不推翻整体风格和页面结构。静态原型历史证据继续保留；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
   '- 正式工程必须复用本文的 Design Token、页面层级和响应式规则；未经新的设计批准，不得以框架默认组件或通用 AI 模板替换当前视觉基线。',
 ]);
 assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
@@ -129,9 +137,8 @@ assert.doesNotMatch(
 );
 
 assertHasLines('PROJECT_STATUS', status, [
-  '项目已完成第 6 步“建立轻量架构与可验证工程地基”。已批准的精确版本、单仓边界、北京正式环境、EdgeOne 模拟环境、PostgreSQL/pgvector、Better Auth、pg-boss、COS 和百炼模型选择已记录在 `docs/superpowers/specs/2026-08-04-wild-force-verified-tech-stack-design.md`；当前仓库已经用首个端到端切片证明正式工程可安装、可校验、可构建并可由真实浏览器观察。2026-08-05 已批准首个正式页面外壳迁移设计，下一步是在实施计划获批后迁移品牌入口、本地模拟登录和聊天欢迎页。',
-  '这不代表完整产品页面、真实认证、数据库、知识库、搜索或模型已经实现，也不代表项目可以发布或部署。',
-  '已建立 Node.js `24.15.0` / pnpm `11.20.0` 单仓、Next.js Web 外壳、Zod 健康合同、Design Token、Vitest/Playwright 和聚合质量门槛。此状态只表示工程地基已实现并通过本地回归，不表示真实认证、数据库、知识库、模型、发布或部署已完成。',
+  '首个正式页面外壳已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天欢迎页和保留的 `/api/health` 健康接口。',
+  '这不代表真实认证、数据库持久化、知识检索、普通问答、模型编排、发布就绪或部署已经实现。',
   '- 产品负责人已于 2026-08-05 确认参考源码与狼头图片可以用于正式产品。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
   'node scripts/verify-project-contracts.mjs',
@@ -156,9 +163,25 @@ assert.match(
   /已完成第 6 步“建立轻量架构与可验证工程地基”/,
   'PROJECT_STATUS 必须记录工程地基的已验证状态',
 );
+const requiredStatusDisclaimer =
+  '这不代表真实认证、数据库持久化、知识检索、普通问答、模型编排、发布就绪或部署已经实现。';
+const statusClaims = status
+  .split(/\r?\n/)
+  .map((line) => line.trim())
+  .filter((line) => line !== requiredStatusDisclaimer)
+  .join('\n');
+for (const forbiddenPositiveClaim of [
+  /(?:真实认证|数据库(?:持久化)?|知识库|知识检索|普通问答|问答服务|模型(?:编排)?).{0,12}(?:已实现|已经实现|已接入|已经接入|接入完成|已上线|已经上线)/,
+  /(?:发布|部署).{0,12}(?:就绪|已完成|已经完成|完成|已部署|已经部署|已上线|已经上线)/,
+]) {
+  assert.doesNotMatch(
+    statusClaims,
+    forbiddenPositiveClaim,
+    'PROJECT_STATUS 错误声称未实现服务、发布就绪或部署已完成',
+  );
+}
 assert.doesNotMatch(status, /等待产品视觉确认/, 'PROJECT_STATUS 仍声称等待视觉确认');
 assert.doesNotMatch(status, /真实 Agent 已(?:经)?实现/, 'PROJECT_STATUS 错误声称真实 Agent 已实现');
-assert.doesNotMatch(status, /(?:发布就绪|已经部署|已部署)/, 'PROJECT_STATUS 错误声称项目已发布或部署');
 
 console.log('✓ PRD 已链接并摘要正式工程边界');
 console.log('✓ DESIGN 已记录正式工程视觉基线');
@@ -167,3 +190,4 @@ console.log('✓ 精确运行时与框架版本合同齐全');
 console.log('✓ PROJECT_STATUS 已进入可验证工程地基阶段');
 console.log('✓ 正式工程关键边界数值和 No-Go 契约齐全');
 console.log('✓ 正式页面外壳迁移范围与非目标契约齐全');
+console.log('✓ 正式页面外壳实现状态与非目标契约齐全');
