@@ -395,6 +395,22 @@ export const candidateBundleSchema = z
   })
   .strict();
 
+export const publicationValidationSummarySchema = z
+  .object({
+    authoritativeSourceCount: z.number().int().nonnegative(),
+    creatorCandidateCounts: z.record(
+      idSchema,
+      z.number().int().nonnegative(),
+    ),
+    creatorPublishedCounts: z.record(
+      idSchema,
+      z.number().int().nonnegative(),
+    ),
+    coveredTopicCount: z.number().int().nonnegative(),
+    coveredMovementCount: z.number().int().nonnegative(),
+  })
+  .strict();
+
 export const snapshotManifestSchema = z
   .object({
     version: snapshotVersionSchema,
@@ -413,6 +429,7 @@ export const snapshotManifestSchema = z
       })
       .strict(),
     contentFingerprints: z.record(idSchema, fingerprintSchema),
+    validationSummary: publicationValidationSummarySchema,
     snapshotFingerprint: fingerprintSchema,
   })
   .strict();
@@ -619,6 +636,9 @@ export type ActionDemo = z.infer<typeof actionDemoSchema>;
 export type PublishedActionDemo = z.infer<typeof publishedActionDemoSchema>;
 export type ReviewRecord = z.infer<typeof reviewRecordSchema>;
 export type CandidateBundle = z.infer<typeof candidateBundleSchema>;
+export type PublicationValidationSummary = z.infer<
+  typeof publicationValidationSummarySchema
+>;
 export type SnapshotManifest = z.infer<typeof snapshotManifestSchema>;
 export type ActiveSnapshotPointer = z.infer<
   typeof activeSnapshotPointerSchema

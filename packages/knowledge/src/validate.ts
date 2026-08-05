@@ -4,6 +4,7 @@ import type {
   CreatorRecord,
   EvidenceRelation,
   KnowledgeClaim,
+  PublicationValidationSummary,
 } from '@wild-force/contracts/knowledge';
 
 export const PUBLICATION_THRESHOLDS = {
@@ -70,14 +71,6 @@ export type KnowledgeValidationError = {
   code: KnowledgeValidationErrorCode;
   recordId: string;
   message: string;
-};
-
-export type PublicationValidationSummary = {
-  authoritativeSourceCount: number;
-  creatorCandidateCounts: Record<string, number>;
-  creatorPublishedCounts: Record<string, number>;
-  coveredTopicCount: number;
-  coveredMovementCount: number;
 };
 
 export type PublicationValidationResult = {

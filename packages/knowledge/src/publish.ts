@@ -15,6 +15,7 @@ import {
 import type {
   CandidateBundle,
   KnowledgeSnapshot,
+  PublicationValidationSummary,
 } from '@wild-force/contracts/knowledge';
 import { computeSnapshotFingerprint, stableJson } from './fingerprint';
 import { KnowledgeLoadError, loadActiveSnapshot } from './load';
@@ -151,6 +152,7 @@ function buildSnapshot(
   version: string,
   createdAt: string,
   priorVersion: string | null,
+  validationSummary: PublicationValidationSummary,
 ): KnowledgeSnapshot {
   const published = publishedProjection(bundle);
   const recordIds = {
@@ -177,6 +179,7 @@ function buildSnapshot(
       previousVersion: priorVersion,
       recordIds,
       contentFingerprints,
+      validationSummary,
       snapshotFingerprint: zeroFingerprint,
     },
   });
@@ -237,7 +240,13 @@ export async function publishSnapshot({
     }
 
     const priorVersion = await previousVersion(publishedRoot);
-    const snapshot = buildSnapshot(bundle, version, createdAt, priorVersion);
+    const snapshot = buildSnapshot(
+      bundle,
+      version,
+      createdAt,
+      priorVersion,
+      validation.summary,
+    );
     if (await pathExists(versionRoot)) {
       throw new KnowledgePublishError(
         'KNOWLEDGE_VERSION_EXISTS',

@@ -50,6 +50,19 @@ describe('immutable knowledge publication', () => {
     });
 
     expect(snapshot.manifest.previousVersion).toBeNull();
+    expect(snapshot.manifest.validationSummary).toEqual({
+      authoritativeSourceCount: 25,
+      creatorCandidateCounts: {
+        'creator-douyin-kaishengwang': 20,
+        'creator-douyin-tanchengyi': 20,
+      },
+      creatorPublishedCounts: {
+        'creator-douyin-kaishengwang': 10,
+        'creator-douyin-tanchengyi': 10,
+      },
+      coveredTopicCount: 13,
+      coveredMovementCount: 7,
+    });
     expect(snapshot.manifest.snapshotFingerprint).toBe(
       computeSnapshotFingerprint(snapshot),
     );

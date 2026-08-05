@@ -183,7 +183,7 @@ Full official documents are stored only when an explicit open license or permiss
 
 ### `ReviewRecord` and `SnapshotManifest`
 
-Review records are append-only and contain actor, action, time, reason and affected ids. A snapshot manifest contains an immutable version, creation time, schema version, all published ids, content fingerprints and previous version. Draft mutation never changes an existing published snapshot.
+Review records are append-only and contain actor, action, time, reason and affected ids. A snapshot manifest contains an immutable version, creation time, schema version, all published ids, content fingerprints, previous version and the publication-validation summary observed before candidate-only records are projected out. That fingerprinted summary preserves authoritative-source, creator-candidate, creator-published, topic and movement counts so post-publication validation can audit every gate without exposing candidate records at runtime. Draft mutation never changes an existing published snapshot.
 
 ## Repository and module boundaries
 
@@ -267,7 +267,7 @@ The review surface must display, for every candidate:
 
 The first slice may use a generated local review report plus versioned review records; it does not expose an unauthenticated public review route.
 
-Publication validates all references, states, creator admissions, evidence relationships, topic thresholds, fingerprints and schema versions before writing a new snapshot. It writes a temporary snapshot, verifies it completely and then atomically selects it. Any failure leaves the previous approved snapshot active.
+Publication validates all references, states, creator admissions, evidence relationships, topic thresholds, fingerprints and schema versions before writing a new snapshot. It stores the successful validation summary inside the fingerprinted manifest, writes a temporary snapshot, verifies it completely and then atomically selects it. Any failure leaves the previous approved snapshot active.
 
 ## Retrieval contract and ranking
 

@@ -324,8 +324,15 @@ export const snapshotManifestSchema = z.object({
   createdAt: isoTime,
   schemaVersion: z.literal('1'),
   previousVersion: z.string().nullable(),
-  recordIds: z.object({ creators: z.array(id), sources: z.array(id), contentItems: z.array(id), claims: z.array(id), actionDemos: z.array(id) }).strict(),
+  recordIds: z.object({ creators: z.array(id), sources: z.array(id), contentItems: z.array(id), claims: z.array(id), evidenceRelations: z.array(id), actionDemos: z.array(id), reviews: z.array(id) }).strict(),
   contentFingerprints: z.record(id, fingerprint),
+  validationSummary: z.object({
+    authoritativeSourceCount: z.number().int().nonnegative(),
+    creatorCandidateCounts: z.record(id, z.number().int().nonnegative()),
+    creatorPublishedCounts: z.record(id, z.number().int().nonnegative()),
+    coveredTopicCount: z.number().int().nonnegative(),
+    coveredMovementCount: z.number().int().nonnegative(),
+  }).strict(),
   snapshotFingerprint: fingerprint,
 }).strict();
 
@@ -632,7 +639,7 @@ git commit -m "feat: add deterministic knowledge retrieval"
 
 **Interfaces:**
 - `knowledge:import -- --input <json> --repository-root <path>`：解析严格候选包，写入前验证，绝不发布。
-- `knowledge:validate -- --candidate|--published`：输出 JSON 计数和排序错误，错误时退出 `1`。
+- `knowledge:validate -- --candidate|--published`：输出 JSON 计数和排序错误，错误时退出 `1`；`--published` 从已纳入快照指纹的 `manifest.validationSummary` 复核发布前候选数量与发布数量，不把已从运行时快照剔除的候选作品误判为缺失。
 - `knowledge:review -- --output <md>`：输出原链接、摘录来源、观点、证据、广告/风险/身份警告和审核动作清单。
 - `knowledge:publish -- --version YYYY-MM-DD.N`：正式阈值通过才切换活动指针。
 - `knowledge:availability -- --input <json>`：仅访问明确输入 URL；30 秒超时；`401/403/429` 或页面出现 `验证码/登录后继续/captcha` 时记录 `access-blocked` 并停止该 URL，不重试。

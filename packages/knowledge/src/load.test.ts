@@ -46,6 +46,13 @@ const emptySnapshotDraft = knowledgeSnapshotSchema.parse({
       reviews: [],
     },
     contentFingerprints: {},
+    validationSummary: {
+      authoritativeSourceCount: 0,
+      creatorCandidateCounts: {},
+      creatorPublishedCounts: {},
+      coveredTopicCount: 0,
+      coveredMovementCount: 0,
+    },
     snapshotFingerprint: zeroFingerprint,
   },
 });
@@ -174,6 +181,35 @@ describe('strict knowledge loading', () => {
         manifest: {
           ...emptySnapshot.manifest,
           createdAt: '2026-08-06T01:00:00.000+00:00',
+        },
+      }),
+      'utf8',
+    );
+
+    await expect(loadActiveSnapshot(publishedRoot)).rejects.toMatchObject({
+      code: 'KNOWLEDGE_SNAPSHOT_INVALID',
+    });
+  });
+
+  it('rejects a schema-valid snapshot whose validation summary was tampered with', async () => {
+    const publishedRoot = await temporaryRoot();
+    const versionRoot = path.join(publishedRoot, '2026-08-06.1');
+    await mkdir(versionRoot, { recursive: true });
+    await writeFile(
+      path.join(publishedRoot, 'active.json'),
+      JSON.stringify({ version: '2026-08-06.1' }),
+      'utf8',
+    );
+    await writeFile(
+      path.join(versionRoot, 'snapshot.json'),
+      JSON.stringify({
+        ...emptySnapshot,
+        manifest: {
+          ...emptySnapshot.manifest,
+          validationSummary: {
+            ...emptySnapshot.manifest.validationSummary,
+            authoritativeSourceCount: 1,
+          },
         },
       }),
       'utf8',

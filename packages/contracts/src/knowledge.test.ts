@@ -15,6 +15,19 @@ import {
 
 const timestamp = '2026-08-06T00:00:00.000+00:00';
 const hash = `sha256:${'a'.repeat(64)}`;
+const validationSummary = {
+  authoritativeSourceCount: 25,
+  creatorCandidateCounts: {
+    'creator-douyin-kaishengwang': 20,
+    'creator-douyin-tanchengyi': 20,
+  },
+  creatorPublishedCounts: {
+    'creator-douyin-kaishengwang': 10,
+    'creator-douyin-tanchengyi': 10,
+  },
+  coveredTopicCount: 13,
+  coveredMovementCount: 7,
+} as const;
 
 const creator = {
   id: 'creator-douyin-tanchengyi',
@@ -332,6 +345,7 @@ describe('knowledge snapshot contract', () => {
         [contentItem.id]: hash,
         [source.id]: hash,
       },
+      validationSummary,
       snapshotFingerprint: hash,
     },
   } as const;
@@ -342,6 +356,44 @@ describe('knowledge snapshot contract', () => {
       knowledgeSnapshotSchema.safeParse({
         schemaVersion: '1',
         manifest: snapshot.manifest,
+      }).success,
+    ).toBe(false);
+  });
+
+  it('requires a strict nonnegative publication validation summary', () => {
+    const manifestWithoutSummary = Object.fromEntries(
+      Object.entries(snapshot.manifest).filter(
+        ([key]) => key !== 'validationSummary',
+      ),
+    );
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        manifest: manifestWithoutSummary,
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        manifest: {
+          ...snapshot.manifest,
+          validationSummary: {
+            ...validationSummary,
+            authoritativeSourceCount: -1,
+          },
+        },
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        ...snapshot,
+        manifest: {
+          ...snapshot.manifest,
+          validationSummary: {
+            ...validationSummary,
+            unreviewedCount: 1,
+          },
+        },
       }).success,
     ).toBe(false);
   });
