@@ -144,7 +144,7 @@ describe('demoChatEventSchema', () => {
 
 - [ ] **Step 2: 运行测试并确认因模块不存在而失败**
 
-Run: `corepack pnpm vitest run packages/contracts/src/demo-chat.test.ts`
+Run: `corepack pnpm test packages/contracts/src/demo-chat.test.ts`
 
 Expected: FAIL，错误包含 `Cannot find module './demo-chat'`。
 
@@ -252,7 +252,7 @@ export type DemoChatEvent = z.infer<typeof demoChatEventSchema>;
 
 - [ ] **Step 4: 运行合同测试、类型检查和格式检查**
 
-Run: `corepack pnpm vitest run packages/contracts/src/demo-chat.test.ts && corepack pnpm --filter @wild-force/contracts typecheck && corepack pnpm format:check`
+Run: `corepack pnpm test packages/contracts/src/demo-chat.test.ts && corepack pnpm --filter @wild-force/contracts typecheck && corepack pnpm format:check`
 
 Expected: 三项均退出 `0`，Vitest 报告全部合同用例 PASS。
 
@@ -374,7 +374,7 @@ describe('demo chat route', () => {
 
 - [ ] **Step 2: 运行集成测试并确认 Route Handler 不存在**
 
-Run: `corepack pnpm vitest run --config vitest.integration.config.ts tests/integration/demo-chat-route.test.ts`
+Run: `corepack pnpm test:integration tests/integration/demo-chat-route.test.ts`
 
 Expected: FAIL，错误包含 `Cannot find module '../../apps/web/src/app/api/chat/demo/route'`。
 
@@ -492,7 +492,7 @@ export function createDemoChatResponse(
 
 - [ ] **Step 5: 运行聚焦测试和类型检查**
 
-Run: `corepack pnpm vitest run --config vitest.integration.config.ts tests/integration/demo-chat-route.test.ts && corepack pnpm --filter @wild-force/web typecheck`
+Run: `corepack pnpm test:integration tests/integration/demo-chat-route.test.ts && corepack pnpm --filter @wild-force/web typecheck`
 
 Expected: 集成测试全部 PASS，类型检查退出 `0`。
 
@@ -571,7 +571,7 @@ it('rejects oversized lines and more than sixteen events', async () => {
 
 - [ ] **Step 2: 运行测试并确认两个模块不存在**
 
-Run: `corepack pnpm vitest run --config vitest.integration.config.ts tests/integration/demo-answer-state.test.ts`
+Run: `corepack pnpm test:integration tests/integration/demo-answer-state.test.ts`
 
 Expected: FAIL，错误指出 reducer 或 parser 模块不存在。
 
@@ -632,7 +632,7 @@ onEvent(parsed.data);
 
 - [ ] **Step 5: 运行聚焦测试和类型检查**
 
-Run: `corepack pnpm vitest run --config vitest.integration.config.ts tests/integration/demo-answer-state.test.ts && corepack pnpm --filter @wild-force/web typecheck`
+Run: `corepack pnpm test:integration tests/integration/demo-answer-state.test.ts && corepack pnpm --filter @wild-force/web typecheck`
 
 Expected: 所有状态和协议测试 PASS；类型检查退出 `0`。
 
@@ -681,7 +681,7 @@ test('streams, stops and retries one supported question', async ({ page }, testI
 
 - [ ] **Step 2: 运行测试并确认当前页面没有生成态**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "streams, stops and retries"`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "streams, stops and retries"`
 
 Expected: FAIL，找不到 `[data-answer-status="generating"]`。
 
@@ -727,7 +727,7 @@ type ChatPageProps = {
 
 - [ ] **Step 5: 运行生命周期测试和回归类型检查**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "streams, stops and retries" && corepack pnpm --filter @wild-force/web typecheck`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "streams, stops and retries" && corepack pnpm --filter @wild-force/web typecheck`
 
 Expected: 浏览器用例 PASS，问题节点始终为 1；类型检查退出 `0`。
 
@@ -777,7 +777,7 @@ test('keeps unsupported input on welcome and renders the supported answer as a r
 
 - [ ] **Step 2: 运行测试并确认资格文案或阅读标签缺失**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "reading column"`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "reading column"`
 
 Expected: FAIL，缺少精确范围提示或 `AYE / DEMO RESPONSE`。
 
@@ -820,7 +820,7 @@ idle 渲染现有 `ASK. VERIFY. MOVE.`、标题和四条 prompts；其他状态�
 
 - [ ] **Step 6: 运行 UI 聚焦测试、lint 和类型检查**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "reading column" && corepack pnpm lint && corepack pnpm --filter @wild-force/web typecheck`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "reading column" && corepack pnpm lint && corepack pnpm --filter @wild-force/web typecheck`
 
 Expected: 用例 PASS，lint 和 typecheck 退出 `0`。
 
@@ -877,7 +877,7 @@ await expect(page.getByRole('button', { name: '需改进' })).toBeFocused();
 
 - [ ] **Step 2: 运行测试并确认来源入口不存在**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "sources, copy and feedback"`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "sources, copy and feedback"`
 
 Expected: FAIL，找不到 `展开 2 条来源`。
 
@@ -921,7 +921,7 @@ stopped、failed、generating 不得出现上述组件。新建对话使 transcr
 
 - [ ] **Step 7: 运行交互测试、lint 和 typecheck**
 
-Run: `corepack pnpm playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "sources, copy and feedback" && corepack pnpm lint && corepack pnpm --filter @wild-force/web typecheck`
+Run: `corepack pnpm test:e2e tests/e2e/formal-shell.spec.ts --project=desktop-1440 -g "sources, copy and feedback" && corepack pnpm lint && corepack pnpm --filter @wild-force/web typecheck`
 
 Expected: 来源、复制和反馈用例 PASS；静态检查退出 `0`。
 

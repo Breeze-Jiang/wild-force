@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
+    "./demo-chat": "./src/demo-chat.ts",
     "./health": "./src/health.ts"
   },
   "dependencies": {
