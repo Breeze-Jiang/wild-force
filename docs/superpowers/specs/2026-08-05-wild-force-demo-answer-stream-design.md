@@ -2,7 +2,7 @@
 
 ## Status and responsibility
 
-This design records the approved next vertical slice after the formal Wild Force page shell: one honest, locally streamed ordinary-answer demonstration. The product owner approved the scope, architecture, content, failure behavior and acceptance sections in conversation on 2026-08-05. The written specification still requires the product owner's final review before an implementation plan is created.
+This design records the approved next vertical slice after the formal Wild Force page shell: one honest, locally streamed ordinary-answer demonstration. The product owner approved the scope, architecture, content, failure behavior and acceptance sections in conversation on 2026-08-05, reviewed the complete Chinese specification and confirmed implementation planning may begin.
 
 `PRD.md` remains authoritative for MVP product behavior, `DESIGN.md` for the visual system, `ARCHITECTURE.md` for implemented interfaces and dependency direction, and `PROJECT_STATUS.md` for observed delivery state. Update this document if the demonstration question, answer content, source records, stream contract, state transitions or acceptance boundary changes.
 
