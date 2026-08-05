@@ -1,0 +1,340 @@
+import { describe, expect, it } from 'vitest';
+import {
+  actionDemoSchema,
+  candidateBundleSchema,
+  contentItemSchema,
+  creatorRecordSchema,
+  evidenceRelationSchema,
+  knowledgeClaimSchema,
+  knowledgeSearchRequestSchema,
+  knowledgeSearchResponseSchema,
+  knowledgeSnapshotSchema,
+  reviewRecordSchema,
+  sourceRecordSchema,
+} from './knowledge';
+
+const timestamp = '2026-08-06T00:00:00.000+00:00';
+const hash = `sha256:${'a'.repeat(64)}`;
+
+const creator = {
+  id: 'creator-douyin-tanchengyi',
+  platform: 'douyin',
+  displayedName: '谭成义',
+  displayedPlatformId: 'nishitiantan',
+  professionalReferences: [],
+  reviewedTopicScopes: [],
+  admissionState: 'candidate',
+  restrictionReasons: [],
+  commercialSeparation: 'unknown',
+  sampleAuditWorkIds: [],
+} as const;
+
+const source = {
+  id: 'source-who-2020-physical-activity',
+  kind: 'guideline',
+  tier: 'A',
+  authorsOrInstitution: ['World Health Organization'],
+  title: 'WHO guidelines on physical activity and sedentary behaviour',
+  originalUrl:
+    'https://www.who.int/publications/i/item/9789240015128',
+  publicationLabel: '25 November 2020',
+  language: 'en',
+  publisherDomain: 'who.int',
+  retrievedAt: timestamp,
+  contentFingerprint: hash,
+  lastVerifiedAt: timestamp,
+  licenseUseNote: 'Store metadata and a project-authored summary only.',
+  fullContentStoragePermitted: false,
+  reviewState: 'admitted',
+  population: ['healthy adults'],
+  geography: ['global'],
+  applicability: ['general physical activity'],
+  topicTags: ['training-frequency'],
+} as const;
+
+const contentItem = {
+  id: 'content-who-2020-physical-activity',
+  origin: {
+    kind: 'source',
+    sourceId: source.id,
+  },
+  contentKind: 'document',
+  title: source.title,
+  publishedAt: timestamp,
+  originalUrl: source.originalUrl,
+  availability: 'available',
+  excerpt: 'Adults should also do muscle-strengthening activities.',
+  summaryZh: '成年人应进行主要肌群强化活动。',
+  contentFingerprint: hash,
+  extractionMethod: 'publisher-metadata',
+  commercialContent: false,
+  risk: 'ordinary',
+  reviewState: 'published',
+} as const;
+
+const claim = {
+  id: 'claim-beginner-training-frequency',
+  statementZh: '健康成年新手通常可以从每周两到三次力量训练开始。',
+  topic: 'training-frequency',
+  population: ['healthy adult beginners'],
+  conditions: ['full-body resistance training'],
+  exclusions: ['pain', 'injury', 'disease'],
+  risk: 'ordinary',
+  claimType: 'recommendation',
+  evidenceStrength: 'moderate',
+  publicationState: 'published',
+  reviewerDecision: 'approve',
+  singleSourceRationale: 'Current authoritative public-health guideline.',
+  searchKeywords: ['新手训练频率'],
+  synonyms: ['一周练几次'],
+  relatedMovementIds: [],
+} as const;
+
+const relation = {
+  claimId: claim.id,
+  contentItemId: contentItem.id,
+  relation: 'supports',
+  supportedScope: 'Healthy adult muscle-strengthening frequency.',
+  evidenceExcerpt: 'Muscle-strengthening activities on two or more days.',
+  reviewerNote: 'Applies to general healthy adults.',
+  evidenceTier: 'A',
+  verifiedAt: timestamp,
+} as const;
+
+const demo = {
+  id: 'demo-squat-tanchengyi-001',
+  movementId: 'squat',
+  creatorWorkId: 'content-douyin-tanchengyi-squat-001',
+  creatorId: creator.id,
+  visibleTitle: '深蹲动作演示',
+  purpose: '学习基础深蹲动作模式。',
+  targetArea: '下肢与躯干。',
+  stepSummary: ['稳定站立。', '控制下蹲与起身。'],
+  verifiedTechniquePoints: ['全程保持可控。'],
+  commonErrors: ['失去平衡。'],
+  safetyNotes: ['出现疼痛时停止并寻求专业帮助。'],
+  playbackMode: 'external-original',
+  originalUrl: 'https://www.douyin.com/video/1234567890123456789',
+  availability: 'available',
+  lastCheckedAt: timestamp,
+  publicationState: 'published',
+} as const;
+
+const review = {
+  id: 'review-source-who-2020-001',
+  actor: 'product-owner',
+  action: 'approve',
+  occurredAt: timestamp,
+  reason: 'Original publisher page and supported scope were checked.',
+  affectedIds: [source.id, claim.id],
+} as const;
+
+const bundle = {
+  schemaVersion: '1',
+  creators: [creator],
+  sources: [source],
+  contentItems: [contentItem],
+  claims: [claim],
+  evidenceRelations: [relation],
+  actionDemos: [demo],
+  reviews: [review],
+} as const;
+
+describe('knowledge stored-object contracts', () => {
+  it.each([
+    [creatorRecordSchema, creator],
+    [sourceRecordSchema, source],
+    [contentItemSchema, contentItem],
+    [knowledgeClaimSchema, claim],
+    [evidenceRelationSchema, relation],
+    [actionDemoSchema, demo],
+    [reviewRecordSchema, review],
+    [candidateBundleSchema, bundle],
+  ])('accepts a valid strict record %#', (schema, value) => {
+    expect(schema.parse(value)).toEqual(value);
+  });
+
+  it.each([
+    [creatorRecordSchema, creator],
+    [sourceRecordSchema, source],
+    [contentItemSchema, contentItem],
+    [knowledgeClaimSchema, claim],
+    [evidenceRelationSchema, relation],
+    [actionDemoSchema, demo],
+    [reviewRecordSchema, review],
+    [candidateBundleSchema, bundle],
+  ])('rejects unknown fields on record %#', (schema, value) => {
+    expect(
+      schema.safeParse({ ...value, unreviewedPayload: true }).success,
+    ).toBe(false);
+  });
+
+  it('requires identity evidence before creator admission', () => {
+    expect(
+      creatorRecordSchema.safeParse({
+        ...creator,
+        admissionState: 'admitted',
+        reviewedTopicScopes: ['strength-training'],
+        commercialSeparation: 'clear',
+      }).success,
+    ).toBe(false);
+
+    expect(
+      creatorRecordSchema.safeParse({
+        ...creator,
+        admissionState: 'restricted',
+        canonicalProfileUrl: 'https://www.douyin.com/user/example',
+        profileFingerprint: hash,
+        identityVerificationMethod: 'Public share link and profile match.',
+        reviewer: 'product-owner',
+        reviewedAt: timestamp,
+        nextReviewAt: '2026-11-06T00:00:00.000+00:00',
+        reviewedTopicScopes: ['exercise-demonstration'],
+        restrictionReasons: ['Exercise demonstrations only.'],
+        commercialSeparation: 'clear',
+      }).success,
+    ).toBe(true);
+  });
+
+  it('requires a complete candidate bundle', () => {
+    expect(candidateBundleSchema.safeParse({ creators: [] }).success).toBe(
+      false,
+    );
+  });
+
+  it('rejects an object that claims source and creator origins together', () => {
+    expect(
+      contentItemSchema.safeParse({
+        ...contentItem,
+        origin: {
+          kind: 'source',
+          sourceId: source.id,
+          creatorId: creator.id,
+        },
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe('knowledge snapshot contract', () => {
+  it('accepts an immutable manifest shape and rejects missing collections', () => {
+    const snapshot = {
+      ...bundle,
+      manifest: {
+        version: '2026-08-06.1',
+        createdAt: timestamp,
+        schemaVersion: '1',
+        previousVersion: null,
+        recordIds: {
+          creators: [creator.id],
+          sources: [source.id],
+          contentItems: [contentItem.id],
+          claims: [claim.id],
+          actionDemos: [demo.id],
+        },
+        contentFingerprints: {
+          [contentItem.id]: hash,
+          [source.id]: hash,
+        },
+        snapshotFingerprint: hash,
+      },
+    } as const;
+
+    expect(knowledgeSnapshotSchema.parse(snapshot)).toEqual(snapshot);
+    expect(
+      knowledgeSnapshotSchema.safeParse({
+        schemaVersion: '1',
+        manifest: snapshot.manifest,
+      }).success,
+    ).toBe(false);
+  });
+});
+
+describe('knowledge search contracts', () => {
+  it('trims, bounds and defaults the request', () => {
+    expect(
+      knowledgeSearchRequestSchema.parse({ query: '  新手训练频率  ' }),
+    ).toEqual({ query: '新手训练频率', limit: 8 });
+    expect(
+      knowledgeSearchRequestSchema.safeParse({ query: '', limit: 8 }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSearchRequestSchema.safeParse({
+        query: '深蹲',
+        limit: 21,
+      }).success,
+    ).toBe(false);
+    expect(
+      knowledgeSearchRequestSchema.safeParse({
+        query: '深蹲',
+        unknownFilter: true,
+      }).success,
+    ).toBe(false);
+  });
+
+  it.each([
+    {
+      outcome: 'matched',
+      snapshotVersion: '2026-08-06.1',
+      query: '新手训练频率',
+      interpretation: {
+        normalizedTerms: ['新手训练频率'],
+        topics: ['training-frequency'],
+        movements: [],
+      },
+      results: [
+        {
+          claim,
+          score: 100,
+          sources: [source],
+          relations: [relation],
+          creatorViewpoints: [],
+          actionDemos: [],
+        },
+      ],
+    },
+    {
+      outcome: 'insufficient-evidence',
+      snapshotVersion: '2026-08-06.1',
+      query: '未知问题',
+      interpretation: {
+        normalizedTerms: ['未知问题'],
+        topics: [],
+        movements: [],
+      },
+      message: '当前已审核知识不足。',
+    },
+    {
+      outcome: 'medical-safety-boundary',
+      snapshotVersion: '2026-08-06.1',
+      query: '膝盖疼怎么康复',
+      interpretation: {
+        normalizedTerms: ['膝盖疼怎么康复'],
+        topics: [],
+        movements: [],
+      },
+      message: '当前资料库不提供诊断、治疗或康复处方。',
+    },
+  ])('accepts the %s response variant', (response) => {
+    expect(knowledgeSearchResponseSchema.safeParse(response).success).toBe(
+      true,
+    );
+  });
+
+  it('rejects fields from another outcome variant', () => {
+    expect(
+      knowledgeSearchResponseSchema.safeParse({
+        outcome: 'insufficient-evidence',
+        snapshotVersion: '2026-08-06.1',
+        query: '未知问题',
+        interpretation: {
+          normalizedTerms: ['未知问题'],
+          topics: [],
+          movements: [],
+        },
+        message: '当前已审核知识不足。',
+        results: [],
+      }).success,
+    ).toBe(false);
+  });
+});

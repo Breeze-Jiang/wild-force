@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     "./demo-chat": "./src/demo-chat.ts",
-    "./health": "./src/health.ts"
+    "./health": "./src/health.ts",
+    "./knowledge": "./src/knowledge.ts"
   },
   "dependencies": {
     "zod": "4.4.3"
