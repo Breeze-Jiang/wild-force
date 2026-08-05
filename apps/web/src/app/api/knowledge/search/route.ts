@@ -8,7 +8,10 @@ import {
   KnowledgeLoadError,
   loadActiveSnapshot,
 } from '@wild-force/knowledge/load';
-import { resolveKnowledgePaths } from '@wild-force/knowledge/paths';
+import {
+  findRepositoryRoot,
+  resolveKnowledgePaths,
+} from '@wild-force/knowledge/paths';
 import { searchKnowledge } from '@wild-force/knowledge/search';
 
 export const runtime = 'nodejs';
@@ -38,16 +41,17 @@ function errorResponse(
 }
 
 function resolvePublishedRoot() {
+  const repositoryRoot = findRepositoryRoot(process.cwd());
   if (process.env.APP_ENV === 'test') {
     return path.join(
-      process.cwd(),
+      repositoryRoot,
       'tests',
       'fixtures',
       'knowledge',
       'published',
     );
   }
-  return resolveKnowledgePaths(process.cwd()).publishedRoot;
+  return resolveKnowledgePaths(repositoryRoot).publishedRoot;
 }
 
 export async function handleKnowledgeSearch(
@@ -108,5 +112,12 @@ export async function handleKnowledgeSearch(
 }
 
 export async function POST(request: Request): Promise<Response> {
-  return handleKnowledgeSearch(request, resolvePublishedRoot());
+  try {
+    return handleKnowledgeSearch(request, resolvePublishedRoot());
+  } catch {
+    return errorResponse(
+      { error: 'KNOWLEDGE_SNAPSHOT_INVALID', message: '知识库快照无效。' },
+      500,
+    );
+  }
 }

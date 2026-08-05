@@ -127,7 +127,7 @@ function scoreClaim(
   }
   if (request.topic) score += 25;
   if (request.movement) score += 25;
-  if (request.population) score += 15;
+  if (request.population && score > 0) score += 15;
 
   return score > 0 ? score : null;
 }

@@ -10,7 +10,7 @@ import {
   readCandidateBundle,
   readReviewRecords,
 } from './load';
-import { resolveKnowledgePaths } from './paths';
+import { findRepositoryRoot, resolveKnowledgePaths } from './paths';
 
 const timestamp = '2026-08-06T00:00:00.000+00:00';
 const zeroFingerprint = `sha256:${'0'.repeat(64)}`;
@@ -85,6 +85,19 @@ describe('resolveKnowledgePaths', () => {
       publishedRoot: path.resolve('C:/repo/content/knowledge/published'),
       sourceNotesRoot: path.resolve('C:/repo/content/knowledge/source-notes'),
     });
+  });
+
+  it('finds the workspace root when the application starts inside apps/web', async () => {
+    const repositoryRoot = await temporaryRoot();
+    const applicationRoot = path.join(repositoryRoot, 'apps', 'web');
+    await mkdir(applicationRoot, { recursive: true });
+    await writeFile(
+      path.join(repositoryRoot, 'pnpm-workspace.yaml'),
+      "packages:\n  - 'apps/*'\n",
+      'utf8',
+    );
+
+    expect(findRepositoryRoot(applicationRoot)).toBe(repositoryRoot);
   });
 });
 

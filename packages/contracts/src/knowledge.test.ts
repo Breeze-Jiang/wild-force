@@ -271,6 +271,72 @@ describe('knowledge stored-object contracts', () => {
     );
   });
 
+  it.each([
+    [
+      'creator professional reference',
+      creatorRecordSchema,
+      { ...creator, professionalReferences: ['javascript:alert(1)'] },
+    ],
+    [
+      'creator canonical profile',
+      creatorRecordSchema,
+      { ...admittedCreator, canonicalProfileUrl: 'javascript:alert(1)' },
+    ],
+    [
+      'source original',
+      sourceRecordSchema,
+      { ...source, originalUrl: 'javascript:alert(1)' },
+    ],
+    [
+      'content original',
+      contentItemSchema,
+      { ...contentItem, originalUrl: 'javascript:alert(1)' },
+    ],
+    [
+      'action demo original',
+      actionDemoSchema,
+      { ...demo, originalUrl: 'javascript:alert(1)' },
+    ],
+  ])('rejects a non-HTTP(S) URL for %s', (_label, schema, value) => {
+    expect(schema.safeParse(value).success).toBe(false);
+  });
+
+  it.each(['data:text/html,hello', 'ftp://example.com/file'])(
+    'rejects %s across every public URL field',
+    (originalUrl) => {
+      expect(
+        creatorRecordSchema.safeParse({
+          ...creator,
+          professionalReferences: [originalUrl],
+        }).success,
+      ).toBe(false);
+      expect(
+        creatorRecordSchema.safeParse({
+          ...admittedCreator,
+          canonicalProfileUrl: originalUrl,
+        }).success,
+      ).toBe(false);
+      expect(
+        sourceRecordSchema.safeParse({ ...source, originalUrl }).success,
+      ).toBe(false);
+      expect(
+        contentItemSchema.safeParse({ ...contentItem, originalUrl }).success,
+      ).toBe(false);
+      expect(
+        actionDemoSchema.safeParse({ ...demo, originalUrl }).success,
+      ).toBe(false);
+    },
+  );
+
+  it('accepts a valid HTTP source URL', () => {
+    expect(
+      sourceRecordSchema.safeParse({
+        ...source,
+        originalUrl: 'http://example.com/source',
+      }).success,
+    ).toBe(true);
+  });
+
   it('rejects an object that claims source and creator origins together', () => {
     expect(
       contentItemSchema.safeParse({

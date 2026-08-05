@@ -147,9 +147,12 @@ assertHasLines('架构合同', architecture, [
   '- `apps/web/src/app/api/chat/demo/route.ts`: same-origin Node.js deterministic NDJSON demonstration; it never calls a model, knowledge store, database, source site or external provider.',
   'The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.',
   '`@wild-force/contracts/demo-chat` is the only on-wire source for the strict request, error, answer-block, source and event contracts. `POST /api/chat/demo` accepts JSON only, returns `400` for malformed requests, `422` for well-formed unsupported questions and otherwise streams non-cacheable `application/x-ndjson; charset=utf-8`. The five event variants are `answer-start`, `answer-block`, `answer-sources`, `answer-complete` and `answer-error`; success contains block indexes `0 / 1 / 2`, then exactly two sources, then completion. The controlled failure contains start, block `0` and error only.',
-  '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.',
+  '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell, answer demonstration and knowledge page do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; the knowledge page calls same-origin `/api/knowledge/search` only after explicit submission. Source and creator sites open only after an explicit user click with safe new-tab attributes.',
   '- `packages/knowledge`: framework-neutral candidate loading, graph/publication validation, immutable snapshot publication, fingerprint verification and deterministic search. It imports only the contracts package and Node.js standard library.',
   '- `scripts/knowledge-*.mjs`: local development-only import, validation, review-report, publication, availability and creator-deficit commands. They enforce fixed arguments and repository-contained real paths; they are not public Route Handlers.',
+  '- `KnowledgeSearch`: React-memory-only query, filters, cancellation generation and strict same-origin response parsing; it never searches automatically or writes browser persistence.',
+  '- `KnowledgeResult`: text-only rendering of the three search outcomes, localized contract labels, auditable source disclosure and user-triggered safe external links.',
+  'The route resolves the monorepo root by walking upward to `pnpm-workspace.yaml`, so filtered `pnpm` starts from `apps/web` and repository-root integration tests select the same content roots. Next.js output tracing is rooted at the monorepo and narrowly includes that marker plus the production snapshot directory, or the synthetic fixture only when `APP_ENV=test`.',
 ]);
 assert.match(
   architecture,
@@ -179,10 +182,11 @@ assert.match(
 );
 
 assertHasLines('DESIGN', design, [
-  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 批准的正式页面外壳和唯一批准问题的本地普通回答演示现已实现，并通过 1440×1000、1024×1000、720×500、390×844 Chromium 验收。真实普通问答、知识库检索和模型服务仍未实现。后续只做局部优化，不推翻整体风格和页面结构。静态原型历史证据继续保留；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
+  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 批准的正式页面外壳和唯一批准问题的本地普通回答演示现已实现；2026-08-06 独立低噪音知识检索页已实现。以上页面均通过 1440×1000、1024×1000、720×500、390×844 Chromium 验收。知识页当前只使用明确标注的合成测试快照完成工程验收，真实权威语料、正式活动快照、聊天知识接入和模型服务仍未实现。后续只做局部优化，不推翻整体风格和页面结构。静态原型历史证据继续保留；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
   '- 正式工程必须复用本文的 Design Token、页面层级和响应式规则；未经新的设计批准，不得以框架默认组件或通用 AI 模板替换当前视觉基线。',
   '- `静态演示依据 · 尚未接入知识库`：当前唯一普通回答演示的强制标签，明确其内容和来源记录是本地固定演示数据；',
   '- 阿野回答使用 `AYE / DEMO RESPONSE` 标题和 `静态演示依据 · 尚未接入知识库` 标签；',
+  '- 当前页面的自动化结果来自 `APP_ENV=test` 下的合成快照，仅证明界面、合同和读取路径可用，不构成真实健身证据或正式发布内容。',
 ]);
 assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
 assert.doesNotMatch(
@@ -197,9 +201,9 @@ assert.doesNotMatch(
 );
 
 assertHasLines('PROJECT_STATUS', status, [
-  '正式工程已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天外壳、`POST /api/chat/demo` 本地确定性 NDJSON 演示流和保留的 `/api/health` 健康接口。',
+  '正式工程已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天外壳、`/knowledge` 低噪音知识检索页、`POST /api/chat/demo` 本地确定性 NDJSON 演示流和保留的 `/api/health` 健康接口。',
   '一个普通回答演示流已实现并通过回归验证。',
-  '本地知识合同、发布门槛、不可变快照、确定性检索库、受控命令和只读知识搜索 API 已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照或知识页面。API 当前只通过明确标注的合成测试快照验收。这不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。',
+  '本地知识合同、发布门槛、不可变快照、确定性检索库、受控命令、只读知识搜索 API 和独立知识检索页已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照。API 与页面当前只通过明确标注的合成测试快照验收。这不代表真实知识语料已经填充，也不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。',
   '- 产品负责人已于 2026-08-05 确认参考源码与狼头图片可以用于正式产品。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
   '- `/chat` 在服务端把缺失、数组或非法身份降级为游客；账户历史明确标注为演示。唯一支持问题 `新手一周练几次力量训练合适？` 会生成 3 个渐进回答块、2 条静态来源和完成事件，其他问题只显示精确范围提示且不创建回答。',
@@ -240,7 +244,7 @@ assert.match(
   'PROJECT_STATUS 必须记录工程地基的已验证状态',
 );
 const requiredStatusDisclaimer =
-  '本地知识合同、发布门槛、不可变快照、确定性检索库、受控命令和只读知识搜索 API 已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照或知识页面。API 当前只通过明确标注的合成测试快照验收。这不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。';
+  '本地知识合同、发布门槛、不可变快照、确定性检索库、受控命令、只读知识搜索 API 和独立知识检索页已经实现；真实权威资料与两名博主作品尚未达到门槛，也没有正式活动快照。API 与页面当前只通过明确标注的合成测试快照验收。这不代表真实知识语料已经填充，也不代表真实认证、数据库持久化、聊天知识接入、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。';
 const statusClaims = status
   .split(/\r?\n/)
   .map((line) => line.trim())
@@ -280,3 +284,4 @@ console.log('✓ 正式页面外壳实现状态与非目标契约齐全');
 console.log('✓ 本地普通回答演示与真实服务能力边界齐全');
 console.log('✓ 本地普通回答演示的架构、设计与项目状态已同步');
 console.log('✓ 本地知识工程能力与真实语料发布边界齐全');
+console.log('✓ 独立知识检索页与合成测试快照边界齐全');

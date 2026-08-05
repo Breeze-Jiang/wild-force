@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 export type KnowledgePaths = {
@@ -7,6 +8,22 @@ export type KnowledgePaths = {
   publishedRoot: string;
   sourceNotesRoot: string;
 };
+
+export function findRepositoryRoot(startDirectory: string): string {
+  let current = path.resolve(startDirectory);
+
+  while (true) {
+    if (existsSync(path.join(current, 'pnpm-workspace.yaml'))) {
+      return current;
+    }
+
+    const parent = path.dirname(current);
+    if (parent === current) {
+      throw new Error('Wild Force repository root could not be resolved.');
+    }
+    current = parent;
+  }
+}
 
 export function resolveKnowledgePaths(repositoryRoot: string): KnowledgePaths {
   const knowledgeRoot = path.resolve(repositoryRoot, 'content', 'knowledge');

@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration, the retained strict `/api/health` endpoint and a read-only `/api/knowledge/search` endpoint. A separate repository-local knowledge subsystem now provides strict candidate contracts, publication gates, immutable fingerprinted snapshots, deterministic retrieval and controlled development commands. The knowledge route reads only the active published snapshot; `APP_ENV=test` selects an explicitly synthetic fixture. The repository does not yet contain the required real corpus or an active production snapshot, and the chat demonstration does not consume the knowledge route. There is still no real authentication, database, queue, model call, object storage, external provider or production deployment.
+The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration, a low-noise `/knowledge` search page, the retained strict `/api/health` endpoint and a read-only `/api/knowledge/search` endpoint. A separate repository-local knowledge subsystem now provides strict candidate contracts, publication gates, immutable fingerprinted snapshots, deterministic retrieval and controlled development commands. The knowledge page requests only the same-origin route after explicit submission and keeps query, filters and results in React memory. The route reads only the active published snapshot; `APP_ENV=test` selects an explicitly synthetic fixture. The repository does not yet contain the required real corpus or an active production snapshot, and the chat demonstration does not consume the knowledge route. There is still no real authentication, database, queue, model call, object storage, external provider or production deployment.
 
 ## Modules
 
@@ -52,6 +52,9 @@ packages/ui
 - `demo-answer-reducer.ts` / `demo-ndjson-parser.ts`: strict `idle / generating / stopped / failed / complete` state transitions and defensive NDJSON framing, schema and sequence validation.
 - `use-demo-answer.ts`: exactly one active `AbortController`, monotonically increasing request generation, explicit stop/retry/reset and unmount cleanup.
 - `apps/web/src/app/api/chat/demo/route.ts`: same-origin Node.js deterministic NDJSON demonstration; it never calls a model, knowledge store, database, source site or external provider.
+- `apps/web/src/app/knowledge/page.tsx`: server-rendered knowledge desk shell and navigation entry points.
+- `KnowledgeSearch`: React-memory-only query, filters, cancellation generation and strict same-origin response parsing; it never searches automatically or writes browser persistence.
+- `KnowledgeResult`: text-only rendering of the three search outcomes, localized contract labels, auditable source disclosure and user-triggered safe external links.
 
 ## Public interfaces
 
@@ -106,6 +109,8 @@ The `identity` query is demonstration presentation state, not authentication or 
 
 `POST /api/knowledge/search` runs on the Node.js runtime, accepts only strict `application/json` `KnowledgeSearchRequest` bodies and always returns `Cache-Control: no-store`. It delegates snapshot loading to `loadActiveSnapshot` and ranking to `searchKnowledge`; it does not read candidate files or contact external sites. Invalid input returns `400 INVALID_REQUEST`, a missing active snapshot returns `503 KNOWLEDGE_NOT_PUBLISHED`, and an invalid snapshot returns `500 KNOWLEDGE_SNAPSHOT_INVALID` without exposing paths or validation details.
 
+The route resolves the monorepo root by walking upward to `pnpm-workspace.yaml`, so filtered `pnpm` starts from `apps/web` and repository-root integration tests select the same content roots. Next.js output tracing is rooted at the monorepo and narrowly includes that marker plus the production snapshot directory, or the synthetic fixture only when `APP_ENV=test`.
+
 ## Formal shell and health flow
 
 ```text
@@ -113,6 +118,7 @@ GET / -> static brand and wolf -> optional WebGL enhancement -> OPEN
 GET /login -> local React validation -> /chat?identity=account
 Guest action -> /chat?identity=guest
 GET /chat -> server identity/failure-demo normalization -> welcome or local demonstration transcript
+GET /knowledge -> idle knowledge desk -> explicit submit -> same-origin read-only search -> matched / insufficient / medical boundary
 Supported question -> POST /api/chat/demo -> start -> 3 blocks -> 2 static sources -> complete
 Controlled failure -> start -> block 0 -> error -> manual retry replaces assistant attempt
 Stop/new chat/unmount -> abort active request -> reject stale-generation events
@@ -129,7 +135,7 @@ POST /api/knowledge/search -> strict request -> active published snapshot -> det
 
 No database, queue, account, model or provider adapter is created in this slice. `db:check` mechanically verifies that boundary. The knowledge subsystem persists only explicitly imported repository JSON/JSONL and immutable local snapshots; the required real source/creator corpus and active snapshot have not yet been created. The route integration fixture under `tests/fixtures/knowledge/published` is synthetic test data and is selected only when `APP_ENV=test`. The supported chat question, streamed blocks, source disclosure, vote and optional feedback still live only in React page memory; its two source records are application fixtures and are not retrieved through the knowledge subsystem.
 
-`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.
+`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell, answer demonstration and knowledge page do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; the knowledge page calls same-origin `/api/knowledge/search` only after explicit submission. Source and creator sites open only after an explicit user click with safe new-tab attributes.
 
 ## Failure behavior
 
@@ -153,6 +159,8 @@ No database, queue, account, model or provider adapter is created in this slice.
 - Published snapshot schema, manifest-summary or fingerprint mismatch: active loading/validation fails closed.
 - Availability timeout, 401/403/429, login/captcha interstitial or unavailable page: the URL is recorded once without retry or bypass; any non-available result leaves the command No-Go.
 - Missing root contracts or forbidden prototype imports: the structural verification fails.
+- A missing workspace marker, missing activity pointer or invalid knowledge trace fails closed with the stable knowledge error contract; no filesystem path or validation detail reaches the browser.
+- A newer knowledge search aborts the prior request; unmount aborts the active request, and stale generations cannot replace the current result.
 
 ## Executable quality gates
 

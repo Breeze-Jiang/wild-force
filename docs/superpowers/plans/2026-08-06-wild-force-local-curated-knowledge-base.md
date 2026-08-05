@@ -17,6 +17,7 @@
 - 候选、拒绝、退休、未审核、广告、医学高风险和不可访问内容不得进入发布快照或搜索结果。
 - 不新增 PostgreSQL、pgvector、Drizzle、队列、对象存储、模型、嵌入、云资源、凭证或付费服务；`scripts/verify-no-database-yet.mjs` 必须继续通过。
 - 所有新增存储对象和线上请求/响应都使用 `.strict()` Zod schema；未知字段、悬空引用和非法状态必须失败。
+- 所有会持久化或渲染为公开链接的 URL 只接受 `http:` / `https:`；不得把 `z.url()` 单独作为安全协议白名单。
 - 正式运行时代码不得导入 `prototypes/`，导入文本不得使用 `dangerouslySetInnerHTML`。
 - UI 延续 `DESIGN.md` 的骨白、煤黑、发丝线、窄体英文和少量熔岩橙；来源类型不得只靠颜色区分。
 - 当前正式聊天演示仍标注“静态演示依据 · 尚未接入知识库”；本计划不把知识页检索暗中接入聊天回答。
@@ -169,9 +170,17 @@ const isoTime = z.iso.datetime({ offset: true });
 const fingerprint = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const text = z.string().trim().min(1);
 const texts = z.array(text);
+const httpUrl = z.url().refine((value) => {
+  try {
+    const protocol = new URL(value).protocol;
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+});
 
 const admittedCreatorFields = z.object({
-  canonicalProfileUrl: z.url(),
+  canonicalProfileUrl: httpUrl,
   profileFingerprint: fingerprint,
   identityVerificationMethod: text,
   reviewer: text,
@@ -184,7 +193,7 @@ const creatorBase = z.object({
   platform: z.literal('douyin'),
   displayedName: text,
   displayedPlatformId: text,
-  professionalReferences: z.array(z.url()),
+  professionalReferences: z.array(httpUrl),
   reviewedTopicScopes: texts,
   restrictionReasons: texts,
   commercialSeparation: z.enum(['unknown', 'clear', 'ambiguous']),
@@ -211,7 +220,7 @@ export const sourceRecordSchema = z.object({
   tier: z.enum(['A', 'B']),
   authorsOrInstitution: texts.min(1),
   title: text,
-  originalUrl: z.url(),
+  originalUrl: httpUrl,
   publicationLabel: text.optional(),
   language: z.enum(['zh-CN', 'en']),
   publisherDomain: text,
@@ -238,7 +247,7 @@ export const contentItemSchema = z.object({
   contentKind: z.enum(['document', 'web-page', 'creator-work']),
   title: text,
   publishedAt: isoTime.optional(),
-  originalUrl: z.url(),
+  originalUrl: httpUrl,
   availability: z.enum(['available', 'access-blocked', 'unavailable', 'unknown']),
   excerpt: text.optional(),
   summaryZh: text,
@@ -293,7 +302,7 @@ export const actionDemoSchema = z.object({
   safetyNotes: texts.min(1),
   playbackMode: z.enum(['official-embed', 'external-original', 'unavailable']),
   officialEmbedReference: text.optional(),
-  originalUrl: z.url(),
+  originalUrl: httpUrl,
   availability: z.enum(['available', 'unavailable']),
   lastCheckedAt: isoTime,
   publicationState: z.enum(['candidate', 'reviewed', 'published', 'rejected', 'retired']),
@@ -740,27 +749,27 @@ git commit -m "feat: expose read-only knowledge search"
 - 页面默认不搜索、不持久化、不访问外部站点；用户提交后只请求同源 `/api/knowledge/search`。
 - 显示 query、topic/movement filters、结论、适用范围、证据强度、来源详情、`已核验的博主观点`、动作演示和三类 outcome。
 
-- [ ] **Step 1: 写四视口失败验收**
+- [x] **Step 1: 写四视口失败验收**
 
 Playwright 断言：初始页无自动搜索；提交“新手一周练几次”得到 matched；展开来源可见机构/作者、标题、版本、类型、适用范围和安全原链接；医疗查询只显示安全边界；creator 标签与权威来源文字不同；外链 `target=_blank rel="noreferrer noopener"`；无 Cookie/LocalStorage/SessionStorage/IndexedDB/CacheStorage；无横向溢出、页面错误或非用户触发外部请求。
 
-- [ ] **Step 2: 运行并观察失败**
+- [x] **Step 2: 运行并观察失败**
 
 Run: `corepack pnpm test:e2e tests/e2e/knowledge-page.spec.ts`
 
 Expected: FAIL，`/knowledge` 为 404。
 
-- [ ] **Step 3: 实现页面**
+- [x] **Step 3: 实现页面**
 
 `knowledge-search.tsx` 只持有 `idle/loading/result/error` 页面内存状态和一个 AbortController；新提交取消旧请求；卸载取消请求；输入为空聚焦并就地报错。`knowledge-result.tsx` 只输出 React 文本节点；creator 视频默认是安全外链，不 autoplay、不 iframe，只有未来单独核验 official embed 后才允许嵌入。CSS 使用现有 tokens，阅读列最大宽 `840px`、搜索区最大宽 `960px`、发丝线分段、橙色面积不超过约 3%，960px 以下单列。
 
-- [ ] **Step 4: 运行浏览器验收**
+- [x] **Step 4: 运行浏览器验收**
 
 Run: `corepack pnpm test:e2e tests/e2e/knowledge-page.spec.ts`
 
 Expected: 四项目中适用测试全部 PASS，无外部自动请求。
 
-- [ ] **Step 5: 提交**
+- [x] **Step 5: 提交**
 
 ```bash
 git add apps/web/src/app/knowledge apps/web/src/features/knowledge tests/e2e/knowledge-page.spec.ts

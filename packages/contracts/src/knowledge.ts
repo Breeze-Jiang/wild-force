@@ -8,6 +8,17 @@ const snapshotVersionSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}\.\d+$/);
 const nonEmptyTextSchema = z.string().trim().min(1);
 const nonEmptyTextsSchema = z.array(nonEmptyTextSchema);
+const httpUrlSchema = z.url().refine(
+  (value) => {
+    try {
+      const protocol = new URL(value).protocol;
+      return protocol === 'http:' || protocol === 'https:';
+    } catch {
+      return false;
+    }
+  },
+  { message: 'URL must use the http or https protocol' },
+);
 const uniqueAuditWorkIdsSchema = z
   .array(idSchema)
   .min(10)
@@ -20,7 +31,7 @@ const creatorBaseShape = {
   platform: z.literal('douyin'),
   displayedName: nonEmptyTextSchema,
   displayedPlatformId: nonEmptyTextSchema,
-  professionalReferences: z.array(z.url()),
+  professionalReferences: z.array(httpUrlSchema),
   reviewedTopicScopes: nonEmptyTextsSchema,
   restrictionReasons: nonEmptyTextsSchema,
   commercialSeparation: z.enum(['unknown', 'clear', 'ambiguous']),
@@ -28,10 +39,10 @@ const creatorBaseShape = {
 };
 
 const reviewedCreatorShape = {
-  canonicalProfileUrl: z.url(),
+  canonicalProfileUrl: httpUrlSchema,
   profileFingerprint: fingerprintSchema,
   identityVerificationMethod: nonEmptyTextSchema,
-  professionalReferences: z.array(z.url()).min(1),
+  professionalReferences: z.array(httpUrlSchema).min(1),
   reviewedTopicScopes: nonEmptyTextsSchema.min(1),
   commercialSeparation: z.literal('clear'),
   sampleAuditWorkIds: uniqueAuditWorkIdsSchema,
@@ -104,7 +115,7 @@ export const sourceRecordSchema = z
     tier: z.enum(['A', 'B']),
     authorsOrInstitution: nonEmptyTextsSchema.min(1),
     title: nonEmptyTextSchema,
-    originalUrl: z.url(),
+    originalUrl: httpUrlSchema,
     publicationLabel: nonEmptyTextSchema.optional(),
     language: z.enum(['zh-CN', 'en']),
     publisherDomain: nonEmptyTextSchema,
@@ -145,7 +156,7 @@ const contentBaseShape = {
   id: idSchema,
   title: nonEmptyTextSchema,
   publishedAt: isoTimestampSchema.optional(),
-  originalUrl: z.url(),
+  originalUrl: httpUrlSchema,
   availability: z.enum([
     'available',
     'access-blocked',
@@ -295,7 +306,7 @@ const actionDemoBaseShape = {
   verifiedTechniquePoints: nonEmptyTextsSchema.min(1),
   commonErrors: nonEmptyTextsSchema,
   safetyNotes: nonEmptyTextsSchema.min(1),
-  originalUrl: z.url(),
+  originalUrl: httpUrlSchema,
   lastCheckedAt: isoTimestampSchema,
   publicationState: z.enum([
     'candidate',

@@ -250,4 +250,12 @@ describe('deterministic published knowledge search', () => {
     expect(response.outcome).toBe('insufficient-evidence');
     expect(response).not.toHaveProperty('results');
   });
+
+  it('does not let a population filter create an unrelated match', () => {
+    const response = searchKnowledge(snapshot, {
+      query: '完全不存在的普通主题',
+      population: 'healthy-adult-beginners',
+    });
+    expect(response.outcome).toBe('insufficient-evidence');
+  });
 });
