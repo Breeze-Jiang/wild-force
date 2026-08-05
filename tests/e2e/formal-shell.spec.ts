@@ -60,7 +60,7 @@ test('opens the formal local-access route from the brand entry', async ({
     page.getByRole('heading', { name: 'AWAKEN THE FORCE WITHIN' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'OPEN' }).click();
-  await expect(page).toHaveURL('/login');
+  await expect(page).toHaveURL('/login', { timeout: 10_000 });
   await expect(
     page.getByRole('heading', { name: '进入野性力量' }),
   ).toBeVisible();

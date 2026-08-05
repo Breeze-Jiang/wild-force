@@ -8,7 +8,7 @@ Product behavior belongs to `PRD.md`; visual behavior belongs to `DESIGN.md`; ap
 
 ## Current slice
 
-The implemented formal-shell slice contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` welcome shell and the retained strict `/api/health` endpoint. It contains no real authentication, persistent data, queue, knowledge retrieval, model call, object storage, external provider or production deployment.
+The implemented formal application contains the branded `/` entry, complete local simulated `/login`, identity-aware `/chat` shell, one deterministic ordinary-answer demonstration and the retained strict `/api/health` endpoint. The demonstration supports only `新手一周练几次力量训练合适？`; it contains no real authentication, persistent data, queue, knowledge retrieval, model call, object storage, external provider or production deployment.
 
 ## Modules
 
@@ -37,7 +37,12 @@ packages/ui
 - `PortalShell` / `WolfStage`: static-first portal scene; releases listeners, animation frames, textures and WebGL context when the route group unmounts.
 - `LoginExperience`: React-memory-only demonstration form; no network or browser persistence.
 - `apps/web/src/app/chat/page.tsx`: server normalization of the untrusted identity query.
-- `ChatWelcome` / `ChatSidebar`: welcome-only composer and accessible desktop/mobile navigation; no answer generation.
+- `ChatWelcome` / `ChatSidebar`: high-level identity, navigation, new-conversation and demonstration-request orchestration.
+- `ChatComposer` / `ChatTranscript`: exact-question eligibility, send/stop controls and the editing-style progressive answer reading column.
+- `AnswerSources` / `AnswerActions`: two static source disclosures, Clipboard interaction and page-memory-only feedback.
+- `demo-answer-reducer.ts` / `demo-ndjson-parser.ts`: strict `idle / generating / stopped / failed / complete` state transitions and defensive NDJSON framing, schema and sequence validation.
+- `use-demo-answer.ts`: exactly one active `AbortController`, monotonically increasing request generation, explicit stop/retry/reset and unmount cleanup.
+- `apps/web/src/app/api/chat/demo/route.ts`: same-origin Node.js deterministic NDJSON demonstration; it never calls a model, knowledge store, database, source site or external provider.
 
 ## Public interfaces
 
@@ -72,11 +77,21 @@ export function selectWolfMode(
 export function createWolfRenderer(
   options: WolfRendererOptions,
 ): WolfRendererHandle;
+
+export const DEMO_CHAT_QUESTION: '新手一周练几次力量训练合适？';
+export const DEMO_ANSWER_ID: 'training-frequency-v1';
+export const demoChatRequestSchema: z.ZodType<{
+  question: string;
+  scenario: 'success' | 'failure';
+}>;
+export const demoChatEventSchema: z.ZodType<DemoChatEvent>;
 ```
 
 `GET /api/health` runs on the Node.js runtime and returns exactly `HealthResponse`. Unknown fields are rejected by the strict schema. Invalid runtime configuration prevents the handler from reporting a healthy state.
 
 The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.
+
+`@wild-force/contracts/demo-chat` is the only on-wire source for the strict request, error, answer-block, source and event contracts. `POST /api/chat/demo` accepts JSON only, returns `400` for malformed requests, `422` for well-formed unsupported questions and otherwise streams non-cacheable `application/x-ndjson; charset=utf-8`. The five event variants are `answer-start`, `answer-block`, `answer-sources`, `answer-complete` and `answer-error`; success contains block indexes `0 / 1 / 2`, then exactly two sources, then completion. The controlled failure contains start, block `0` and error only.
 
 ## Formal shell and health flow
 
@@ -84,23 +99,31 @@ The `identity` query is demonstration presentation state, not authentication or 
 GET / -> static brand and wolf -> optional WebGL enhancement -> OPEN
 GET /login -> local React validation -> /chat?identity=account
 Guest action -> /chat?identity=guest
-GET /chat -> server identity normalization -> welcome-only chat shell
+GET /chat -> server identity/failure-demo normalization -> welcome or local demonstration transcript
+Supported question -> POST /api/chat/demo -> start -> 3 blocks -> 2 static sources -> complete
+Controlled failure -> start -> block 0 -> error -> manual retry replaces assistant attempt
+Stop/new chat/unmount -> abort active request -> reject stale-generation events
 Leaving (portal) -> cancel frame/listeners -> delete WebGL resources -> lose context
 Health caller -> GET /api/health -> parse server environment -> build typed response -> JSON
 ```
 
 ## Persistent and external state
 
-No database, queue, account, user content, model or provider adapter is created in this slice. `db:check` mechanically verifies that this boundary remains true. Each later subsystem requires its own approved schema and failure contract before implementation.
+No database, queue, account, knowledge corpus, model or provider adapter is created in this slice. `db:check` mechanically verifies that this boundary remains true. The supported question, streamed blocks, source disclosure, vote and optional feedback live only in React page memory; the static answer and two source records are application fixtures, not retrieved knowledge. Each later subsystem requires its own approved schema and failure contract before implementation.
 
-`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell does not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage and does not call an external provider.
+`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.
 
 ## Failure behavior
 
 - Invalid `APP_ENV` or empty `APP_VERSION`: health construction fails validation and cannot return a false `ok` result.
 - Missing, array or invalid `identity`: `/chat` renders the guest state instead of granting account presentation state.
 - Invalid local simulated login: field-level errors render and focus the first invalid control; no navigation or network call occurs.
-- Empty chat submission: an inline error is shown and the composer regains focus. Non-empty submission shows `问答服务将在下一切片接入` and creates no answer.
+- Empty chat submission: an inline error is shown and the composer regains focus. Any non-empty question except the one approved demonstration question remains on the welcome view, shows the exact scope notice and creates no question or answer node.
+- Invalid content type, malformed JSON or an invalid request shape returns `400`; a supported request shape with another question returns `422` without exposing the answer fixture.
+- Invalid NDJSON framing, schema, event order, answer identity, event count, line size or premature EOF retains accepted blocks, enters `failed` and offers manual retry.
+- Explicit stop retains accepted blocks without sources or completed-answer actions. Retry preserves exactly one user question, replaces the assistant attempt and rejects events from an older request generation.
+- Controlled `demo=failure` is consumed once per conversation and becomes available again only after `新建对话`; the failed attempt ends after the first block and never exposes sources.
+- Clipboard denial leaves the completed answer intact and provides manual-copy guidance. Votes and feedback remain in page memory, and empty feedback focuses the first required reason.
 - Reduced motion, mobile capability or WebGL initialization/texture failure: the static wolf remains usable and navigation continues.
 - Leaving the portal route group: active renderer work is cancelled and its WebGL resources and context are released before chat renders.
 - Missing app code, invalid imports or incompatible dependencies: type-check or build fails.

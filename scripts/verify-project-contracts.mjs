@@ -144,8 +144,10 @@ assertHasLines('架构合同', architecture, [
   'The following interfaces are implemented and executable in the pinned workspace:',
   '- `apps/web/src/app/(portal)`: server route group for `/` and `/login`; its layout owns one persistent `PortalShell`.',
   '- `apps/web/src/app/chat/page.tsx`: server normalization of the untrusted identity query.',
+  '- `apps/web/src/app/api/chat/demo/route.ts`: same-origin Node.js deterministic NDJSON demonstration; it never calls a model, knowledge store, database, source site or external provider.',
   'The `identity` query is demonstration presentation state, not authentication or authorization. Missing, array or invalid values normalize to `guest` on the server boundary.',
-  '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell does not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage and does not call an external provider.',
+  '`@wild-force/contracts/demo-chat` is the only on-wire source for the strict request, error, answer-block, source and event contracts. `POST /api/chat/demo` accepts JSON only, returns `400` for malformed requests, `422` for well-formed unsupported questions and otherwise streams non-cacheable `application/x-ndjson; charset=utf-8`. The five event variants are `answer-start`, `answer-block`, `answer-sources`, `answer-complete` and `answer-error`; success contains block indexes `0 / 1 / 2`, then exactly two sources, then completion. The controlled failure contains start, block `0` and error only.',
+  '`LoginExperience` keeps identifiers and secrets in React memory only; the formal shell and answer demonstration do not write Cookie, Local Storage, Session Storage, IndexedDB or Cache Storage. The only automatic answer request is same-origin `/api/chat/demo`; source sites open only after an explicit user click with safe new-tab attributes.',
 ]);
 assert.match(
   architecture,
@@ -175,8 +177,10 @@ assert.match(
 );
 
 assertHasLines('DESIGN', design, [
-  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 批准的首个正式页面外壳现已实现并通过 1440×1000、1024×1000、720×500、390×844 Chromium 验收，普通问答仍是下一独立切片。后续只做局部优化，不推翻整体风格和页面结构。静态原型历史证据继续保留；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
+  '- 当前版本：A 版视觉方向、狼头连续镜头、统一入口和完整聊天原型已经批准，并于 2026-08-01 确认为正式工程视觉基线；2026-08-05 批准的正式页面外壳和唯一批准问题的本地普通回答演示现已实现，并通过 1440×1000、1024×1000、720×500、390×844 Chromium 验收。真实普通问答、知识库检索和模型服务仍未实现。后续只做局部优化，不推翻整体风格和页面结构。静态原型历史证据继续保留；原生 200% 浏览器缩放和真实触屏设备仍需人工验证。',
   '- 正式工程必须复用本文的 Design Token、页面层级和响应式规则；未经新的设计批准，不得以框架默认组件或通用 AI 模板替换当前视觉基线。',
+  '- `静态演示依据 · 尚未接入知识库`：当前唯一普通回答演示的强制标签，明确其内容和来源记录是本地固定演示数据；',
+  '- 阿野回答使用 `AYE / DEMO RESPONSE` 标题和 `静态演示依据 · 尚未接入知识库` 标签；',
 ]);
 assert.doesNotMatch(design, /仍等待[^。\n]*产品负责人视觉确认/, 'DESIGN 仍声称等待视觉确认');
 assert.doesNotMatch(
@@ -184,12 +188,19 @@ assert.doesNotMatch(
   /不启动正式 Next\.js\/TypeScript 工程/,
   'DESIGN 仍把已建立的正式工程列为非目标',
 );
+assert.doesNotMatch(
+  design,
+  /普通问答仍是下一独立切片/,
+  'DESIGN 仍把已实现的本地普通回答演示列为下一切片',
+);
 
 assertHasLines('PROJECT_STATUS', status, [
-  '首个正式页面外壳已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天欢迎页和保留的 `/api/health` 健康接口。',
-  '这不代表真实认证、数据库持久化、知识检索、普通问答、模型编排、发布就绪或部署已经实现。',
+  '正式工程已实现：`/` 品牌入口、`/login` 本地模拟登录、`/chat?identity=guest|account` 聊天外壳、`POST /api/chat/demo` 本地确定性 NDJSON 演示流和保留的 `/api/health` 健康接口。',
+  '一个普通回答演示流已实现并通过回归验证。',
+  '这不代表真实认证、数据库持久化、知识检索、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。',
   '- 产品负责人已于 2026-08-05 确认参考源码与狼头图片可以用于正式产品。',
   '- 正式工程边界已批准：管理员默认不能查看聊天正文；日志、删除、导出、地域、限额、成本、性能、可用性和 No-Go 门槛均有可观察契约。',
+  '- `/chat` 在服务端把缺失、数组或非法身份降级为游客；账户历史明确标注为演示。唯一支持问题 `新手一周练几次力量训练合适？` 会生成 3 个渐进回答块、2 条静态来源和完成事件，其他问题只显示精确范围提示且不创建回答。',
   'node scripts/verify-project-contracts.mjs',
 ]);
 
@@ -226,7 +237,7 @@ assert.match(
   'PROJECT_STATUS 必须记录工程地基的已验证状态',
 );
 const requiredStatusDisclaimer =
-  '这不代表真实认证、数据库持久化、知识检索、普通问答、模型编排、发布就绪或部署已经实现。';
+  '这不代表真实认证、数据库持久化、知识检索、模型编排、任意问题回答、持久反馈、发布就绪或部署已经实现。';
 const statusClaims = status
   .split(/\r?\n/)
   .map((line) => line.trim())
@@ -244,6 +255,16 @@ for (const forbiddenPositiveClaim of [
 }
 assert.doesNotMatch(status, /等待产品视觉确认/, 'PROJECT_STATUS 仍声称等待视觉确认');
 assert.doesNotMatch(status, /真实 Agent 已(?:经)?实现/, 'PROJECT_STATUS 错误声称真实 Agent 已实现');
+assert.doesNotMatch(
+  status,
+  /问答服务将在下一切片接入/,
+  'PROJECT_STATUS 仍把已实现的本地演示流列为下一切片',
+);
+assert.doesNotMatch(
+  status,
+  /回答、反馈与来源服务尚不存在/,
+  'PROJECT_STATUS 仍声称本地回答、来源和反馈演示不存在',
+);
 
 console.log('✓ PRD 已链接并摘要正式工程边界');
 console.log('✓ DESIGN 已记录正式工程视觉基线');
@@ -254,3 +275,4 @@ console.log('✓ 正式工程关键边界数值和 No-Go 契约齐全');
 console.log('✓ 正式页面外壳迁移范围与非目标契约齐全');
 console.log('✓ 正式页面外壳实现状态与非目标契约齐全');
 console.log('✓ 本地普通回答演示与真实服务能力边界齐全');
+console.log('✓ 本地普通回答演示的架构、设计与项目状态已同步');
