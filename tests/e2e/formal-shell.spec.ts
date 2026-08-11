@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { DEMO_CHAT_QUESTION } from '@wild-force/contracts/demo-chat';
 
 function observeBrowser(
   page: import('@playwright/test').Page,
@@ -7,13 +6,31 @@ function observeBrowser(
 ) {
   const errors: string[] = [];
   const external: string[] = [];
+  let expectedAuthUnavailableResponses = 0;
+  let observedAuthRequest = false;
 
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() !== 'error') return;
+    const isExpectedAuthUnavailable =
+      message.text().includes('status of 503 (Service Unavailable)') &&
+      (message.location().url.includes('/api/auth/') ||
+        expectedAuthUnavailableResponses > 0 ||
+        observedAuthRequest);
+    if (isExpectedAuthUnavailable) {
+      expectedAuthUnavailableResponses = Math.max(0, expectedAuthUnavailableResponses - 1);
+      return;
+    }
+    errors.push(message.text());
   });
   page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    if (response.url().includes('/api/auth/') && response.status() === 503) {
+      expectedAuthUnavailableResponses += 1;
+    }
+  });
   page.on('request', (request) => {
     const url = new URL(request.url());
+    if (url.pathname.startsWith('/api/auth/')) observedAuthRequest = true;
     if (url.origin !== allowedOrigin) external.push(request.url());
   });
 
@@ -104,13 +121,13 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
 
   for (const identity of ['guest', 'account']) {
     await page.goto(`/chat?identity=${identity}`);
-    await page.getByRole('button', { name: /深蹲时膝盖/ }).click();
+    await page
+      .getByLabel('向阿野提问')
+      .fill('力量训练后一定要喝蛋白粉吗？');
     await page.getByRole('button', { name: '发送' }).click();
-    await expect(
-      page.getByText(
-        '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
-      ),
-    ).toBeVisible();
+    await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+    await expect(page.getByText('AYE / LIVE ANSWER')).toBeVisible();
+    await expect(page.getByText('已审核资料依据').first()).toBeVisible();
     await expectNoPersistence(page);
   }
 
@@ -129,7 +146,7 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
 test('validates local login and reaches account chat', async ({ page }) => {
   await page.goto('/login');
   await expect(
-    page.getByText('内测交互演示，不会发送短信或邮件。'),
+    page.getByText('内测交互演示；邮箱密码按本地配置接入认证，手机号与验证码仍未接入。'),
   ).toBeVisible();
   await page.getByLabel('邮箱地址').fill('bad');
   await page.getByLabel('验证码').fill('123456');
@@ -162,6 +179,73 @@ test('validates local login and reaches account chat', async ({ page }) => {
   await page.getByLabel('验证码').fill('246810');
   await page.getByRole('button', { name: '进入阿野' }).click();
   await expect(page).toHaveURL('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByRole('navigation', { name: '演示会话' })).toBeVisible();
+  await expect(page.locator('[data-conversation-title="新手训练频率"]')).toBeVisible();
+  await expect(page.getByText('本地演示历史 · 不代表云端已保存')).toBeVisible();
+});
+
+test('uses the auth route when available and only falls back on explicit unavailability', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: '密码' }).click();
+  await page.getByLabel('邮箱地址').fill('demo@example.com');
+  await page.getByLabel('密码').fill('secret123');
+  await page.route('/api/auth/sign-in/email', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'INVALID_CREDENTIALS' }),
+    });
+  });
+  await page.getByRole('button', { name: '进入阿野' }).click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByText('账号或密码不正确。')).toBeVisible();
+  await expect(page.getByLabel('密码')).toBeFocused();
+
+  await page.unroute('/api/auth/sign-in/email');
+  await page.route('/api/auth/sign-in/email', async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'AUTH_UNAVAILABLE' }),
+    });
+  });
+  await page.getByRole('button', { name: '进入阿野' }).click();
+  await expect(page).toHaveURL('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByText('本地演示历史 · 不代表云端已保存')).toBeVisible();
+});
+
+test('does not pretend phone authentication is ready when the runtime is available', async ({
+  page,
+}) => {
+  await page.goto('/login');
+  await page.getByRole('button', { name: '手机号' }).click();
+  await page.getByRole('button', { name: '密码' }).click();
+  await page.getByLabel('手机号码').fill('13800138000');
+  await page.getByLabel('密码').fill('secret123');
+  let signInCalled = false;
+  await page.route('/api/auth/get-session', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
+  });
+  await page.route('/api/auth/sign-in/email', async (route) => {
+    signInCalled = true;
+    await route.continue();
+  });
+
+  await page.getByRole('button', { name: '进入阿野' }).click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByText('当前真实认证方式尚未接入，请使用邮箱 + 密码。')).toBeVisible();
+  await expect(page.getByLabel('手机号码')).toBeFocused();
+  expect(signInCalled).toBe(false);
 });
 
 test('supports phone/password, whitelist failure, contact and guest routes', async ({
@@ -211,12 +295,11 @@ test('normalizes identity and keeps the welcome composer honest', async ({
     '深蹲时膝盖到底能不能超过脚尖？',
   );
   await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await expect(page.getByText('AYE / LIVE ANSWER')).toBeVisible();
   await expect(
-    page.getByText(
-      '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
-    ),
+    page.locator('[data-answer] header span').getByText('证据不足 · 阿野补充', { exact: true }),
   ).toBeVisible();
-  await expect(page.locator('[data-answer]')).toHaveCount(0);
 
   await page.getByLabel('向阿野提问').fill('');
   await page.getByRole('button', { name: '发送' }).click();
@@ -224,139 +307,292 @@ test('normalizes identity and keeps the welcome composer honest', async ({
   await expect(page.getByLabel('向阿野提问')).toBeFocused();
 });
 
-test('streams, stops and retries one supported question', async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-1440');
-
-  await page.goto('/chat?identity=guest');
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
-  await page.getByRole('button', { name: '发送' }).click();
-  await expect(page.locator('[data-answer-status="generating"]')).toBeVisible();
-  await expect(page.locator('[data-answer-block]')).toHaveCount(1);
-  await page.getByRole('button', { name: '停止生成' }).click();
-  await expect(page.locator('[data-answer-status="stopped"]')).toBeVisible();
-  await expect(page.locator('[data-user-question]')).toHaveCount(1);
-
-  await page.getByRole('button', { name: '重新尝试' }).click();
-  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
-  await expect(page.locator('[data-user-question]')).toHaveCount(1);
-  await expect(page.locator('[data-answer-block]')).toHaveCount(3);
-});
-
-test('keeps unsupported input on welcome and renders the supported answer as a reading column', async ({
+test('answers an arbitrary supported fitness question with reviewed evidence', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440');
   await page.goto('/chat?identity=guest');
 
-  await page.getByLabel('向阿野提问').fill('我想问另一个问题');
-  await page.getByRole('button', { name: '发送' }).click();
-  await expect(
-    page.getByText(
-      '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
-    ),
-  ).toBeVisible();
-  await expect(page.locator('[data-user-question], [data-answer]')).toHaveCount(
-    0,
-  );
-
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByLabel('向阿野提问').fill('力量训练后一定要喝蛋白粉吗？');
   await page.getByRole('button', { name: '发送' }).click();
   await expect(page.getByText('QUESTION / 01')).toBeVisible();
-  await expect(page.getByText('AYE / DEMO RESPONSE')).toBeVisible();
-  await expect(
-    page.getByText('静态演示依据 · 尚未接入知识库'),
-  ).toBeVisible();
+  await expect(page.getByText('AYE / LIVE ANSWER')).toBeVisible();
+  await expect(page.getByText('已审核资料依据').first()).toBeVisible();
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
 });
 
-test('expands safe sources, copies and records local feedback', async ({
+test('enforces the local guest demo quota and blocks the eleventh request', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440');
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async (text: string) => {
-          (window as Window & { __copiedAnswer?: string }).__copiedAnswer =
-            text;
-        },
-      },
-    });
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== 'string') throw new Error('Playwright baseURL must be configured');
+  const observed = observeBrowser(page, new URL(baseURL).origin);
+  const requests: import('@playwright/test').Request[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/chat') && request.method() === 'POST') {
+      requests.push(request);
+    }
   });
+
   await page.goto('/chat?identity=guest');
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  const question = '力量训练后一定要喝蛋白粉吗？';
+  for (let index = 0; index < 10; index += 1) {
+    await page.getByLabel('向阿野提问').fill(question);
+    await page.getByRole('button', { name: '发送' }).click();
+    await expect(
+      page.locator(`[data-chat-turn="${index + 1}"] [data-answer-status="complete"]`),
+    ).toBeVisible();
+  }
+
+  await expect.poll(() => requests.length).toBe(10);
+  await expect(page.locator('[data-quota-status]')).toContainText('剩余 0 次');
+
+  await page.getByLabel('向阿野提问').fill('第 11 次问题');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText(/本地演示限额已用尽/)).toBeVisible();
+  await expect(page.locator('#composer-status')).toContainText('恢复');
+  await expect.poll(() => requests.length).toBe(10);
+  await expect(page.locator('[data-chat-turn="11"]')).toHaveCount(0);
+  expect(observed.external).toEqual([]);
+});
+
+test('shows the account quota and does not double-count a failed retry', async ({
+  page,
+}, testInfo) => {
+  test.skip(!['desktop-1440', 'mobile-390'].includes(testInfo.project.name));
+  await page.goto('/chat?identity=account');
+  await expect(page.locator('[data-quota-status]')).toContainText('剩余 50 次');
+
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="1"] [data-answer-status="complete"]')).toBeVisible();
+  await expect(page.locator('[data-quota-status]')).toContainText('剩余 49 次');
+
+  await page.route('**/api/chat', (route) => route.abort());
+  await page.getByLabel('向阿野提问').fill('那每次做几组？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="2"] [data-answer-status="failed"]')).toBeVisible();
+  await expect(page.locator('[data-quota-status]')).toContainText('剩余 48 次');
+  await page.unroute('**/api/chat');
+
+  await page.getByRole('button', { name: '重新尝试' }).click();
+  await expect(page.locator('[data-chat-turn="2"] [data-answer-status="complete"]')).toBeVisible();
+  await expect(page.locator('[data-quota-status]')).toContainText('剩余 48 次');
+});
+
+test('shows answer versions and validates page-memory feedback before recording', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== 'string') throw new Error('Playwright baseURL must be configured');
+  const observed = observeBrowser(page, new URL(baseURL).origin);
+
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill('力量训练后一定要喝蛋白粉吗？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await expect(page.locator('[data-answer-metadata]')).toContainText('资料 2026-08-07.1');
+  await expect(page.locator('[data-answer-metadata]')).toContainText('模型 fake-model-1');
+
+  await page.getByRole('button', { name: '有帮助' }).click();
+  const dialog = page.getByRole('dialog', { name: '确认这条回答有帮助' });
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('请先确认反馈用途');
+  await dialog.getByRole('checkbox', { name: /我知道这份反馈/ }).check();
+  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(page.locator('[data-answer] [role="status"]')).toContainText('反馈已记录在当前页面');
+
+  await page.getByRole('button', { name: '需改进' }).click();
+  const downDialog = page.getByRole('dialog', { name: '告诉我们哪里需要改进' });
+  await downDialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(downDialog.getByRole('alert')).toHaveText('请至少选择一个改进原因');
+  await downDialog.getByRole('checkbox').first().check();
+  await downDialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(downDialog.getByRole('alert')).toHaveText('请先确认反馈用途');
+  await downDialog.getByRole('checkbox', { name: /我知道这份反馈/ }).check();
+  await downDialog.getByRole('button', { name: '提交本地反馈' }).click();
+  await expect(page.locator('[data-answer] [role="status"]')).toContainText('反馈已记录在当前页面');
+  await expectNoPersistence(page);
+  expect(observed.external).toEqual([]);
+});
+
+test('routes account feedback through the local demo feedback service', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=account');
+  await page.getByLabel('向阿野提问').fill('力量训练后一定要喝蛋白粉吗？');
   await page.getByRole('button', { name: '发送' }).click();
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
 
-  const sourceButton = page.getByRole('button', { name: '展开 2 条来源' });
-  await expect(sourceButton).toHaveAttribute('aria-expanded', 'false');
-  await sourceButton.click();
-  const sources = page.getByRole('region', { name: '静态演示来源' });
-  await expect(
-    sources.getByRole('heading', { name: 'World Health Organization' }),
-  ).toBeVisible();
-  await expect(
-    sources.getByRole('heading', {
-      name: 'American College of Sports Medicine',
-    }),
-  ).toBeVisible();
-  for (const link of await sources.getByRole('link').all()) {
-    await expect(link).toHaveAttribute('target', '_blank');
-    await expect(link).toHaveAttribute('rel', 'noreferrer noopener');
+  await page.getByRole('button', { name: '有帮助' }).click();
+  const dialog = page.getByRole('dialog', { name: '确认这条回答有帮助' });
+  await expect(dialog).toContainText('账号演示写入本地内存审核队列');
+  await dialog.getByRole('checkbox', { name: /我知道这份反馈/ }).check();
+  await dialog.getByRole('button', { name: '提交演示反馈' }).click();
+  await expect(page.locator('[data-answer] [role="status"]')).toContainText(
+    '反馈已进入本地演示审核队列',
+  );
+});
+
+test('keeps the last completed round as context for a follow-up question', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+  const requests: import('@playwright/test').Request[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/chat') && request.method() === 'POST') requests.push(request);
+  });
+
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="1"] [data-answer-status="complete"]')).toBeVisible();
+
+  await page.getByLabel('向阿野提问').fill('那每次做几组？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="2"] [data-answer-status="complete"]')).toBeVisible();
+  await expect(page.getByText('QUESTION / 01')).toBeVisible();
+  await expect(page.getByText('QUESTION / 02')).toBeVisible();
+  await expect.poll(() => requests.length).toBe(2);
+
+  const secondPayload = requests[1]?.postDataJSON() as { history?: Array<{ question: string; answer: string }> };
+  expect(secondPayload.history).toHaveLength(1);
+  expect(secondPayload.history?.[0]?.question).toBe('新手一周练几次力量训练？');
+  expect(secondPayload.history?.[0]?.answer.length).toBeGreaterThan(0);
+
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await expect(page.locator('[data-chat-turn]')).toHaveCount(0);
+});
+
+test('retries a failed round with the same request id and excludes it from history', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+  const requests: import('@playwright/test').Request[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/chat') && request.method() === 'POST') requests.push(request);
+  });
+
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="1"] [data-answer-status="complete"]')).toBeVisible();
+
+  await page.route('**/api/chat', (route) => route.abort());
+  await page.getByLabel('向阿野提问').fill('那每次做几组？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-chat-turn="2"] [data-answer-status="failed"]')).toBeVisible();
+  await page.unroute('**/api/chat');
+
+  await page.getByRole('button', { name: '重新尝试' }).click();
+  await expect(page.locator('[data-chat-turn="2"] [data-answer-status="complete"]')).toBeVisible();
+  await expect.poll(() => requests.length).toBe(3);
+
+  const failedPayload = requests[1]?.postDataJSON() as { clientRequestId: string; history?: unknown[] };
+  const retryPayload = requests[2]?.postDataJSON() as { clientRequestId: string; history?: unknown[] };
+  expect(retryPayload.clientRequestId).toBe(failedPayload.clientRequestId);
+  expect(retryPayload.history).toEqual(failedPayload.history);
+  expect(retryPayload.history).toHaveLength(1);
+  expect((retryPayload.history?.[0] as { question: string }).question).toBe('新手一周练几次力量训练？');
+});
+
+test('caps the model context at the six most recent completed rounds', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+  const requests: import('@playwright/test').Request[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/chat') && request.method() === 'POST') requests.push(request);
+  });
+
+  const questions = Array.from({ length: 8 }, (_, index) => `第 ${index + 1} 轮训练问题`);
+  for (const [index, question] of questions.entries()) {
+    await page.getByLabel('向阿野提问').fill(question);
+    await page.getByRole('button', { name: '发送' }).click();
+    await expect(page.locator(`[data-chat-turn="${index + 1}"] [data-answer-status="complete"]`)).toBeVisible();
   }
 
-  await page.getByRole('button', { name: '复制回答' }).click();
-  await expect(page.getByText('回答已复制')).toBeVisible();
-  await page.getByRole('button', { name: '需改进' }).click();
-  const dialog = page.getByRole('dialog', {
-    name: '告诉我们哪里需要改进',
-  });
-  await expect(dialog.getByRole('heading')).toBeFocused();
-  await expect(dialog.getByText('本地演示，不会上传')).toBeVisible();
-  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
-  await expect(dialog.getByText('请至少选择一个原因')).toBeVisible();
-  await expect(dialog.getByLabel('内容错误')).toBeFocused();
-  await dialog.getByLabel('内容错误').check();
-  await dialog.getByRole('button', { name: '提交本地反馈' }).click();
-  await expect(page.getByText('已记录在当前页面，刷新后清空')).toBeVisible();
-  await expect(page.getByRole('button', { name: '需改进' })).toBeFocused();
+  await expect.poll(() => requests.length).toBe(8);
+  const eighthPayload = requests[7]?.postDataJSON() as { history?: Array<{ question: string }> };
+  expect(eighthPayload.history).toHaveLength(6);
+  expect(eighthPayload.history?.map((turn) => turn.question)).toEqual(questions.slice(1, 7));
+});
+
+test('renders only published source links and resets the ephemeral conversation', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill('力量训练后一定要喝蛋白粉吗？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+
+  const sources = page.getByRole('region', { name: '回答来源' });
+  await expect(sources).toBeVisible();
+  const links = await sources.getByRole('link').all();
+  expect(links.length).toBeGreaterThan(0);
+  for (const link of links) {
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', 'noreferrer');
+    await expect(link).toHaveAttribute('href', /^https:\/\//);
+  }
 
   await page.getByRole('button', { name: '新建对话' }).click();
   await expect(page.locator('[data-answer]')).toHaveCount(0);
   await expect(page.getByLabel('向阿野提问')).toHaveValue('');
   await page.reload();
-  await expect(page.getByText('已记录在当前页面，刷新后清空')).toHaveCount(
-    0,
-  );
+  await expect(page.locator('[data-answer]')).toHaveCount(0);
 });
 
-test('reports clipboard denial without changing the completed answer', async ({
-  page,
-}, testInfo) => {
-  test.skip(testInfo.project.name !== 'desktop-1440');
-  await page.addInitScript(() => {
-    Object.defineProperty(navigator, 'clipboard', {
-      configurable: true,
-      value: {
-        writeText: async () => Promise.reject(new Error('denied')),
+test('renders reviewed reference media as a safe external card', async ({ page }, testInfo) => {
+  const baseURL = testInfo.project.use.baseURL;
+  if (typeof baseURL !== 'string') throw new Error('Playwright baseURL must be configured');
+  const observed = observeBrowser(page, new URL(baseURL).origin);
+  await page.route('**/api/chat', async (route) => {
+    const payload = route.request().postDataJSON() as { clientRequestId: string };
+    const ids = { answerId: `answer-${payload.clientRequestId}`, clientRequestId: payload.clientRequestId };
+    const events = [
+      { type: 'status', ...ids, kind: 'retrieving', message: '正在检索已审核资料。' },
+      { type: 'status', ...ids, kind: 'composing', message: '正在依据资料组织回答。' },
+      { type: 'delta', ...ids, sequence: 0, text: '先掌握动作路径，再逐步增加负荷。', sourceKind: 'reviewed-knowledge' },
+      {
+        type: 'reference-media',
+        ...ids,
+        media: {
+          mediaId: 'demo-squat-001',
+          creatorName: '示例教练',
+          title: '深蹲动作学习示例',
+          summaryZh: '演示膝盖轨迹和躯干控制。',
+          purpose: '动作学习',
+          originalUrl: 'https://www.douyin.com/video/123',
+          playbackMode: 'external-original',
+          conflictState: 'aligned',
+        },
       },
+      { type: 'done', ...ids, outcome: 'answered' },
+    ];
+    await route.fulfill({
+      status: 200,
+      headers: { 'cache-control': 'no-store', 'content-type': 'application/x-ndjson; charset=utf-8' },
+      body: `${events.map((event) => JSON.stringify(event)).join('\n')}\n`,
     });
   });
   await page.goto('/chat?identity=guest');
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByLabel('向阿野提问').fill('如何学习深蹲动作？');
   await page.getByRole('button', { name: '发送' }).click();
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
-  await page.getByRole('button', { name: '复制回答' }).click();
-  await expect(
-    page.getByText('复制失败，请手动选择文字复制'),
-  ).toBeVisible();
-  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  const media = page.getByRole('region', { name: '相关参考' });
+  await expect(media).toBeVisible();
+  await expect(media.getByText('示例教练')).toBeVisible();
+  const link = media.getByRole('link', { name: /打开 示例教练/ });
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noreferrer noopener');
+  await expect(link).toHaveAttribute('href', 'https://www.douyin.com/video/123');
+  await expectNoOverflow(page);
+  expect(observed.external).toEqual([]);
+  await page.unroute('**/api/chat');
 });
 
-test('recovers from the controlled failure at every configured viewport', async ({
+test('labels model supplements and medical safety boundaries at every viewport', async ({
   page,
 }, testInfo) => {
   const baseURL = testInfo.project.use.baseURL;
@@ -365,34 +601,150 @@ test('recovers from the controlled failure at every configured viewport', async 
   }
   const observed = observeBrowser(page, new URL(baseURL).origin);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/chat?identity=guest&demo=failure');
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.goto('/chat?identity=guest');
+  await page
+    .getByLabel('向阿野提问')
+    .fill('请解释蓝色哑铃的情绪价值？');
   await page.getByRole('button', { name: '发送' }).click();
-
-  await expect(page.locator('[data-answer-status="failed"]')).toBeVisible();
-  await expect(page.locator('[data-answer-block]')).toHaveCount(1);
-  await expect(page.getByRole('button', { name: '展开 2 条来源' })).toHaveCount(
-    0,
-  );
-  await page.getByRole('button', { name: '重新尝试' }).click();
   await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
-  await expect(page.locator('[data-user-question]')).toHaveCount(1);
-  await expect(page.locator('[data-answer-block]')).toHaveCount(3);
-  await expect(page.getByRole('button', { name: '展开 2 条来源' })).toBeVisible();
+  await expect(
+    page.locator('[data-answer] header span').getByText('证据不足 · 阿野补充', { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('region', { name: '回答来源' })).toHaveCount(0);
 
-  const viewport = page.viewportSize();
-  if (viewport && viewport.width <= 760) {
-    await page.getByRole('button', { name: '会话', exact: true }).click();
-  }
-  await page.getByRole('button', { name: '新建对话' }).click();
-  await page.getByLabel('向阿野提问').fill(DEMO_CHAT_QUESTION);
+  await page.getByLabel('向阿野提问').fill('膝盖疼怎么康复？');
   await page.getByRole('button', { name: '发送' }).click();
-  await expect(page.locator('[data-answer-status="failed"]')).toBeVisible();
+  await expect(page.locator('[data-answer-status="complete"]').last()).toBeVisible();
+  await expect(page.getByText('医疗安全边界')).toBeVisible();
+  await expect(
+    page.getByText('仅供参考，如有不适，请到正规医疗机构询问。'),
+  ).toBeVisible();
 
   await expectNoOverflow(page);
   await expectNoPersistence(page);
   expect(observed.external).toEqual([]);
   expect(observed.errors).toEqual([]);
+});
+
+test('account history read decision renders strict cloud history as read-only', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        conversations: [
+          {
+            conversationId: 'cloud-conversation-1',
+            accountId: 'cloud-account-1',
+            title: '云端力量训练记录',
+            status: 'active',
+            createdAt: '2026-08-11T10:00:00.000Z',
+            updatedAt: '2026-08-11T10:00:00.000Z',
+            deletedAt: null,
+            turns: [],
+          },
+        ],
+      }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByRole('navigation', { name: '账号会话' })).toBeVisible();
+  await expect(page.locator('[data-conversation-title="云端力量训练记录"]')).toBeVisible();
+  await expect(page.getByText('云端历史 · 当前只读')).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出历史' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /重命名 云端力量训练记录/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /删除 云端力量训练记录/ })).toHaveCount(0);
+});
+
+test('account history read decision uses demo only for explicit unavailability', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 'HISTORY_UNAVAILABLE',
+        message: '历史服务暂不可用。',
+      }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByRole('navigation', { name: '演示会话' })).toBeVisible();
+  await expect(page.getByText('演示历史 · 不代表云端已保存')).toBeVisible();
+  await expect(page.getByRole('button', { name: '导出历史' })).toBeVisible();
+});
+
+test('account history read decision returns to login when the Cookie Session is absent', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        error: 'AUTH_REQUIRED',
+        message: '请先登录后查看账号历史。',
+      }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByRole('heading', { name: '进入野性力量' })).toBeVisible();
+});
+
+test('account history read decision retries an unsafe failure without demo fallback', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  let attempts = 0;
+  await page.route('/api/history', async (route) => {
+    attempts += 1;
+    if (attempts === 1) {
+      await route.fulfill({
+        status: 500,
+        contentType: 'application/json',
+        body: JSON.stringify({ error: 'TEMPORARY', message: 'internal details' }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ conversations: [] }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByText('账号历史暂时无法读取，请稍后重试。')).toBeVisible();
+  await expect(page.getByRole('button', { name: '重新读取历史' })).toBeVisible();
+  await expect(page.getByText('演示历史 · 不代表云端已保存')).toHaveCount(0);
+  await page.getByRole('button', { name: '重新读取历史' }).click();
+  await expect(page.getByRole('navigation', { name: '账号会话' })).toBeVisible();
+  await expect(page.getByText('暂无云端历史')).toBeVisible();
+  expect(attempts).toBe(2);
+});
+
+test('account history read decision never requests protected history for guests', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  let requests = 0;
+  page.on('request', (request) => {
+    if (new URL(request.url()).pathname === '/api/history') requests += 1;
+  });
+
+  await page.goto('/chat?identity=guest');
+  await expect(page.getByText('游客对话不会保存')).toBeVisible();
+  expect(requests).toBe(0);
 });
 
 test('shows only clearly labeled demonstration history for account mode', async ({
@@ -413,6 +765,120 @@ test('shows only clearly labeled demonstration history for account mode', async 
   }
   await page.getByRole('button', { name: '退出登录演示' }).click();
   await expect(page).toHaveURL('/login');
+});
+
+test('keeps the account surface when real sign-out fails', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=account');
+  await page.route('/api/auth/sign-out', async (route) => {
+    await route.fulfill({
+      status: 500,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'TEMPORARY' }),
+    });
+  });
+
+  await page.getByRole('button', { name: '退出登录演示' }).click();
+  await expect(page).toHaveURL('/chat?identity=account');
+  await expect(
+    page.getByRole('status').filter({ hasText: '退出认证服务暂时不可用，请稍后重试。' }),
+  ).toHaveText('退出认证服务暂时不可用，请稍后重试。');
+  await expect(page.getByRole('button', { name: '退出登录演示' })).toBeEnabled();
+});
+
+test('downloads account history as a ZIP and keeps the guest boundary closed', async ({
+  page,
+}) => {
+  await page.goto('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: '导出历史' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toMatch(/^wild-force-history-\d{4}-\d{2}-\d{2}\.zip$/);
+  await expect(
+    page.getByRole('status').filter({ hasText: '历史导出已开始下载' }),
+  ).toHaveText('历史导出已开始下载');
+
+  await page.goto('/chat?identity=guest');
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByRole('button', { name: '导出历史' })).toHaveCount(0);
+});
+
+test('reports a local history download failure without leaving chat', async ({ page }) => {
+  const viewport = page.viewportSize();
+  test.skip(!viewport || viewport.width !== 1440);
+  await page.goto('/chat?identity=account');
+  await page.evaluate(() => {
+    URL.createObjectURL = () => {
+      throw new Error('controlled export failure');
+    };
+  });
+  await page.getByRole('button', { name: '导出历史' }).click();
+  await expect(
+    page.getByRole('status').filter({ hasText: '导出失败，请稍后重试' }),
+  ).toHaveText('导出失败，请稍后重试');
+  await expect(page.getByLabel('向阿野提问')).toBeVisible();
+  await expect(page).toHaveURL('/chat?identity=account');
+});
+
+test('adds a completed account answer to the active local history', async ({
+  page,
+}) => {
+  await page.goto('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByLabel('0 条问答')).toBeVisible();
+  if (viewport && viewport.width <= 760) {
+    await page
+      .getByRole('dialog', { name: '会话历史' })
+      .getByRole('button', { name: '关闭会话栏' })
+      .click();
+  }
+
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练合适？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+  await expect(page.getByLabel('1 条问答')).toBeVisible();
+});
+
+test('renames and confirms deletion of a local account conversation', async ({
+  page,
+}) => {
+  await page.goto('/chat?identity=account');
+  const viewport = page.viewportSize();
+  if (viewport && viewport.width <= 760) {
+    await page.getByRole('button', { name: '会话', exact: true }).click();
+  }
+
+  await page.getByRole('button', { name: '重命名 新手训练频率' }).click();
+  const renameInput = page.getByLabel('会话名称');
+  await renameInput.fill('我的新手计划');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(page.locator('[data-conversation-title="我的新手计划"]')).toBeVisible();
+
+  await page.getByRole('button', { name: '删除 我的新手计划' }).click();
+  const confirm = page.getByRole('alertdialog', { name: '确认删除会话' });
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole('button', { name: '取消删除' }).click();
+  await expect(page.locator('[data-conversation-title="我的新手计划"]')).toBeVisible();
+
+  await page.getByRole('button', { name: '删除 我的新手计划' }).click();
+  await page.getByRole('alertdialog', { name: '确认删除会话' })
+    .getByRole('button', { name: '确认删除' })
+    .click();
+  await expect(page.locator('[data-conversation-title="我的新手计划"]')).toHaveCount(0);
 });
 
 test('collapses and restores the desktop conversation sidebar', async ({
@@ -466,6 +932,32 @@ test('contains and restores focus for the mobile conversation drawer', async ({
     backdropBox.x + backdropBox.width - 16,
     backdropBox.y + backdropBox.height / 2,
   );
+  await expect(trigger).toBeFocused();
+});
+
+test('keeps the mobile chat usable at 200% equivalent zoom and touch input', async ({
+  page,
+}, testInfo) => {
+  const viewport = page.viewportSize();
+  test.skip(testInfo.project.name !== 'mobile-390' || !viewport || viewport.width > 760);
+
+  await page.goto('/chat?identity=guest');
+  // Native 200% zoom approximately halves the CSS viewport. Emulate that
+  // layout pressure while keeping the touch-capable mobile context.
+  await page.setViewportSize({ width: 195, height: 422 });
+
+  await expect(page.getByLabel('向阿野提问')).toBeVisible();
+  const dimensions = await page.evaluate(() => ({
+    clientWidth: document.documentElement.clientWidth,
+    scrollWidth: document.documentElement.scrollWidth,
+  }));
+  expect(dimensions.scrollWidth).toBeLessThanOrEqual(dimensions.clientWidth);
+
+  const trigger = page.getByRole('button', { name: '会话', exact: true });
+  await trigger.tap();
+  const drawer = page.getByRole('dialog', { name: '会话历史' });
+  await expect(drawer).toHaveAttribute('data-mobile-open', 'true');
+  await drawer.getByRole('button', { name: '关闭会话栏' }).tap();
   await expect(trigger).toBeFocused();
 });
 

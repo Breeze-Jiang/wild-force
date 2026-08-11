@@ -36,7 +36,7 @@ export async function readAccountHistory(
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { accept: 'application/json' },
-      signal: input.signal,
+      ...(input.signal ? { signal: input.signal } : {}),
     });
 
     let body: unknown;

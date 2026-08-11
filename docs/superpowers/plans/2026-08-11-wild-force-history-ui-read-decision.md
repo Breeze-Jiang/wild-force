@@ -71,7 +71,7 @@ Expected: all client cases pass.
 - Produces: `HistoryView = guest | loading | remote-readonly | demo | error`
 - Produces: `ChatSidebar.historyMode`, `historyMessage`, `onRetryHistory`
 
-- [ ] **Step 1: Add failing browser cases for the four account outcomes**
+- [x] **Step 1: Add failing browser cases for the four account outcomes**
 
 在桌面 1440 项目中路由拦截 `/api/history`：
 
@@ -84,13 +84,13 @@ Expected: all client cases pass.
 
 另加游客请求计数断言为 `0`。现有演示历史测试显式 mock `503 HISTORY_UNAVAILABLE`，避免依赖服务器环境偶然状态。
 
-- [ ] **Step 2: Run only the new desktop cases and observe failure**
+- [x] **Step 2: Run only the new desktop cases and observe failure**
 
 Run: `corepack pnpm exec playwright test tests/e2e/formal-shell.spec.ts --project=desktop-1440 --grep "account history read decision"`
 
 Expected: FAIL because the page still initializes demo history unconditionally.
 
-- [ ] **Step 3: Implement identity-safe orchestration**
+- [x] **Step 3: Implement identity-safe orchestration**
 
 在 effect 中为每轮读取创建 `AbortController`；游客只清理 demo；账号先进入 `loading`，再处理客户端结果。`auth-required` 清理 demo、重置回答并 `router.replace('/login')`；`error` 清空历史并保留手动重试；过期或取消结果不写状态。
 
@@ -105,11 +105,11 @@ exportDemoAccountHistory
 submitDemoFeedback
 ```
 
-- [ ] **Step 4: Render mode-specific sidebar behavior**
+- [x] **Step 4: Render mode-specific sidebar behavior**
 
 `remote-readonly` 使用“账号会话 / 云端历史 · 当前只读”，隐藏重命名、删除和导出；`demo` 保留现有文案和操作；`error` 显示安全信息与“重新读取”；`loading` 不渲染旧记录。
 
-- [ ] **Step 5: Run focused unit and desktop browser checks**
+- [x] **Step 5: Run focused unit and desktop browser checks**
 
 Run:
 

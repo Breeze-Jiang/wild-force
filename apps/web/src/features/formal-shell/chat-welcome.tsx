@@ -1,13 +1,46 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChatComposer } from './chat-composer';
 import { ChatSidebar } from './chat-sidebar';
 import { ChatTranscript } from './chat-transcript';
 import type { IdentityMode } from './contracts';
 import styles from './chat-welcome.module.css';
-import { useDemoAnswer } from './use-demo-answer';
+import { useLiveAnswer } from './use-live-answer';
+import {
+  appendDemoConversationTurn,
+  createDemoConversation,
+  ensureDemoAccountSession,
+  exportDemoAccountHistory,
+  removeDemoConversation,
+  renameDemoConversation,
+  signOutDemoAccount,
+  submitDemoFeedback,
+} from './demo-account-runtime';
+import type { FormalSessionSnapshot } from './formal-session-runtime';
+import { buildPageMemoryHistoryTurn } from './history-turn';
+import {
+  consumeDemoQuota,
+  getDemoQuotaStatus,
+  type DemoQuotaStatus,
+} from './demo-quota-runtime';
+import { signOutAuthSession } from './auth-client';
+import { readAccountHistory } from './account-history-client';
+import type { ConversationRecord } from '@wild-force/contracts/history';
+
+type HistoryView =
+  | { status: 'guest' }
+  | { status: 'loading' }
+  | { status: 'demo'; conversations: readonly ConversationRecord[] }
+  | { status: 'remote-readonly'; conversations: readonly ConversationRecord[] }
+  | { status: 'error'; message: string };
+
+function demoHistoryView(snapshot: FormalSessionSnapshot): HistoryView {
+  return snapshot.status === 'account'
+    ? { status: 'demo', conversations: snapshot.conversations }
+    : { status: 'guest' };
+}
 
 export function ChatWelcome({
   identity,
@@ -16,22 +49,223 @@ export function ChatWelcome({
   identity: IdentityMode;
   failFirstRequest: boolean;
 }) {
+  void failFirstRequest;
   const router = useRouter();
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const mobileToggleRef = useRef<HTMLButtonElement>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [input, setInput] = useState('');
-  const answer = useDemoAnswer({ failFirstRequest });
+  // Keep the server render deterministic. The real module-memory quota window
+  // is read after hydration so Date.now() cannot produce a React hydration
+  // mismatch between the server and browser clocks.
+  const [quotaStatus, setQuotaStatus] = useState<DemoQuotaStatus>(() => ({
+    identity,
+    limit: identity === 'account' ? 50 : 10,
+    used: 0,
+    remaining: identity === 'account' ? 50 : 10,
+    resetAt: '2099-01-01T00:00:00.000Z',
+  }));
+  const [quotaBlockMessage, setQuotaBlockMessage] = useState('');
+  const [signingOut, setSigningOut] = useState(false);
+  const [authStatus, setAuthStatus] = useState('');
+  const quotaRequestCounterRef = useRef(0);
+  const [exportState, setExportState] = useState<
+    'idle' | 'exporting' | 'success' | 'error'
+  >('idle');
+  const [historyView, setHistoryView] = useState<HistoryView>(
+    identity === 'account' ? { status: 'loading' } : { status: 'guest' },
+  );
+  const [historyReloadKey, setHistoryReloadKey] = useState(0);
+  const activeConversationIdRef = useRef<string | null>(null);
+  const persistedAnswerIdsRef = useRef<Set<string>>(new Set());
+  const answer = useLiveAnswer();
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      setQuotaStatus(getDemoQuotaStatus({ identity }));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [identity]);
+
+  const visibleExportState = historyView.status === 'demo' ? exportState : 'idle';
+  const visibleQuotaStatus =
+    quotaStatus.identity === identity
+      ? quotaStatus
+      : getDemoQuotaStatus({ identity });
+  const quotaResetLabel = new Intl.DateTimeFormat('zh-CN', {
+    hour: '2-digit',
+    minute: '2-digit',
+  }).format(new Date(visibleQuotaStatus.resetAt));
+  const exportAnnouncement =
+    visibleExportState === 'success'
+      ? '历史导出已开始下载'
+      : visibleExportState === 'error'
+        ? '导出失败，请稍后重试'
+        : '';
+
+  const handleExportHistory = useCallback(async () => {
+    if (exportState === 'exporting' || historyView.status !== 'demo') return;
+    setExportState('exporting');
+    try {
+      const artifact = await exportDemoAccountHistory();
+      const buffer = new ArrayBuffer(artifact.bytes.byteLength);
+      new Uint8Array(buffer).set(artifact.bytes);
+      const blob = new Blob([buffer], { type: artifact.mimeType });
+      const url = URL.createObjectURL(blob);
+      try {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = artifact.filename;
+        link.click();
+      } finally {
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      }
+      setExportState('success');
+    } catch {
+      setExportState('error');
+    }
+  }, [exportState, historyView.status]);
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    if (identity !== 'account') {
+      signOutDemoAccount();
+      activeConversationIdRef.current = null;
+      setHistoryView({ status: 'guest' });
+      return () => {
+        active = false;
+        controller.abort();
+      };
+    }
+    setHistoryView({ status: 'loading' });
+    setExportState('idle');
+    setAuthStatus('');
+    void readAccountHistory({ signal: controller.signal }).then(async (result) => {
+      if (!active || result.status === 'aborted') return;
+
+      if (result.status === 'remote-readonly') {
+        signOutDemoAccount();
+        activeConversationIdRef.current =
+          result.conversations[0]?.conversationId ?? null;
+        setHistoryView({
+          status: 'remote-readonly',
+          conversations: result.conversations,
+        });
+        return;
+      }
+
+      if (result.status === 'demo-fallback') {
+        try {
+          const snapshot = await ensureDemoAccountSession();
+          if (!active) return;
+          setHistoryView(demoHistoryView(snapshot));
+          activeConversationIdRef.current =
+            snapshot.status === 'account'
+              ? snapshot.conversations[0]?.conversationId ?? null
+              : null;
+        } catch {
+          if (!active) return;
+          activeConversationIdRef.current = null;
+          setHistoryView({
+            status: 'error',
+            message: '账号历史暂时无法读取，请稍后重试。',
+          });
+        }
+        return;
+      }
+
+      signOutDemoAccount();
+      activeConversationIdRef.current = null;
+      if (result.status === 'auth-required') {
+        setHistoryView({ status: 'guest' });
+        router.replace('/login');
+        return;
+      }
+      setHistoryView({ status: 'error', message: result.message });
+    });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [historyReloadKey, identity, router]);
+
+  useEffect(() => {
+    const state = answer.state;
+    if (
+      identity !== 'account' ||
+      historyView.status !== 'demo' ||
+      state.status !== 'complete' ||
+      !state.answerId ||
+      !state.outcome ||
+      !activeConversationIdRef.current ||
+      persistedAnswerIdsRef.current.has(state.answerId)
+    ) {
+      return;
+    }
+
+    const answerId = state.answerId;
+    persistedAnswerIdsRef.current.add(answerId);
+    const turn = buildPageMemoryHistoryTurn({
+      turnId: answerId,
+      question: state.question,
+      answer: state.text,
+      citations: state.citations,
+      outcome: state.outcome,
+      ...(state.metadata ? { metadata: state.metadata } : {}),
+      createdAt: new Date().toISOString(),
+    });
+    void appendDemoConversationTurn({
+      conversationId: activeConversationIdRef.current,
+      turn,
+      updatedAt: turn.createdAt,
+    })
+      .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+      .catch(() => {
+        persistedAnswerIdsRef.current.delete(answerId);
+      });
+  }, [answer.state, historyView.status, identity]);
 
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
     window.setTimeout(() => mobileToggleRef.current?.focus(), 0);
   }, []);
 
+  async function handleSignOut() {
+    if (signingOut) return;
+    setSigningOut(true);
+    setAuthStatus('正在退出认证…');
+    const result = await signOutAuthSession();
+    if (!result.ok && result.code !== 'unavailable') {
+      setSigningOut(false);
+      setAuthStatus(result.message);
+      return;
+    }
+
+    signOutDemoAccount();
+    setHistoryView({ status: 'guest' });
+    answer.reset();
+    router.push('/login');
+  }
+
   function resetConversation() {
     answer.reset();
     setInput('');
+    persistedAnswerIdsRef.current = new Set();
+    if (identity === 'account' && historyView.status === 'demo') {
+      const conversationId = `conversation-${Date.now()}`;
+      activeConversationIdRef.current = conversationId;
+      void createDemoConversation({
+        conversationId,
+        title: '新对话',
+        createdAt: new Date().toISOString(),
+      })
+        .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+        .catch(() => undefined);
+    } else {
+      activeConversationIdRef.current = null;
+    }
     closeMobile();
     inputRef.current?.focus();
   }
@@ -45,7 +279,15 @@ export function ChatWelcome({
         跳到聊天内容
       </a>
       <p className={styles.demoNote}>
-        本地界面演示 · 不连接真实账号、知识库或云端历史
+        {identity !== 'account'
+          ? '游客对话仅保存在当前页面 · 已审核知识优先'
+          : historyView.status === 'remote-readonly'
+            ? '账号云端历史已连接（当前只读）· 已审核知识优先'
+            : historyView.status === 'demo'
+              ? '账号历史为本地演示内存 · 已审核知识优先'
+              : historyView.status === 'error'
+                ? '账号历史读取失败 · 当前对话仅保存在页面'
+                : '正在核验账号历史 · 已审核知识优先'}
       </p>
 
       <div className={styles.body}>
@@ -56,6 +298,48 @@ export function ChatWelcome({
           onCollapse={() => setCollapsed((value) => !value)}
           onCloseMobile={closeMobile}
           onNewChat={resetConversation}
+          conversations={
+            historyView.status === 'demo' || historyView.status === 'remote-readonly'
+              ? historyView.conversations
+              : []
+          }
+          historyMode={historyView.status}
+          historyMessage={historyView.status === 'error' ? historyView.message : ''}
+          onRetryHistory={() => setHistoryReloadKey((value) => value + 1)}
+          exportingHistory={visibleExportState === 'exporting'}
+          exportAnnouncement={exportAnnouncement}
+          onExportHistory={() => {
+            void handleExportHistory();
+          }}
+          onRenameConversation={(conversationId, title) => {
+            if (historyView.status !== 'demo') return;
+            void renameDemoConversation({
+              conversationId,
+              title,
+              updatedAt: new Date().toISOString(),
+            })
+              .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+              .catch(() => undefined);
+          }}
+          onDeleteConversation={(conversationId) => {
+            if (historyView.status !== 'demo') return;
+            void removeDemoConversation({
+              conversationId,
+              deletedAt: new Date().toISOString(),
+            })
+              .then((snapshot) => {
+                setHistoryView(demoHistoryView(snapshot));
+                if (activeConversationIdRef.current === conversationId) {
+                  activeConversationIdRef.current =
+                    snapshot.status === 'account'
+                      ? snapshot.conversations[0]?.conversationId ?? null
+                      : null;
+                  answer.reset();
+                  setExportState('idle');
+                }
+              })
+              .catch(() => undefined);
+          }}
         />
 
         <section
@@ -80,34 +364,70 @@ export function ChatWelcome({
             </button>
             <div>
               <b>KNOWLEDGE MODE</b>
-              <small>已审核知识优先 · 尚未接入</small>
+              <small>已审核知识优先 · 模型补充明确标注</small>
             </div>
+            <span className={styles.quotaNote} data-quota-status>
+              本地演示限额 · 剩余 {visibleQuotaStatus.remaining} 次 · {quotaResetLabel} 恢复
+            </span>
             {identity === 'account' ? (
-              <button type="button" onClick={() => router.push('/login')}>
-                退出登录演示
+              <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
+                {historyView.status === 'remote-readonly' ? '退出登录' : '退出登录演示'}
               </button>
             ) : (
               <span>游客对话不会保存</span>
             )}
+            {authStatus ? (
+              <span role="status" aria-live="polite">
+                {authStatus}
+              </span>
+            ) : null}
           </header>
 
           <ChatTranscript
             state={answer.state}
+            turns={answer.turns}
             onSelectPrompt={(question) => {
               setInput(question);
               inputRef.current?.focus();
             }}
             onRetry={answer.retry}
+            onSubmitFeedback={
+              identity === 'account' && historyView.status === 'demo'
+                ? async (submission) => {
+                    await submitDemoFeedback(submission);
+                  }
+                : undefined
+            }
           />
 
           <ChatComposer
             ref={inputRef}
             value={input}
             generating={answer.state.status === 'generating'}
-            announcement={answer.announcement}
             onChange={setInput}
-            onSupportedSubmit={answer.start}
+            onSubmit={(question) => {
+              setInput('');
+              quotaRequestCounterRef.current += 1;
+              const quota = consumeDemoQuota({
+                identity,
+                idempotencyKey: `demo-quota-${identity}-${quotaRequestCounterRef.current}`,
+              });
+              setQuotaStatus(quota.status);
+              if (quota.decision.status === 'blocked') {
+                const resetLabel = new Intl.DateTimeFormat('zh-CN', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }).format(new Date(quota.decision.resetAt));
+                setQuotaBlockMessage(
+                  `本地演示限额已用尽，将于 ${resetLabel} 恢复。`,
+                );
+                return;
+              }
+              setQuotaBlockMessage('');
+              answer.start(question);
+            }}
             onStop={answer.stop}
+            announcement={quotaBlockMessage || answer.announcement}
           />
         </section>
       </div>

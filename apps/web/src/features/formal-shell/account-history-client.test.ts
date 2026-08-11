@@ -33,7 +33,6 @@ describe('account history client', () => {
       credentials: 'same-origin',
       cache: 'no-store',
       headers: { accept: 'application/json' },
-      signal: undefined,
     });
   });
 
