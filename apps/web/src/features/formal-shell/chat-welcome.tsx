@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ChatComposer } from './chat-composer';
 import { ChatSidebar } from './chat-sidebar';
 import { ChatTranscript } from './chat-transcript';
@@ -28,18 +28,31 @@ import {
 import { signOutAuthSession } from './auth-client';
 import { readAccountHistory } from './account-history-client';
 import type { ConversationRecord } from '@wild-force/contracts/history';
+import { canApplyDemoHistoryResult } from './history-view-policy';
 
 type HistoryView =
-  | { status: 'guest' }
-  | { status: 'loading' }
-  | { status: 'demo'; conversations: readonly ConversationRecord[] }
-  | { status: 'remote-readonly'; conversations: readonly ConversationRecord[] }
-  | { status: 'error'; message: string };
+  | { identity: 'guest'; status: 'guest' }
+  | { identity: 'account'; status: 'loading' }
+  | {
+      identity: 'account';
+      status: 'demo';
+      conversations: readonly ConversationRecord[];
+    }
+  | {
+      identity: 'account';
+      status: 'remote-readonly';
+      conversations: readonly ConversationRecord[];
+    }
+  | { identity: 'account'; status: 'error'; message: string };
 
 function demoHistoryView(snapshot: FormalSessionSnapshot): HistoryView {
   return snapshot.status === 'account'
-    ? { status: 'demo', conversations: snapshot.conversations }
-    : { status: 'guest' };
+    ? {
+        identity: 'account',
+        status: 'demo',
+        conversations: snapshot.conversations,
+      }
+    : { identity: 'guest', status: 'guest' };
 }
 
 export function ChatWelcome({
@@ -73,13 +86,43 @@ export function ChatWelcome({
   const [exportState, setExportState] = useState<
     'idle' | 'exporting' | 'success' | 'error'
   >('idle');
-  const [historyView, setHistoryView] = useState<HistoryView>(
-    identity === 'account' ? { status: 'loading' } : { status: 'guest' },
+  const [storedHistoryView, setHistoryView] = useState<HistoryView>(
+    identity === 'account'
+      ? { identity: 'account', status: 'loading' }
+      : { identity: 'guest', status: 'guest' },
+  );
+  const historyView = useMemo<HistoryView>(
+    () =>
+      storedHistoryView.identity === identity
+        ? storedHistoryView
+        : identity === 'account'
+          ? { identity: 'account', status: 'loading' }
+          : { identity: 'guest', status: 'guest' },
+    [identity, storedHistoryView],
   );
   const [historyReloadKey, setHistoryReloadKey] = useState(0);
   const activeConversationIdRef = useRef<string | null>(null);
   const persistedAnswerIdsRef = useRef<Set<string>>(new Set());
+  const historyGenerationRef = useRef(0);
+  const identityRef = useRef(identity);
+  const historyViewRef = useRef(historyView);
   const answer = useLiveAnswer();
+
+  const canApplyDemoResult = useCallback(
+    (generation: number): boolean =>
+      canApplyDemoHistoryResult({
+        operationGeneration: generation,
+        currentGeneration: historyGenerationRef.current,
+        identity: identityRef.current,
+        historyStatus: historyViewRef.current.status,
+      }),
+    [],
+  );
+
+  useEffect(() => {
+    identityRef.current = identity;
+    historyViewRef.current = historyView;
+  }, [historyView, identity]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -130,26 +173,34 @@ export function ChatWelcome({
   useEffect(() => {
     let active = true;
     const controller = new AbortController();
+    const generation = historyGenerationRef.current + 1;
+    historyGenerationRef.current = generation;
     if (identity !== 'account') {
       signOutDemoAccount();
       activeConversationIdRef.current = null;
-      setHistoryView({ status: 'guest' });
       return () => {
         active = false;
         controller.abort();
+        if (historyGenerationRef.current === generation) {
+          historyGenerationRef.current += 1;
+        }
       };
     }
-    setHistoryView({ status: 'loading' });
-    setExportState('idle');
-    setAuthStatus('');
     void readAccountHistory({ signal: controller.signal }).then(async (result) => {
-      if (!active || result.status === 'aborted') return;
+      if (
+        !active ||
+        historyGenerationRef.current !== generation ||
+        result.status === 'aborted'
+      ) {
+        return;
+      }
 
       if (result.status === 'remote-readonly') {
         signOutDemoAccount();
         activeConversationIdRef.current =
           result.conversations[0]?.conversationId ?? null;
         setHistoryView({
+          identity: 'account',
           status: 'remote-readonly',
           conversations: result.conversations,
         });
@@ -159,16 +210,17 @@ export function ChatWelcome({
       if (result.status === 'demo-fallback') {
         try {
           const snapshot = await ensureDemoAccountSession();
-          if (!active) return;
+          if (!active || historyGenerationRef.current !== generation) return;
           setHistoryView(demoHistoryView(snapshot));
           activeConversationIdRef.current =
             snapshot.status === 'account'
               ? snapshot.conversations[0]?.conversationId ?? null
               : null;
         } catch {
-          if (!active) return;
+          if (!active || historyGenerationRef.current !== generation) return;
           activeConversationIdRef.current = null;
           setHistoryView({
+            identity: 'account',
             status: 'error',
             message: '账号历史暂时无法读取，请稍后重试。',
           });
@@ -179,15 +231,22 @@ export function ChatWelcome({
       signOutDemoAccount();
       activeConversationIdRef.current = null;
       if (result.status === 'auth-required') {
-        setHistoryView({ status: 'guest' });
+        setHistoryView({ identity: 'account', status: 'loading' });
         router.replace('/login');
         return;
       }
-      setHistoryView({ status: 'error', message: result.message });
+      setHistoryView({
+        identity: 'account',
+        status: 'error',
+        message: result.message,
+      });
     });
     return () => {
       active = false;
       controller.abort();
+      if (historyGenerationRef.current === generation) {
+        historyGenerationRef.current += 1;
+      }
     };
   }, [historyReloadKey, identity, router]);
 
@@ -206,6 +265,7 @@ export function ChatWelcome({
     }
 
     const answerId = state.answerId;
+    const historyGeneration = historyGenerationRef.current;
     persistedAnswerIdsRef.current.add(answerId);
     const turn = buildPageMemoryHistoryTurn({
       turnId: answerId,
@@ -221,11 +281,15 @@ export function ChatWelcome({
       turn,
       updatedAt: turn.createdAt,
     })
-      .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+      .then((snapshot) => {
+        if (canApplyDemoResult(historyGeneration)) {
+          setHistoryView(demoHistoryView(snapshot));
+        }
+      })
       .catch(() => {
         persistedAnswerIdsRef.current.delete(answerId);
       });
-  }, [answer.state, historyView.status, identity]);
+  }, [answer.state, canApplyDemoResult, historyView.status, identity]);
 
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
@@ -244,7 +308,8 @@ export function ChatWelcome({
     }
 
     signOutDemoAccount();
-    setHistoryView({ status: 'guest' });
+    historyGenerationRef.current += 1;
+    setHistoryView({ identity: 'guest', status: 'guest' });
     answer.reset();
     router.push('/login');
   }
@@ -255,13 +320,18 @@ export function ChatWelcome({
     persistedAnswerIdsRef.current = new Set();
     if (identity === 'account' && historyView.status === 'demo') {
       const conversationId = `conversation-${Date.now()}`;
+      const historyGeneration = historyGenerationRef.current;
       activeConversationIdRef.current = conversationId;
       void createDemoConversation({
         conversationId,
         title: '新对话',
         createdAt: new Date().toISOString(),
       })
-        .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+        .then((snapshot) => {
+          if (canApplyDemoResult(historyGeneration)) {
+            setHistoryView(demoHistoryView(snapshot));
+          }
+        })
         .catch(() => undefined);
     } else {
       activeConversationIdRef.current = null;
@@ -305,7 +375,12 @@ export function ChatWelcome({
           }
           historyMode={historyView.status}
           historyMessage={historyView.status === 'error' ? historyView.message : ''}
-          onRetryHistory={() => setHistoryReloadKey((value) => value + 1)}
+          onRetryHistory={() => {
+            setHistoryView({ identity: 'account', status: 'loading' });
+            setExportState('idle');
+            setAuthStatus('');
+            setHistoryReloadKey((value) => value + 1);
+          }}
           exportingHistory={visibleExportState === 'exporting'}
           exportAnnouncement={exportAnnouncement}
           onExportHistory={() => {
@@ -313,21 +388,28 @@ export function ChatWelcome({
           }}
           onRenameConversation={(conversationId, title) => {
             if (historyView.status !== 'demo') return;
+            const historyGeneration = historyGenerationRef.current;
             void renameDemoConversation({
               conversationId,
               title,
               updatedAt: new Date().toISOString(),
             })
-              .then((snapshot) => setHistoryView(demoHistoryView(snapshot)))
+              .then((snapshot) => {
+                if (canApplyDemoResult(historyGeneration)) {
+                  setHistoryView(demoHistoryView(snapshot));
+                }
+              })
               .catch(() => undefined);
           }}
           onDeleteConversation={(conversationId) => {
             if (historyView.status !== 'demo') return;
+            const historyGeneration = historyGenerationRef.current;
             void removeDemoConversation({
               conversationId,
               deletedAt: new Date().toISOString(),
             })
               .then((snapshot) => {
+                if (!canApplyDemoResult(historyGeneration)) return;
                 setHistoryView(demoHistoryView(snapshot));
                 if (activeConversationIdRef.current === conversationId) {
                   activeConversationIdRef.current =
