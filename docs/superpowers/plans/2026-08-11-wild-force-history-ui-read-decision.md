@@ -30,17 +30,17 @@
 - Consumes: `historyListResponseSchema`, `historyApiErrorSchema`
 - Produces: `readAccountHistory(input?): Promise<AccountHistoryReadResult>`
 
-- [ ] **Step 1: Write the failing client tests**
+- [x] **Step 1: Write the failing client tests**
 
 覆盖严格 `200`、`503 HISTORY_UNAVAILABLE`、`401 AUTH_REQUIRED`、状态/错误码错配、非法 JSON、非法会话记录、网络错误和主动取消；同时断言请求固定为同源 Cookie、无缓存和 JSON Accept。
 
-- [ ] **Step 2: Run the focused test and observe failure**
+- [x] **Step 2: Run the focused test and observe failure**
 
 Run: `corepack pnpm exec vitest run apps/web/src/features/formal-shell/account-history-client.test.ts`
 
 Expected: FAIL because `account-history-client.ts` does not exist.
 
-- [ ] **Step 3: Implement the strict result union**
+- [x] **Step 3: Implement the strict result union**
 
 ```ts
 export type AccountHistoryReadResult =
@@ -53,7 +53,7 @@ export type AccountHistoryReadResult =
 
 请求 `/api/history`；先读取 JSON，再按 HTTP 状态使用共享 schema 严格解析。任何未知组合返回统一安全错误，不透传响应文本；AbortSignal 已取消时返回 `aborted`。
 
-- [ ] **Step 4: Run the focused client test**
+- [x] **Step 4: Run the focused client test**
 
 Run: `corepack pnpm exec vitest run apps/web/src/features/formal-shell/account-history-client.test.ts`
 
@@ -146,4 +146,3 @@ git diff --check
 ```
 
 Expected: all gates exit 0; observed counts are written to `PROJECT_STATUS.md` and this plan.
-
