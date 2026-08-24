@@ -4,15 +4,12 @@ import {
   knowledgeSearchRequestSchema,
   knowledgeSearchResponseSchema,
 } from '@wild-force/contracts/knowledge';
-import {
-  KnowledgeLoadError,
-  loadActiveSnapshot,
-} from '@wild-force/knowledge/load';
+import { KnowledgeLoadError } from '@wild-force/knowledge/load';
 import {
   findRepositoryRoot,
   resolveKnowledgePaths,
 } from '@wild-force/knowledge/paths';
-import { searchKnowledge } from '@wild-force/knowledge/search';
+import { createLocalJsonKnowledgeStore } from '@wild-force/knowledge/store';
 
 export const runtime = 'nodejs';
 
@@ -89,8 +86,8 @@ export async function handleKnowledgeSearch(
   }
 
   try {
-    const snapshot = await loadActiveSnapshot(publishedRoot);
-    const result = searchKnowledge(snapshot, parsed.data);
+    const store = createLocalJsonKnowledgeStore(publishedRoot);
+    const result = await store.search(parsed.data);
     return Response.json(knowledgeSearchResponseSchema.parse(result), {
       headers: noStoreHeaders,
     });

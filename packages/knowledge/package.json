@@ -7,8 +7,14 @@
     "./fingerprint": "./src/fingerprint.ts",
     "./load": "./src/load.ts",
     "./paths": "./src/paths.ts",
+    "./publication-profile": "./src/publication-profile.ts",
     "./publish": "./src/publish.ts",
     "./search": "./src/search.ts",
+    "./hybrid-search": "./src/hybrid-search.ts",
+    "./postgres-knowledge-index": "./src/postgres-knowledge-index.ts",
+    "./postgres-vector-retriever": "./src/postgres-vector-retriever.ts",
+    "./postgres-store": "./src/postgres-store.ts",
+    "./store": "./src/store.ts",
     "./validate": "./src/validate.ts"
   },
   "dependencies": {

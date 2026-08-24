@@ -35,6 +35,7 @@ const emptySnapshotDraft = knowledgeSnapshotSchema.parse({
     version: '2026-08-06.1',
     createdAt: timestamp,
     schemaVersion: '1',
+    publicationProfile: 'full',
     previousVersion: null,
     recordIds: {
       creators: [],

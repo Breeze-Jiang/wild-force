@@ -87,6 +87,7 @@ function emptyCreatorBundle(): CandidateBundle {
     claims: [],
     evidenceRelations: [],
     actionDemos: [],
+    creatorSupplements: [],
     reviews: [],
   };
 }
@@ -569,6 +570,61 @@ describe('controlled knowledge command line workflow', () => {
     });
   });
 
+  it('publishes and audits an authority-core profile without creator supplements', async () => {
+    const repositoryRoot = await temporaryRepository();
+    expect((await importCompleteBundle(repositoryRoot)).code).toBe(0);
+
+    const published = await runCli(
+      'knowledge-publish.mjs',
+      ['--version', '2026-08-07.1', '--profile', 'authority-core'],
+      repositoryRoot,
+    );
+    expect(published.code).toBe(0);
+    expect(JSON.parse(published.stdout)).toMatchObject({
+      status: 'published',
+      profile: 'authority-core',
+      summary: {
+        authoritativeSourceCount: 25,
+        creatorCandidateCounts: {},
+        creatorPublishedCounts: {},
+        coveredTopicCount: 13,
+        coveredMovementCount: 0,
+      },
+    });
+
+    const validated = await runCli(
+      'knowledge-validate.mjs',
+      ['--published'],
+      repositoryRoot,
+    );
+    expect(validated.code).toBe(0);
+    expect(JSON.parse(validated.stdout)).toMatchObject({
+      mode: 'published',
+      profile: 'authority-core',
+      errors: [],
+    });
+
+    const snapshot = JSON.parse(
+      await readFile(
+        path.join(
+          repositoryRoot,
+          'content',
+          'knowledge',
+          'published',
+          '2026-08-07.1',
+          'snapshot.json',
+        ),
+        'utf8',
+      ),
+    );
+    expect(snapshot.creators).toEqual([]);
+    expect(snapshot.actionDemos).toEqual([]);
+    expect(snapshot.creatorSupplements ?? []).toEqual([]);
+    expect(
+      snapshot.contentItems.every(({ origin }) => origin.kind === 'source'),
+    ).toBe(true);
+  });
+
   it('generates a local review report with provenance and warnings', async () => {
     const repositoryRoot = await temporaryRepository();
     expect((await importCompleteBundle(repositoryRoot)).code).toBe(0);
@@ -587,6 +643,12 @@ describe('controlled knowledge command line workflow', () => {
     expect(report).toContain('证据关系');
     expect(report).toContain('广告/风险/身份警告');
     expect(report).toContain('审核动作清单');
+    expect(report).toContain('权威来源逐条核验');
+    expect(report).toContain('source-synthetic-01');
+    expect(report).toContain('创作者作品逐条核验');
+    expect(report).toContain('content-creator-douyin-kaishengwang-work-01');
+    expect(report).toContain('商业内容分离状态');
+    expect(report).toContain('无自动警告，仍需人工复核');
   });
 
   it.each([401, 403, 429])(

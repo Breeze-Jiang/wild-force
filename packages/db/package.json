@@ -1,0 +1,28 @@
+{
+  "name": "@wild-force/db",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./schema": "./src/schema.ts",
+    "./runtime": "./src/runtime.ts",
+    "./migrator": "./src/migrator.ts",
+    "./pg-driver": "./src/pg-driver.ts",
+    "./drizzle-runtime": "./src/drizzle-runtime.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.2",
+    "pg": "8.22.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.3",
+    "@types/pg": "8.21.0",
+    "drizzle-kit": "0.31.10",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "db:generate": "drizzle-kit generate --config drizzle.config.ts",
+    "typecheck": "tsc --noEmit"
+  }
+}

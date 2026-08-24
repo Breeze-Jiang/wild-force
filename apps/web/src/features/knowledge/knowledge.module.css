@@ -221,7 +221,7 @@
   gap: 8px;
 }
 
-.filters select {
+.filterSelect {
   width: 100%;
   min-width: 0;
   padding: 8px 28px 8px 0;

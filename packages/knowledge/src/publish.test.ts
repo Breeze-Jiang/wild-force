@@ -10,6 +10,7 @@ import {
 } from './fingerprint';
 import { loadActiveSnapshot } from './load';
 import { publishSnapshot } from './publish';
+import { validatePublishedSnapshot } from './validate';
 
 const createdAt = '2026-08-06T00:00:00.000+00:00';
 const temporaryRoots: string[] = [];
@@ -40,6 +41,27 @@ describe('stable knowledge fingerprints', () => {
 });
 
 describe('immutable knowledge publication', () => {
+  it('publishes an authority-core snapshot without creator supplements', async () => {
+    const publishedRoot = await temporaryPublishedRoot();
+    const snapshot = await publishSnapshot({
+      bundle: buildCompleteFixture(),
+      publishedRoot,
+      version: '2026-08-07.1',
+      createdAt,
+      profile: 'authority-core',
+    });
+
+    expect(snapshot.manifest.publicationProfile).toBe('authority-core');
+    expect(snapshot.creators).toEqual([]);
+    expect(snapshot.actionDemos).toEqual([]);
+    expect(
+      snapshot.contentItems.every(({ origin }) => origin.kind === 'source'),
+    ).toBe(true);
+    expect(snapshot.manifest.validationSummary.creatorCandidateCounts).toEqual({});
+    expect(snapshot.manifest.validationSummary.coveredMovementCount).toBe(0);
+    expect(validatePublishedSnapshot(snapshot).errors).toEqual([]);
+  });
+
   it('publishes a strictly readable snapshot and atomically activates it', async () => {
     const publishedRoot = await temporaryPublishedRoot();
     const snapshot = await publishSnapshot({

@@ -1,0 +1,24 @@
+{
+  "name": "@wild-force/answer",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./types": "./src/types.ts",
+    "./policy": "./src/policy.ts",
+    "./safety": "./src/safety.ts",
+    "./orchestrator": "./src/orchestrator.ts",
+    "./knowledge-context": "./src/knowledge-context.ts"
+  },
+  "dependencies": {
+    "@wild-force/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@wild-force/knowledge": "workspace:*",
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

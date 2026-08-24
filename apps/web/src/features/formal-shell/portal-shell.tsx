@@ -1,12 +1,17 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
 import styles from './portal-shell.module.css';
 import { WolfStage } from './wolf-stage';
 
 export function PortalShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
   return (
-    <main className={styles.shell}>
+      <main
+        className={styles.shell}
+        data-page={pathname === '/' ? 'landing' : pathname === '/login' ? 'login' : 'portal'}
+      >
       <header className={styles.topRail}>
         <span className={styles.brand}>WILD FORCE</span>
         <span>AYE / FITNESS KNOWLEDGE AGENT</span>

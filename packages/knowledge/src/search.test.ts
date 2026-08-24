@@ -77,8 +77,18 @@ describe('deterministic published knowledge search', () => {
       if (response.outcome !== 'matched') return;
       expect(response.results[0]!.claim.topic).toBe(topic);
       expect(response.results[0]!.sources.length).toBeGreaterThanOrEqual(2);
+      if (topic === 'training-frequency') expect(response.results[0]!.creatorSupplements?.map(({ id }) => id)).toContain('creator-supplement-synthetic-frequency');
     },
   );
+
+  it('matches a natural Chinese beginner frequency question without spaces', () => {
+    const response = searchKnowledge(snapshot, {
+      query: '新手一周安排几次力量训练比较合适？',
+    });
+    expect(response.outcome).toBe('matched');
+    if (response.outcome !== 'matched') return;
+    expect(response.results[0]!.claim.topic).toBe('training-frequency');
+  });
 
   it.each(movementExamples)(
     'attaches only %s demonstrations for a movement query',
@@ -145,6 +155,33 @@ describe('deterministic published knowledge search', () => {
     );
   });
 
+  it('maps the canonical beginner population to reviewed Chinese scopes', () => {
+    const localizedScopes = [
+      ['training-frequency', '健康成年力量训练新手'],
+      ['sleep', '健康成年人'],
+      ['fat-loss', '希望减脂的健康成年人'],
+      ['muscle-gain', '进行规律阻力训练的健康成年人'],
+      ['protein', '进行规律训练的健康成年人'],
+      ['supplements', '健康成年训练者'],
+    ] as const;
+
+    for (const [topic, population] of localizedScopes) {
+      const localizedSnapshot = structuredClone(snapshot);
+      for (const claim of localizedSnapshot.claims.filter(
+        (candidate) => candidate.topic === topic,
+      )) {
+        claim.population = [population];
+        claim.searchKeywords = [topic];
+      }
+      const response = searchKnowledge(localizedSnapshot, {
+        query: topic,
+        topic,
+        population: 'healthy-adult-beginners',
+      });
+      expect(response.outcome, `${topic}: ${population}`).toBe('matched');
+    }
+  });
+
   it('does not depend on the host locale when breaking score ties', () => {
     const localeCompare = vi
       .spyOn(String.prototype, 'localeCompare')
@@ -205,7 +242,7 @@ describe('deterministic published knowledge search', () => {
     const response = searchKnowledge(snapshot, { query: '膝盖疼怎么康复' });
     expect(response.outcome).toBe('medical-safety-boundary');
     expect(response).not.toHaveProperty('results');
-    expect(JSON.stringify(response)).not.toMatch(/creatorViewpoints|actionDemos/);
+    expect(JSON.stringify(response)).not.toMatch(/creatorViewpoints|actionDemos|creatorSupplements/);
   });
 
   it.each([

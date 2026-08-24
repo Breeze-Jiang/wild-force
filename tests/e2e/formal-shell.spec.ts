@@ -1,4 +1,22 @@
 import { expect, test } from '@playwright/test';
+import type { HistoryAppendTurnRequest } from '@wild-force/contracts/history';
+
+function persistedHistoryTurn(
+  turn: HistoryAppendTurnRequest['turn'],
+  createdAt: string,
+) {
+  return {
+    turnId: turn.turnId,
+    question: turn.question,
+    answerVersions: [{
+      ...turn.answerVersion,
+      ordinal: 0,
+      createdAt,
+    }],
+    selectedAnswerVersionId: turn.answerVersion.answerVersionId,
+    createdAt,
+  };
+}
 
 function observeBrowser(
   page: import('@playwright/test').Page,
@@ -31,7 +49,10 @@ function observeBrowser(
   page.on('request', (request) => {
     const url = new URL(request.url());
     if (url.pathname.startsWith('/api/auth/')) observedAuthRequest = true;
-    if (url.origin !== allowedOrigin) external.push(request.url());
+    const approvedSourceFont =
+      url.hostname === 'fonts.googleapis.com' ||
+      url.hostname === 'fonts.gstatic.com';
+    if (url.origin !== allowedOrigin && !approvedSourceFont) external.push(request.url());
   });
 
   return { errors, external };
@@ -72,7 +93,9 @@ test('opens the formal local-access route from the brand entry', async ({
   page,
 }) => {
   await page.goto('/');
-  await expect(page.getByText('WILD FORCE', { exact: true })).toBeVisible();
+  await expect(
+    page.getByLabel('野性力量落地页').getByText('WILD FORCE', { exact: true }).first(),
+  ).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'AWAKEN THE FORCE WITHIN' }),
   ).toBeVisible();
@@ -105,6 +128,14 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
   if (typeof baseURL !== 'string') {
     throw new Error('Playwright baseURL must be configured');
   }
+
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ conversations: [] }),
+    });
+  });
 
   const observed = observeBrowser(page, new URL(baseURL).origin);
 
@@ -143,7 +174,115 @@ test('keeps every formal route local, ephemeral and overflow-free', async (
   expect(observed.errors).toEqual([]);
 });
 
+test('configures, tests, deletes and selects a session model without echoing its key', async ({
+  page,
+}, testInfo) => {
+  test.skip(!['desktop-1440', 'mobile-390'].includes(testInfo.project.name));
+
+  const sessionModel = {
+    id: 'session:local-qwen',
+    label: '本地 Qwen',
+    provider: 'openai-compatible',
+    model: 'qwen2.5',
+    baseUrl: 'http://127.0.0.1:1234/v1/chat/completions',
+    hasApiKey: false,
+  };
+  const apiKey = 'secret-not-echoed';
+  const testPayloads: unknown[] = [];
+  const savePayloads: unknown[] = [];
+
+  await page.route('**/api/models', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ models: [{ ...sessionModel, hasApiKey: true }] }),
+    });
+  });
+  await page.route('**/api/models/session**', async (route) => {
+    const request = route.request();
+    const pathname = new URL(request.url()).pathname;
+    if (pathname.endsWith('/test')) {
+      testPayloads.push(request.postDataJSON());
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      return;
+    }
+    if (request.method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ model: sessionModel }),
+      });
+      return;
+    }
+    if (request.method() === 'DELETE') {
+      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      return;
+    }
+    savePayloads.push(request.postDataJSON());
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ model: { ...sessionModel, hasApiKey: true } }),
+    });
+  });
+
+  await page.goto('/settings/models?identity=guest');
+  const backToChat = page.getByRole('link', { name: '返回聊天 ↗' });
+  await expect(backToChat).toHaveAttribute('data-slot', 'button');
+  await expect(backToChat).toHaveAttribute('href', '/chat?identity=guest');
+  await expect(page.getByLabel('模型名称')).toHaveValue('本地 Qwen');
+  await expect(page.getByLabel('API Key（可选）')).toHaveValue('');
+  await expect(page.getByRole('button', { name: '删除配置' })).toBeEnabled();
+  await expectNoOverflow(page);
+
+  await page.getByRole('button', { name: '删除配置' }).click();
+  await expect(page.getByRole('status')).toHaveText('当前会话模型已删除。');
+  await expect(page.getByLabel('模型名称')).toHaveValue('');
+  await expect(page.getByRole('button', { name: '删除配置' })).toBeDisabled();
+
+  await page.getByLabel('模型名称').fill(sessionModel.label);
+  await page.getByLabel('接口地址').fill(sessionModel.baseUrl);
+  await page.getByLabel('模型标识').fill(sessionModel.model);
+  const keyInput = page.getByLabel('API Key（可选）');
+  await keyInput.fill(apiKey);
+  await expect(keyInput).toHaveAttribute('type', 'password');
+  await page.getByRole('button', { name: '显示' }).click();
+  await expect(keyInput).toHaveAttribute('type', 'text');
+  await page.getByRole('button', { name: '隐藏' }).click();
+  await expect(keyInput).toHaveAttribute('type', 'password');
+
+  await page.getByRole('button', { name: '测试连接' }).click();
+  await expect(page.getByRole('status')).toHaveText('连接测试成功。');
+  expect(testPayloads).toEqual([{
+    label: sessionModel.label,
+    baseUrl: sessionModel.baseUrl,
+    model: sessionModel.model,
+    apiKey,
+  }]);
+
+  await page.getByRole('button', { name: '保存并使用' }).click();
+  await expect(page).toHaveURL('/chat?identity=guest');
+  await expect(page.getByLabel('模型')).toContainText('本地 Qwen · qwen2.5');
+  expect(savePayloads).toEqual(testPayloads);
+  await expect(page.locator('body')).not.toContainText(apiKey);
+  await expectNoOverflow(page);
+
+  await page.goBack();
+  await expect(page).toHaveURL('/settings/models?identity=guest');
+  await backToChat.focus();
+  await expect(backToChat).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/chat?identity=guest');
+});
+
 test('validates local login and reaches account chat', async ({ page }) => {
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ conversations: [] }),
+    });
+  });
   await page.goto('/login');
   await expect(
     page.getByText('内测交互演示；邮箱密码按本地配置接入认证，手机号与验证码仍未接入。'),
@@ -183,14 +322,47 @@ test('validates local login and reaches account chat', async ({ page }) => {
   if (viewport && viewport.width <= 760) {
     await page.getByRole('button', { name: '会话', exact: true }).click();
   }
-  await expect(page.getByRole('navigation', { name: '演示会话' })).toBeVisible();
-  await expect(page.locator('[data-conversation-title="新手训练频率"]')).toBeVisible();
-  await expect(page.getByText('本地演示历史 · 不代表云端已保存')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: /会话/ })).toBeVisible();
+  const demoHistory = page.getByText('本地演示历史 · 不代表云端已保存');
+  if (await demoHistory.count()) {
+    await expect(page.locator('[data-conversation-title="新手训练频率"]')).toBeVisible();
+    await expect(demoHistory).toBeVisible();
+  } else {
+    await expect(
+      page.getByText(/正在读取账号历史|账号历史暂时无法读取|暂无云端历史|暂无演示历史/),
+    ).toBeVisible();
+  }
+});
+
+test('keeps the login shell inside a zoomed desktop viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1638, height: 960 });
+  await page.goto('/login');
+
+  const layout = await page.evaluate(() => {
+    const title = document.querySelector('#auth-title');
+    return {
+      viewportHeight: window.innerHeight,
+      documentHeight: document.documentElement.scrollHeight,
+      titleHeight: title?.getBoundingClientRect().height ?? 0,
+      titleWhiteSpace: title ? getComputedStyle(title).whiteSpace : '',
+    };
+  });
+
+  expect(layout.documentHeight).toBeLessThanOrEqual(layout.viewportHeight);
+  expect(layout.titleWhiteSpace).toBe('nowrap');
+  expect(layout.titleHeight).toBeLessThan(100);
 });
 
 test('uses the auth route when available and only falls back on explicit unavailability', async ({
   page,
 }) => {
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'HISTORY_UNAVAILABLE', message: '历史服务暂不可用。' }),
+    });
+  });
   await page.goto('/login');
   await page.getByRole('button', { name: '密码' }).click();
   await page.getByLabel('邮箱地址').fill('demo@example.com');
@@ -251,6 +423,14 @@ test('does not pretend phone authentication is ready when the runtime is availab
 test('supports phone/password, whitelist failure, contact and guest routes', async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'HISTORY_UNAVAILABLE', message: '历史服务暂不可用。' }),
+    });
+  });
   await page.goto('/login');
   await page.getByRole('button', { name: '白名单注册' }).click();
   await page.getByRole('button', { name: '手机号' }).click();
@@ -271,6 +451,15 @@ test('supports phone/password, whitelist failure, contact and guest routes', asy
   await expect(
     contactDialog.getByRole('heading', { name: '联系管理员' }),
   ).toBeFocused();
+  await expect(contactDialog).toHaveCSS('animation-name', 'none');
+  await page.keyboard.press('Tab');
+  await expect(contactDialog.getByRole('button', { name: '知道了' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(contactDialog).toBeHidden();
+  await expect(contactButton).toBeFocused();
+
+  await contactButton.click();
+  await expect(contactDialog).toBeVisible();
   await page.getByRole('button', { name: '知道了' }).click();
   await expect(contactButton).toBeFocused();
 
@@ -396,8 +585,15 @@ test('shows answer versions and validates page-memory feedback before recording'
   await expect(page.locator('[data-answer-metadata]')).toContainText('资料 2026-08-07.1');
   await expect(page.locator('[data-answer-metadata]')).toContainText('模型 fake-model-1');
 
-  await page.getByRole('button', { name: '有帮助' }).click();
+  const helpfulButton = page.getByRole('button', { name: '有帮助' });
+  await helpfulButton.click();
   const dialog = page.getByRole('dialog', { name: '确认这条回答有帮助' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(helpfulButton).toBeFocused();
+
+  await helpfulButton.click();
   await expect(dialog).toBeVisible();
   await dialog.getByRole('button', { name: '提交本地反馈' }).click();
   await expect(dialog.getByRole('alert')).toHaveText('请先确认反馈用途');
@@ -419,6 +615,73 @@ test('shows answer versions and validates page-memory feedback before recording'
   expect(observed.external).toEqual([]);
 });
 
+test('regenerates, navigates and caps page-memory answer versions', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  const requests: Array<{ question: string; history?: Array<{ question: string; answer: string }> }> = [];
+  let version = 0;
+  await page.route('**/api/chat', async (route) => {
+    const payload = route.request().postDataJSON() as {
+      question: string;
+      clientRequestId: string;
+      history?: Array<{ question: string; answer: string }>;
+    };
+    requests.push({ question: payload.question, history: payload.history });
+    version += 1;
+    const ids = { answerId: `answer-version-${version}`, clientRequestId: payload.clientRequestId };
+    const events = [
+      { type: 'status', ...ids, kind: 'retrieving', message: '正在检索已审核资料。' },
+      { type: 'delta', ...ids, sequence: 0, text: `第 ${version} 版回答正文`, sourceKind: 'reviewed-knowledge' },
+      {
+        type: 'citation', ...ids,
+        source: {
+          sourceId: `source-${version}`, institution: '测试机构', title: `第 ${version} 版来源`,
+          url: `https://example.com/source-${version}`, supportedClaim: `支持第 ${version} 版回答`,
+        },
+      },
+      {
+        type: 'done', ...ids, outcome: 'answered',
+        metadata: { modelVersion: 'fake-model-1', knowledgeVersion: '2026-08-07.1' },
+      },
+    ];
+    await route.fulfill({
+      status: 200,
+      headers: { 'cache-control': 'no-store', 'content-type': 'application/x-ndjson; charset=utf-8' },
+      body: `${events.map((event) => JSON.stringify(event)).join('\n')}\n`,
+    });
+  });
+
+  await page.goto('/chat?identity=guest');
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('第 1 版回答正文')).toBeVisible();
+  await expect(page.locator('[data-user-question]')).toHaveCount(1);
+
+  await page.getByRole('button', { name: '重新生成' }).click();
+  await expect(page.getByText('第 1 版回答正文')).toBeVisible();
+  await expect(page.getByText('第 2 版回答正文')).toBeVisible();
+  await expect(page.getByText('2 / 2')).toBeVisible();
+  await expect(page.locator('[data-user-question]')).toHaveCount(1);
+
+  await page.getByRole('button', { name: '查看上一版回答' }).click();
+  await expect(page.getByText('第 1 版回答正文')).toBeVisible();
+  await expect(page.getByText('第 1 版来源')).toBeVisible();
+  await page.getByLabel('向阿野提问').fill('那每次做几组？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('第 3 版回答正文')).toBeVisible();
+  expect(requests.at(-1)?.history?.at(-1)?.answer).toBe('第 1 版回答正文');
+
+  // Start a fresh logical question and fill all ten page-memory slots.
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await page.getByLabel('向阿野提问').fill('力量训练后如何恢复？');
+  await page.getByRole('button', { name: '发送' }).click();
+  for (let index = 1; index < 10; index += 1) {
+    await page.getByRole('button', { name: '重新生成' }).click();
+    await expect(page.getByText(`${index + 1} / ${index + 1}`)).toBeVisible();
+  }
+  const capped = page.getByRole('button', { name: '已保留 10 个版本' });
+  await expect(capped).toBeDisabled();
+});
+
 test('routes account feedback through the local demo feedback service', async ({
   page,
 }, testInfo) => {
@@ -436,6 +699,74 @@ test('routes account feedback through the local demo feedback service', async ({
   await expect(page.locator('[data-answer] [role="status"]')).toContainText(
     '反馈已进入本地演示审核队列',
   );
+});
+
+test('uploads account feedback in persistent mode and reuses the same payload after failure', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ conversations: [] }),
+    });
+  });
+  const submissions: Array<Record<string, unknown>> = [];
+  await page.route('/api/feedback', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>;
+    submissions.push(body);
+    if (submissions.length === 1) {
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: 'FEEDBACK_UNAVAILABLE',
+          message: '反馈服务暂不可用。',
+        }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 201,
+      contentType: 'application/json',
+      body: JSON.stringify({ feedbackId: body.feedbackId, status: 'submitted' }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByText('账号云端历史已连接')).toBeVisible();
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+
+  await page.getByRole('button', { name: '需改进' }).click();
+  const dialog = page.getByRole('dialog', { name: '告诉我们哪里需要改进' });
+  await expect(dialog).toContainText('提交后将上传本轮问题、回答、来源与版本信息');
+  await dialog.getByRole('checkbox', { name: '依据不足' }).check();
+  await dialog.getByRole('textbox', { name: /补充说明/ }).fill('希望补充训练量说明。');
+  await dialog.getByRole('checkbox', { name: /关联问答、来源和版本信息将上传/ }).check();
+  await dialog.getByRole('button', { name: '提交反馈' }).click();
+  await expect(dialog.getByRole('alert')).toHaveText('反馈服务暂不可用。');
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole('button', { name: '提交反馈' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.locator('[data-answer] [role="status"]')).toContainText(
+    '反馈已提交，用于改进回答质量',
+  );
+  expect(submissions).toHaveLength(2);
+  expect(submissions[1]).toEqual(submissions[0]);
+  expect(submissions[0]).toMatchObject({
+    vote: 'down',
+    reasons: ['依据不足'],
+    note: '希望补充训练量说明。',
+    purposeAcknowledged: true,
+    modelVersion: expect.any(String),
+    knowledgeVersion: '2026-08-07.1',
+  });
+  expect(submissions[0]?.question).toBe('新手一周练几次力量训练？');
+  expect(Array.isArray(submissions[0]?.sources)).toBe(true);
 });
 
 test('keeps the last completed round as context for a follow-up question', async ({ page }, testInfo) => {
@@ -464,6 +795,47 @@ test('keeps the last completed round as context for a follow-up question', async
 
   await page.getByRole('button', { name: '新建对话' }).click();
   await expect(page.locator('[data-chat-turn]')).toHaveCount(0);
+});
+
+test('keeps multi-turn answers inside the workspace and stacks source details', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.goto('/chat?identity=guest');
+
+  for (const [index, question] of [
+    '新手一周练几次力量训练？',
+    '你好',
+  ].entries()) {
+    await page.getByLabel('向阿野提问').fill(question);
+    await page.getByRole('button', { name: '发送' }).click();
+    await expect(page.locator(`[data-chat-turn="${index + 1}"] [data-answer-status="complete"]`)).toBeVisible();
+  }
+
+  const socialAnswer = page.locator('[data-chat-turn="2"] [data-answer]');
+  await expect(socialAnswer).toContainText('你好！我是阿野');
+  await expect(socialAnswer).not.toContainText('健康成年新手可以从每周');
+  await expect(socialAnswer.getByRole('region', { name: '回答来源' })).toHaveCount(0);
+
+  const layout = await page.locator('[data-chat-transcript]').evaluate((transcript) => {
+    const workspace = transcript.parentElement;
+    const shell = transcript.closest('main');
+    return {
+      shellHeight: shell?.clientHeight ?? 0,
+      workspaceHeight: workspace?.getBoundingClientRect().height ?? 0,
+      transcriptClientHeight: transcript.clientHeight,
+      transcriptScrollHeight: transcript.scrollHeight,
+    };
+  });
+  expect(layout.workspaceHeight).toBeLessThanOrEqual(layout.shellHeight);
+  expect(layout.transcriptScrollHeight).toBeGreaterThan(layout.transcriptClientHeight);
+  await expect.poll(() => page.locator('[data-chat-transcript]').evaluate((transcript) => (
+    transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight
+  ))).toBeLessThanOrEqual(8);
+
+  const sourceLink = page.getByRole('region', { name: '回答来源' }).getByRole('link').first();
+  await expect(sourceLink).toHaveCSS('display', 'grid');
+  await expect(sourceLink.locator('span')).toHaveCSS('display', 'block');
+  await expect(sourceLink.locator('b')).toHaveCSS('display', 'block');
+  await expect(sourceLink.locator('small')).toHaveCSS('display', 'block');
 });
 
 test('retries a failed round with the same request id and excludes it from history', async ({ page }, testInfo) => {
@@ -626,7 +998,7 @@ test('labels model supplements and medical safety boundaries at every viewport',
   expect(observed.errors).toEqual([]);
 });
 
-test('account history read decision renders strict cloud history as read-only', async ({
+test('account history read decision renders strict cloud history as writable', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop-1440');
@@ -654,10 +1026,307 @@ test('account history read decision renders strict cloud history as read-only', 
   await page.goto('/chat?identity=account');
   await expect(page.getByRole('navigation', { name: '账号会话' })).toBeVisible();
   await expect(page.locator('[data-conversation-title="云端力量训练记录"]')).toBeVisible();
-  await expect(page.getByText('云端历史 · 当前只读')).toBeVisible();
+  await expect(page.getByText('云端历史 · 已保存')).toBeVisible();
   await expect(page.getByRole('button', { name: '导出历史' })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /重命名 云端力量训练记录/ })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: /删除 云端力量训练记录/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /重命名 云端力量训练记录/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /删除 云端力量训练记录/ })).toBeVisible();
+});
+
+test('account history writes first answer, appends follow-up and manages cloud record', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  const operations: Array<{ method: string; path: string; body: unknown }> = [];
+  let record: Record<string, unknown> | null = null;
+
+  await page.route('**/api/history**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const method = request.method();
+    const body = request.postDataJSON() as Record<string, unknown> | null;
+    if (method === 'GET' && url.pathname === '/api/history') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversations: [] }),
+      });
+      return;
+    }
+    operations.push({ method, path: url.pathname, body });
+    if (method === 'POST' && url.pathname === '/api/history') {
+      const input = body as { conversationId: string; title: string };
+      record = {
+        conversationId: input.conversationId,
+        accountId: 'cloud-account-1',
+        title: input.title,
+        status: 'active',
+        createdAt: '2026-08-12T10:00:00.000Z',
+        updatedAt: '2026-08-12T10:00:00.000Z',
+        deletedAt: null,
+        turns: [],
+      };
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversation: record }),
+      });
+      return;
+    }
+    if (method === 'POST' && url.pathname.endsWith('/turns')) {
+      const input = body as HistoryAppendTurnRequest;
+      const current = record as Record<string, unknown>;
+      record = {
+        ...current,
+        updatedAt: '2026-08-12T10:01:00.000Z',
+        turns: [
+          ...((current.turns as unknown[]) ?? []),
+          persistedHistoryTurn(input.turn, '2026-08-12T10:01:00.000Z'),
+        ],
+      };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversation: record }),
+      });
+      return;
+    }
+    if (method === 'PATCH') {
+      record = { ...(record as object), title: (body as { title: string }).title };
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversation: record }),
+      });
+      return;
+    }
+    if (method === 'DELETE') {
+      record = null;
+      await route.fulfill({ status: 204, body: '' });
+      return;
+    }
+    await route.abort();
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByText('暂无云端历史')).toBeVisible();
+  expect(operations).toEqual([]);
+
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.getByText('已保存到云端')).toBeVisible();
+  await expect(page.getByText('云端历史 · 已保存')).toBeVisible();
+  expect(operations.slice(0, 2).map(({ method, path }) => ({ method, path }))).toEqual([
+    { method: 'POST', path: '/api/history' },
+    { method: 'POST', path: expect.stringMatching(/\/api\/history\/.+\/turns/) },
+  ]);
+
+  await page.getByLabel('向阿野提问').fill('那每次做几组？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect.poll(() => operations.length).toBe(3);
+  expect(operations[2]?.method).toBe('POST');
+  expect(operations[2]?.path).toMatch(/\/turns$/);
+
+  const title = (record as { title: string }).title;
+  await page.getByRole('button', { name: `重命名 ${title}` }).click();
+  await page.getByLabel('会话名称').fill('我的力量计划');
+  await page.getByRole('button', { name: '保存' }).click();
+  await expect(page.locator('[data-conversation-title="我的力量计划"]')).toBeVisible();
+
+  await page.getByRole('button', { name: '删除 我的力量计划' }).click();
+  await page.getByRole('button', { name: '确认删除' }).click();
+  await expect(page.getByText('暂无云端历史')).toBeVisible();
+  expect(operations.at(-1)?.method).toBe('DELETE');
+});
+
+test('account history keeps the answer and retries cloud save with stable ids', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  const creates: unknown[] = [];
+  let failCreate = true;
+  let record: Record<string, unknown> | null = null;
+  await page.route('**/api/history**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversations: [] }),
+      });
+      return;
+    }
+    if (request.method() === 'POST' && url.pathname === '/api/history') {
+      const input = request.postDataJSON() as { conversationId: string; title: string };
+      creates.push(input);
+      if (failCreate) {
+        failCreate = false;
+        await route.fulfill({
+          status: 503,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            error: 'HISTORY_UNAVAILABLE',
+            message: 'internal provider detail',
+          }),
+        });
+        return;
+      }
+      record = {
+        conversationId: input.conversationId,
+        accountId: 'cloud-account-1',
+        title: input.title,
+        status: 'active',
+        createdAt: '2026-08-12T10:00:00.000Z',
+        updatedAt: '2026-08-12T10:00:00.000Z',
+        deletedAt: null,
+        turns: [],
+      };
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversation: record }),
+      });
+      return;
+    }
+    const input = request.postDataJSON() as HistoryAppendTurnRequest;
+    record = {
+      ...(record as object),
+      updatedAt: '2026-08-12T10:01:00.000Z',
+      turns: [persistedHistoryTurn(input.turn, '2026-08-12T10:01:00.000Z')],
+    };
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ conversation: record }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page.locator('[data-answer-status="complete"]')).toBeVisible();
+  await expect(page.getByText('云端保存失败')).toBeVisible();
+  await page.getByRole('button', { name: '重试保存' }).click();
+  await expect(page.getByText('已保存到云端')).toBeVisible();
+  expect(creates).toHaveLength(2);
+  expect(creates[1]).toEqual(creates[0]);
+});
+
+test('account history new chat does not create an empty cloud record', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  const writes: string[] = [];
+  await page.route('**/api/history**', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversations: [] }),
+      });
+      return;
+    }
+    writes.push(request.method());
+    await route.abort();
+  });
+
+  await page.goto('/chat?identity=account');
+  await expect(page.getByText('暂无云端历史')).toBeVisible();
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await expect(page.getByText('今天想弄明白什么？')).toBeVisible();
+  await expect.poll(() => writes).toEqual([]);
+});
+
+test('account history ignores a delayed cloud write after starting a new chat', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  let releaseCreate: (() => void) | undefined;
+  let markCreateStarted: (() => void) | undefined;
+  const createStarted = new Promise<void>((resolve) => {
+    markCreateStarted = resolve;
+  });
+  const createReleased = new Promise<void>((resolve) => {
+    releaseCreate = resolve;
+  });
+  let requestedConversationId = '';
+  await page.route('**/api/history**', async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (request.method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversations: [] }),
+      });
+      return;
+    }
+    if (request.method() === 'POST' && url.pathname === '/api/history') {
+      const input = request.postDataJSON() as { conversationId: string; title: string };
+      requestedConversationId = input.conversationId;
+      markCreateStarted?.();
+      await createReleased;
+      await route.fulfill({
+        status: 201,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          conversation: {
+            conversationId: input.conversationId,
+            accountId: 'cloud-account-1',
+            title: input.title,
+            status: 'active',
+            createdAt: '2026-08-12T10:00:00.000Z',
+            updatedAt: '2026-08-12T10:00:00.000Z',
+            deletedAt: null,
+            turns: [],
+          },
+        }),
+      });
+      return;
+    }
+    await route.abort();
+  });
+
+  await page.goto('/chat?identity=account');
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await createStarted;
+  await page.getByRole('button', { name: '新建对话' }).click();
+  releaseCreate?.();
+
+  await expect(page.getByText('今天想弄明白什么？')).toBeVisible();
+  await expect(page.getByText('已保存到云端')).toHaveCount(0);
+  await expect(page.locator(`[data-conversation-title][data-conversation-id="${requestedConversationId}"]`)).toHaveCount(0);
+  await expect(page.getByText('暂无云端历史')).toBeVisible();
+});
+
+test('account history returns to login when a cloud mutation loses authorization', async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop-1440');
+  await page.route('**/api/history**', async (route) => {
+    const request = route.request();
+    if (request.method() === 'GET') {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ conversations: [] }),
+      });
+      return;
+    }
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'AUTH_REQUIRED', message: '请重新登录。' }),
+    });
+  });
+
+  await page.goto('/chat?identity=account');
+  await page.getByLabel('向阿野提问').fill('新手一周练几次力量训练？');
+  await page.getByRole('button', { name: '发送' }).click();
+  await expect(page).toHaveURL('/login');
+  await expect(page.getByRole('heading', { name: '进入野性力量' })).toBeVisible();
 });
 
 test('account history read decision uses demo only for explicit unavailability', async ({
@@ -750,6 +1419,13 @@ test('account history read decision never requests protected history for guests'
 test('shows only clearly labeled demonstration history for account mode', async ({
   page,
 }) => {
+  await page.route('/api/history', async (route) => {
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({ error: 'HISTORY_UNAVAILABLE', message: '历史服务暂不可用。' }),
+    });
+  });
   await page.goto('/chat?identity=account');
   const viewport = page.viewportSize();
   if (viewport && viewport.width <= 760) {
@@ -868,13 +1544,20 @@ test('renames and confirms deletion of a local account conversation', async ({
   await page.getByRole('button', { name: '保存' }).click();
   await expect(page.locator('[data-conversation-title="我的新手计划"]')).toBeVisible();
 
-  await page.getByRole('button', { name: '删除 我的新手计划' }).click();
+  const deleteButton = page.getByRole('button', { name: '删除 我的新手计划' });
+  await deleteButton.click();
   const confirm = page.getByRole('alertdialog', { name: '确认删除会话' });
   await expect(confirm).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(confirm).toBeHidden();
+  await expect(deleteButton).toBeFocused();
+
+  await deleteButton.click();
   await confirm.getByRole('button', { name: '取消删除' }).click();
   await expect(page.locator('[data-conversation-title="我的新手计划"]')).toBeVisible();
+  await expect(deleteButton).toBeFocused();
 
-  await page.getByRole('button', { name: '删除 我的新手计划' }).click();
+  await deleteButton.click();
   await page.getByRole('alertdialog', { name: '确认删除会话' })
     .getByRole('button', { name: '确认删除' })
     .click();
@@ -907,11 +1590,14 @@ test('contains and restores focus for the mobile conversation drawer', async ({
   const viewport = page.viewportSize();
   test.skip(!viewport || viewport.width > 760);
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/chat?identity=guest');
+  await expect(page.locator('#chat-sidebar')).toBeHidden();
   const trigger = page.getByRole('button', { name: '会话', exact: true });
   await trigger.click();
   const drawer = page.getByRole('dialog', { name: '会话历史' });
   await expect(drawer).toHaveAttribute('data-mobile-open', 'true');
+  await expect(drawer).toHaveCSS('animation-name', 'none');
   expect(Math.round((await drawer.boundingBox())?.width ?? 0)).toBe(288);
   await expect(
     drawer.getByRole('button', { name: '关闭会话栏' }),

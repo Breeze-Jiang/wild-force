@@ -1,46 +1,42 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import type { ReactNode } from 'react';
+import { Button } from '../../components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '../../components/ui/dialog';
 import styles from './login-experience.module.css';
 
 type ContactDialogProps = {
   open: boolean;
   onClose: () => void;
+  children: ReactNode;
 };
 
-export function ContactDialog({ open, onClose }: ContactDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function ContactDialog({ open, onClose, children }: ContactDialogProps) {
   const titleRef = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-
-    if (open && !dialog.open) {
-      dialog.showModal();
-      titleRef.current?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-  }, [open]);
-
   return (
-    <dialog
-      ref={dialogRef}
-      className={styles.dialog}
-      aria-labelledby="contact-title"
-      onClose={onClose}
-    >
-      <p className={styles.dialogEyebrow}>ACCESS REQUEST / 04</p>
-      <h2 id="contact-title" ref={titleRef} tabIndex={-1}>
-        联系管理员
-      </h2>
-      <p>
-        当前是本地演示，尚未接入真实客服。管理员联系方式会在正式内测前单独批准。
-      </p>
-      <button type="button" onClick={onClose}>
-        知道了
-      </button>
-    </dialog>
+    <Dialog open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent className={styles.dialog} onOpenAutoFocus={(event) => { event.preventDefault(); titleRef.current?.focus(); }}>
+        <DialogHeader>
+          <p className={styles.dialogEyebrow}>ACCESS REQUEST / 04</p>
+          <DialogTitle ref={titleRef} tabIndex={-1}>联系管理员</DialogTitle>
+          <DialogDescription>
+            当前是本地演示，尚未接入真实客服。管理员联系方式会在正式内测前单独批准。
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter>
+          <Button type="button" variant="primary" onClick={onClose}>知道了</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

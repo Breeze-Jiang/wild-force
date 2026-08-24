@@ -92,7 +92,7 @@ assert.match(workspaces, /packages\/\*/);
 assert.match(workspaces, /saveExact: true/);
 assert.match(workspaces, /strictPeerDependencies: true/);
 assert.match(workspaces, /autoInstallPeers: false/);
-assert.match(workspaces, /allowBuilds:\r?\n\s+sharp: true/);
+assert.match(workspaces, /allowBuilds:[\s\S]*?\r?\n\s+sharp: true/);
 
 const webPackage = JSON.parse(
   await readFile(path.join(repositoryRoot, 'apps/web/package.json'), 'utf8'),

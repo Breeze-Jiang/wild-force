@@ -14,6 +14,7 @@ export default defineConfig([
   },
   globalIgnores([
     '**/.next/**',
+    '**/.next-mvp/**',
     '.superpowers/**',
     'artifacts/**',
     'coverage/**',

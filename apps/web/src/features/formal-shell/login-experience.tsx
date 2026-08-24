@@ -1,9 +1,11 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ContactDialog } from './contact-dialog';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
 import type {
   AuthIntent,
   AuthMethod,
@@ -12,6 +14,8 @@ import type {
 } from './contracts';
 import { validateMockAuth } from './contracts';
 import styles from './login-experience.module.css';
+import { ensureDemoAccountSession } from './demo-account-runtime';
+import { probeAuthRuntime, submitEmailPasswordAuth } from './auth-client';
 
 const AUTH_INTENTS: AuthIntent[] = ['login', 'register'];
 const IDENTITY_CHANNELS: IdentityChannel[] = ['email', 'phone'];
@@ -19,9 +23,9 @@ const AUTH_METHODS: AuthMethod[] = ['password', 'code'];
 
 export function LoginExperience() {
   const router = useRouter();
+  const authRef = useRef<HTMLElement>(null);
   const identifierRef = useRef<HTMLInputElement>(null);
   const secretRef = useRef<HTMLInputElement>(null);
-  const contactButtonRef = useRef<HTMLButtonElement>(null);
   const [intent, setIntent] = useState<AuthIntent>('login');
   const [channel, setChannel] = useState<IdentityChannel>('email');
   const [method, setMethod] = useState<AuthMethod>('code');
@@ -29,7 +33,25 @@ export function LoginExperience() {
   const [secret, setSecret] = useState('');
   const [errors, setErrors] = useState<MockAuthErrors>({});
   const [status, setStatus] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
+
+  useEffect(() => {
+    const node = authRef.current;
+    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    function onPointerMove(event: PointerEvent) {
+      if (!node) return;
+      const rect = node.getBoundingClientRect();
+      const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      node.style.setProperty('--pointer-x', x.toFixed(3));
+      node.style.setProperty('--pointer-y', y.toFixed(3));
+    }
+
+    node.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => node.removeEventListener('pointermove', onPointerMove);
+  }, []);
 
   const identifierLabel = channel === 'email' ? '邮箱地址' : '手机号码';
   const secretLabel = method === 'code' ? '验证码' : '密码';
@@ -39,7 +61,7 @@ export function LoginExperience() {
     setStatus('');
   }
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = validateMockAuth({
       intent,
@@ -57,16 +79,90 @@ export function LoginExperience() {
     }
 
     setErrors({});
-    router.push('/chat?identity=account');
+    setSubmitting(true);
+
+    const enterDemoSession = async (reason: string) => {
+      setStatus(reason);
+      try {
+        await ensureDemoAccountSession();
+        router.push('/chat?identity=account');
+      } catch {
+        setSubmitting(false);
+        setStatus('演示会话暂时不可用，请稍后重试');
+      }
+    };
+
+    try {
+      if (channel === 'email' && method === 'password') {
+        const result = await submitEmailPasswordAuth({
+          intent,
+          email: identifier,
+          password: secret,
+        });
+
+        if (result.ok) {
+          router.push('/chat?identity=account');
+          return;
+        }
+
+        if (result.code === 'unavailable') {
+          await enterDemoSession('本地认证未配置，当前进入本地演示…');
+          return;
+        }
+
+        setSubmitting(false);
+        setStatus(result.message);
+        if (result.code === 'not-allowlisted') {
+          identifierRef.current?.focus();
+        } else if (result.code === 'invalid-credentials') {
+          secretRef.current?.focus();
+        }
+        return;
+      }
+
+      // Code-based and phone flows remain explicit demo paths until their providers are wired.
+      if (method === 'code') {
+        await enterDemoSession('验证码认证未配置，当前进入本地演示…');
+        return;
+      }
+
+      const runtime = await probeAuthRuntime();
+      if (runtime.available) {
+        setSubmitting(false);
+        setStatus('当前真实认证方式尚未接入，请使用邮箱 + 密码。');
+        identifierRef.current?.focus();
+        return;
+      }
+
+      if (runtime.code === 'unavailable') {
+        await enterDemoSession('真实认证未配置，当前进入本地演示…');
+        return;
+      }
+
+      setSubmitting(false);
+      setStatus('认证服务暂时不可用，请稍后重试。');
+      identifierRef.current?.focus();
+    } catch {
+      setSubmitting(false);
+      setStatus('认证服务暂时不可用，请稍后重试。');
+      identifierRef.current?.focus();
+    }
   }
 
   function closeContactDialog() {
     setContactOpen(false);
-    window.setTimeout(() => contactButtonRef.current?.focus(), 0);
   }
 
   return (
-    <section className={styles.auth} aria-labelledby="auth-title">
+    <section
+      ref={authRef}
+      className={styles.auth}
+      aria-labelledby="auth-title"
+      data-submitting={submitting}
+      data-intent={intent}
+      data-channel={channel}
+      data-method={method}
+    >
       <aside className={styles.manifesto} aria-label="野性力量宣言">
         <p>THE INNER FRONTIER / 内在边界</p>
         <h2>
@@ -88,14 +184,18 @@ export function LoginExperience() {
         <header>
           <p>SIGN IN / 01 · ENTER THE WILD</p>
           <h1 id="auth-title">进入野性力量</h1>
-          <p className={styles.notice}>内测交互演示，不会发送短信或邮件。</p>
+          <p className={styles.notice}>
+            内测交互演示；邮箱密码按本地配置接入认证，手机号与验证码仍未接入。
+          </p>
         </header>
 
         <div className={styles.switches} aria-label="登录或注册">
           {AUTH_INTENTS.map((value) => (
-            <button
+            <Button
               key={value}
               type="button"
+              variant="ghost"
+              className={styles.switch}
               aria-pressed={intent === value}
               onClick={() => {
                 setIntent(value);
@@ -103,7 +203,7 @@ export function LoginExperience() {
               }}
             >
               {value === 'login' ? '登录' : '白名单注册'}
-            </button>
+            </Button>
           ))}
         </div>
 
@@ -112,9 +212,11 @@ export function LoginExperience() {
             <legend>账号类型</legend>
             <div className={styles.switches}>
               {IDENTITY_CHANNELS.map((value) => (
-                <button
+                <Button
                   key={value}
                   type="button"
+                  variant="ghost"
+                  className={styles.switch}
                   aria-pressed={channel === value}
                   onClick={() => {
                     setChannel(value);
@@ -123,7 +225,7 @@ export function LoginExperience() {
                   }}
                 >
                   {value === 'email' ? '邮箱' : '手机号'}
-                </button>
+                </Button>
               ))}
             </div>
           </fieldset>
@@ -132,9 +234,11 @@ export function LoginExperience() {
             <legend>验证方式</legend>
             <div className={styles.switches}>
               {AUTH_METHODS.map((value) => (
-                <button
+                <Button
                   key={value}
                   type="button"
+                  variant="ghost"
+                  className={styles.switch}
                   aria-pressed={method === value}
                   onClick={() => {
                     setMethod(value);
@@ -143,13 +247,13 @@ export function LoginExperience() {
                   }}
                 >
                   {value === 'password' ? '密码' : '验证码'}
-                </button>
+                </Button>
               ))}
             </div>
           </fieldset>
 
           <label htmlFor="login-identifier">{identifierLabel}</label>
-          <input
+          <Input
             id="login-identifier"
             ref={identifierRef}
             value={identifier}
@@ -164,7 +268,7 @@ export function LoginExperience() {
 
           <label htmlFor="login-secret">{secretLabel}</label>
           <div className={styles.secretRow}>
-            <input
+            <Input
               id="login-secret"
               ref={secretRef}
               type={method === 'password' ? 'password' : 'text'}
@@ -177,15 +281,18 @@ export function LoginExperience() {
               onChange={(event) => setSecret(event.target.value)}
             />
             {method === 'code' ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
+                className={styles.codeButton}
                 onClick={() => {
                   setSecret('246810');
                   setStatus('演示验证码已填入');
                 }}
               >
                 获取演示码
-              </button>
+              </Button>
             ) : null}
           </div>
           <p id="secret-error" className={styles.error} role="alert">
@@ -200,31 +307,23 @@ export function LoginExperience() {
           <p className={styles.persistence}>
             游客对话不保存 · 登录后保存将在后续真实认证切片接入
           </p>
-          <button className={styles.submit} type="submit">
+          <Button className={styles.submit} variant="primary" type="submit" disabled={submitting}>
             {intent === 'login' ? '进入阿野' : '申请并进入'}
             <span aria-hidden="true">↗</span>
-          </button>
+          </Button>
           <p className={styles.status} aria-live="polite">
             {status}
           </p>
         </form>
 
-        <button
-          className={styles.guest}
-          type="button"
-          onClick={() => router.push('/chat?identity=guest')}
-        >
+        <Button className={styles.guest} variant="outline" type="button" onClick={() => router.push('/chat?identity=guest')}>
           游客体验 <span aria-hidden="true">本次对话不保存 →</span>
-        </button>
-        <button
-          ref={contactButtonRef}
-          className={styles.contact}
-          type="button"
-          onClick={() => setContactOpen(true)}
-        >
-          未在白名单？联系管理员
-        </button>
-        <ContactDialog open={contactOpen} onClose={closeContactDialog} />
+        </Button>
+        <ContactDialog open={contactOpen} onClose={closeContactDialog}>
+          <Button className={styles.contact} variant="ghost" type="button" onClick={() => setContactOpen(true)}>
+            未在白名单？联系管理员
+          </Button>
+        </ContactDialog>
       </div>
     </section>
   );

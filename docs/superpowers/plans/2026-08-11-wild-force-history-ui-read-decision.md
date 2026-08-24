@@ -132,11 +132,11 @@ Expected: focused client and affected desktop cases pass.
 **Interfaces:**
 - Records: observed page read/fallback behavior and remaining write No-Go
 
-- [ ] **Step 1: Update durable sources and structural guard**
+- [x] **Step 1: Update durable sources and structural guard**
 
 记录页面已经消费只读 API、严格回退条件、只读操作限制、登录失效清理和错误重试；继续标注写 API、云数据库、生产 Cookie 与跨设备同步 No-Go。
 
-- [ ] **Step 2: Run the single final aggregate gate**
+- [x] **Step 2: Run the single final aggregate gate**
 
 Run:
 
@@ -146,3 +146,10 @@ git diff --check
 ```
 
 Expected: all gates exit 0; observed counts are written to `PROJECT_STATUS.md` and this plan.
+
+Observed:
+
+- `node scripts/verify-project-contracts.mjs`：通过，账号历史严格读取、只读回退与代际保护守门生效。
+- 聚焦全路由烟雾回归：4/4 视口通过；测试使用严格空 `200` 历史夹具，专门的 503/401/非回退错误用例保持独立。
+- `corepack pnpm verify`：退出 0；单元测试 326/326、集成测试 144/144、E2E 99 通过且 57 条按视口条件跳过（共 156 项），格式、lint、类型、数据库结构、生产 No-Go、构建、结构、原型和项目合同守门均通过。
+- 本切片未修改数据库、认证 Route 或持久化 schema，因此没有重复执行 Docker-backed `test:database:integration`；最近一次 11/11 证据继续保留在 `PROJECT_STATUS.md`。

@@ -10,7 +10,7 @@
       "reviewedTopicScopes": [],
       "admissionState": "candidate",
       "restrictionReasons": [
-        "用户提供的截图仅能确认显示名和抖音号，尚未核验规范主页 URL。",
+        "主页 URL 已由用户提供，并在合作作品文案中被 @ 提及；独立身份准入审核仍未完成。",
         "专业资质、适用主题和身份背景尚未通过独立公开资料核验。",
         "截图显示经营信息，商业内容与非商业知识分享尚未逐作品分离审核。"
       ],
@@ -26,7 +26,7 @@
       "reviewedTopicScopes": [],
       "admissionState": "candidate",
       "restrictionReasons": [
-        "用户提供的截图仅能确认显示名和抖音号，尚未核验规范主页 URL。",
+        "主页 URL 已通过公开作品作者链接与用户提供链接对照，但创作者准入审核仍未完成。",
         "截图中的康复培训、门店与应用介绍不能作为专业资质证明，身份背景尚未独立核验。",
         "截图显示合作上星图和经营信息，商业内容与非商业知识分享尚未逐作品分离审核。"
       ],
@@ -35,7 +35,116 @@
     }
   ],
   "sources": [],
-  "contentItems": [],
+  "contentItems": [
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-001",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化①——训练计划",
+      "originalUrl": "https://v.douyin.com/QEzTg2tOsrQ/",
+      "availability": "available",
+      "excerpt": "介绍三分化系列的动作选择、周期计划、设计思路和训练注意事项。",
+      "summaryZh": "凯圣王与谭成义介绍三分化训练系列的动作选择、周期计划、设计思路和训练注意事项；当前仅作为博主观点与系列导航候选，具体计划需与权威资料逐项核对。",
+      "contentFingerprint": "sha256:521f2952c1271eec63eb09b6f5f1657aa8f83e3db3664c1b65ad02d9b38a1a41",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-002",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化②——跟练胸肩三头",
+      "originalUrl": "https://v.douyin.com/kpfNcUl69xY/",
+      "availability": "available",
+      "excerpt": "展示胸、肩、三头训练日的动作安排，并在训练中讲解常见错误和技巧。",
+      "summaryZh": "跟练胸肩三头训练日，涉及杠铃卧推、哑铃上斜卧推、双杠臂屈伸、仰卧屈伸和 Y 字侧平举，并穿插热身、常见错误与技巧；动作建议仍需与权威资料和人工审核对照。",
+      "contentFingerprint": "sha256:c49b2d9a1640f3ca160f9296e65af530425de1e530c043d0ff3004a6d660a90b",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-003",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化③——名词释义",
+      "originalUrl": "https://v.douyin.com/ybW9IV_H8r0/",
+      "availability": "available",
+      "excerpt": "解释组间歇、RM、RPE、公斤、重量选择和训练频率等系列术语。",
+      "summaryZh": "对三分化系列涉及的组间歇、RM、RPE、重量选择和训练频率等术语作入门解释；术语含义和适用边界需与权威资料逐项核对后才能用于回答。",
+      "contentFingerprint": "sha256:d9e9e0ee1c510a6fabf1ebe52a6c8825639382ace0911b01c5e5af67f0b09940",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-004",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化④——跟练背三角肌后束二头",
+      "originalUrl": "https://v.douyin.com/PzqGiFjWUno/",
+      "availability": "available",
+      "excerpt": "展示背、三角肌后束和二头训练日的动作安排与训练注意事项。",
+      "summaryZh": "跟练背部、三角肌后束和二头训练日，涉及单手钢线下拉、单手器械划船、对握下拉、开肘下拉和钢线弯举；动作技术点、训练量和安全边界待人工审核。",
+      "contentFingerprint": "sha256:e82b604e974a3286e820de092a57fda3ad34869ee7eab81e290254873da5d331",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-005",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化⑤——跟练腿股四头肌腘绳肌",
+      "originalUrl": "https://v.douyin.com/31uw-HpIm1I/",
+      "availability": "available",
+      "excerpt": "展示腿部训练日的热身与动作安排，包括单腿硬拉、保加利亚蹲、高脚杯深蹲、罗马尼亚硬拉和山羊挺身。",
+      "summaryZh": "跟练腿部训练日，包含热身、单腿硬拉、单腿保加利亚蹲、高脚杯深蹲、杠铃罗马尼亚硬拉和山羊挺身；具体组数、次数、重量和安全提示待人工审核。",
+      "contentFingerprint": "sha256:9e0dc3f091db59269a5ae830091398e069605df9462ae9ce08ceee8b04032527",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    },
+    {
+      "id": "content-douyin-kaishengwang-sanfenzhi-006",
+      "origin": {
+        "kind": "creator",
+        "creatorId": "creator-douyin-kaishengwang"
+      },
+      "contentKind": "creator-work",
+      "title": "凯圣王-谭成义三分化⑥——约练背vlog",
+      "originalUrl": "https://v.douyin.com/90iXQrvMsaw/",
+      "availability": "available",
+      "excerpt": "记录与谭指导及北理背王约练背部的过程，边练边聊训练习惯、思路和技巧。",
+      "summaryZh": "记录与谭成义及北理背王约练背部的过程，边练边聊训练习惯、思路和技巧；当前仅作为博主经验补充候选，训练计划与动作建议需先与权威资料核对。",
+      "contentFingerprint": "sha256:ae13e99a1a1c49f882b8a2cb507363865f637b87f5fb317d9abf5c605206e82f",
+      "extractionMethod": "public-caption",
+      "commercialContent": false,
+      "risk": "ordinary",
+      "reviewState": "candidate"
+    }
+  ],
   "claims": [],
   "evidenceRelations": [],
   "actionDemos": [],

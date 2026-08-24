@@ -63,6 +63,118 @@ function buildReport(bundle) {
     '',
   ];
 
+  lines.push('## 权威来源逐条核验', '', '> 以下清单用于确认来源元数据、官方内容条目和证据关系；`candidate` 不得进入活动快照。', '');
+  for (const source of [...bundle.sources].sort((left, right) =>
+    compareCodePoints(left.id, right.id),
+  )) {
+    const sourceContent = bundle.contentItems
+      .filter(
+        (content) =>
+          content.origin.kind === 'source' &&
+          content.origin.sourceId === source.id,
+      )
+      .sort((left, right) => compareCodePoints(left.id, right.id));
+    const sourceContentIds = new Set(sourceContent.map(({ id }) => id));
+    const claimIds = bundle.evidenceRelations
+      .filter(({ contentItemId }) => sourceContentIds.has(contentItemId))
+      .map(({ claimId }) => claimId)
+      .filter((claimId, index, ids) => ids.indexOf(claimId) === index)
+      .sort(compareCodePoints);
+    lines.push(
+      `### ${safeText(source.id)}`,
+      '',
+      bullet('机构', source.authorsOrInstitution.join('；')),
+      bullet('标题', source.title),
+      bullet('类型 / Tier', `${source.kind} / ${source.tier}`),
+      bullet('原始链接', source.originalUrl),
+      bullet('发布日期或版本', source.publicationLabel ?? '未提供'),
+      bullet('当前审核状态', source.reviewState),
+      bullet('来源指纹', source.contentFingerprint),
+      bullet('对应官方内容', sourceContent.map(({ id }) => id).join('；') || '无'),
+      bullet('对应结论', claimIds.join('；') || '无'),
+      '',
+      '- [ ] 对照原始页面，确认机构、标题、日期、链接和版本',
+      '- [ ] 确认适用人群、地域、许可边界和最近核验时间',
+      '- [ ] 确认官方内容条目与来源页面一致',
+      '- [ ] 确认证据关系的支持范围和 Tier 标记',
+      '- [ ] 选择 admitted / rejected / retired，并记录人工审核人和理由',
+      '',
+    );
+  }
+
+  lines.push(
+    '## 创作者身份逐条核验',
+    '',
+    '> 创作者资料仅用于补充参考。未完成身份、专业范围和商业分离审核前，不得发布其作品或动作演示。',
+    '',
+  );
+  for (const creator of [...bundle.creators].sort((left, right) =>
+    compareCodePoints(left.id, right.id),
+  )) {
+    const creatorWorks = bundle.contentItems
+      .filter(
+        (content) =>
+          content.origin.kind === 'creator' &&
+          content.origin.creatorId === creator.id,
+      )
+      .sort((left, right) => compareCodePoints(left.id, right.id));
+    lines.push(
+      `### ${safeText(creator.id)} / ${safeText(creator.displayedName)}`,
+      '',
+      bullet('平台', creator.platform),
+      bullet('平台账号标识', creator.displayedPlatformId),
+      bullet('当前准入状态', creator.admissionState),
+      bullet('商业内容分离状态', creator.commercialSeparation),
+      bullet('专业资料', creator.professionalReferences.join('；') || '未提供'),
+      bullet('已核验主题范围', creator.reviewedTopicScopes.join('；') || '未提供'),
+      bullet('候选作品数量', creatorWorks.length),
+      bullet('限制原因', creator.restrictionReasons.join('；') || '无'),
+      '',
+      '- [ ] 对照官方主页或平台公开身份，记录核验方式和日期',
+      '- [ ] 核实专业背景、可覆盖主题和不适用范围',
+      '- [ ] 核实商业合作、带货或利益冲突的分离规则',
+      '- [ ] 选择 admitted / restricted / rejected，并记录审核人和理由',
+      '',
+    );
+  }
+
+  lines.push(
+    '## 创作者作品逐条核验',
+    '',
+    '> 每条作品必须单独对照原作品；公开文案只能作为候选摘要，不能替代视频内容或权威证据。',
+    '',
+  );
+  for (const content of [...bundle.contentItems]
+    .filter(({ origin, contentKind }) => origin.kind === 'creator' && contentKind === 'creator-work')
+    .sort((left, right) => compareCodePoints(left.id, right.id))) {
+    const creator =
+      content.origin.kind === 'creator'
+        ? creatorById.get(content.origin.creatorId)
+        : undefined;
+    lines.push(
+      `### ${safeText(content.id)}`,
+      '',
+      bullet('创作者', creator?.displayedName ?? '未知'),
+      bullet('标题', content.title),
+      bullet('原始链接', content.originalUrl),
+      bullet('内容状态', content.reviewState),
+      bullet('可访问性', content.availability),
+      bullet('摘录方式', content.extractionMethod),
+      bullet('广告内容', content.commercialContent ? '是' : '否'),
+      bullet('风险等级', content.risk),
+      bullet('摘要', content.summaryZh),
+      bullet('内容指纹', content.contentFingerprint),
+      bullet('自动警告', warningsFor(content, creator)),
+      '',
+      '- [ ] 打开原作品，核实标题、作者、发布时间和公开可访问性',
+      '- [ ] 对照完整视频/字幕，确认摘要没有遗漏或改写关键条件',
+      '- [ ] 核实动作、训练量、术语和安全提示是否与权威资料冲突',
+      '- [ ] 核实广告、带货、合作或利益冲突，并记录分离结论',
+      '- [ ] 选择 published / reviewed / restricted / rejected / retired，并记录审核人和理由',
+      '',
+    );
+  }
+
   for (const claim of claims) {
     const relations = bundle.evidenceRelations
       .filter(({ claimId }) => claimId === claim.id)

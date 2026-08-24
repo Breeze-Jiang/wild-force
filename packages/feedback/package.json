@@ -1,0 +1,21 @@
+{
+  "name": "@wild-force/feedback",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./repository": "./src/repository.ts",
+    "./postgres-repository": "./src/postgres-repository.ts",
+    "./service": "./src/service.ts"
+  },
+  "dependencies": {
+    "@wild-force/contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  }
+}

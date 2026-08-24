@@ -87,6 +87,71 @@ test('searches reviewed knowledge only after the user submits', async ({
   expect(observed.errors).toEqual([]);
 });
 
+test('keeps filters controlled and recovers from a failed knowledge request', async ({
+  page,
+}, testInfo) => {
+  test.skip(!['desktop-1440', 'mobile-390'].includes(testInfo.project.name));
+
+  let requestCount = 0;
+  let releaseFailure: (() => void) | undefined;
+  const payloads: unknown[] = [];
+  await page.route('**/api/knowledge/search', async (route) => {
+    requestCount += 1;
+    payloads.push(route.request().postDataJSON());
+    if (requestCount === 1) {
+      await new Promise<void>((resolve) => {
+        releaseFailure = resolve;
+      });
+      await route.fulfill({
+        status: 503,
+        contentType: 'application/json',
+        body: JSON.stringify({
+          error: 'KNOWLEDGE_SNAPSHOT_INVALID',
+          message: '活动快照未通过完整性检查。',
+        }),
+      });
+      return;
+    }
+    await route.continue();
+  });
+
+  await page.goto('/knowledge');
+  await page.getByLabel('主题').click();
+  await page.getByRole('option', { name: '训练频率' }).click();
+  await page.getByLabel('动作').click();
+  await page.getByRole('option', { name: '深蹲' }).click();
+  await expect(page.getByLabel('主题')).toContainText('训练频率');
+  await expect(page.getByLabel('动作')).toContainText('深蹲');
+
+  await page.getByLabel('健身问题').fill('新手一周练几次力量训练');
+  await page.getByRole('button', { name: '检索知识' }).click();
+  await expect(page.getByText('正在核对活动快照与证据关系…')).toBeVisible();
+  await expect(page.locator('[data-slot="skeleton"]')).toBeVisible();
+  releaseFailure?.();
+  await expect(page.getByRole('heading', { name: '知识库暂时不可用' })).toBeVisible();
+
+  await page.getByRole('button', { name: '检索知识' }).click();
+  await expect(page.getByRole('heading', { name: '当前证据不足' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '知识库暂时不可用' })).toHaveCount(0);
+  expect(payloads).toEqual([
+    {
+      query: '新手一周练几次力量训练',
+      population: 'healthy-adult-beginners',
+      limit: 8,
+      topic: 'training-frequency',
+      movement: 'squat',
+    },
+    {
+      query: '新手一周练几次力量训练',
+      population: 'healthy-adult-beginners',
+      limit: 8,
+      topic: 'training-frequency',
+      movement: 'squat',
+    },
+  ]);
+  await expectNoOverflow(page);
+});
+
 test('shows auditable sources with safe original links', async ({
   page,
 }, testInfo) => {

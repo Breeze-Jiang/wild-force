@@ -12,12 +12,16 @@ artifacts/screenshots/*
 
 # Formal TypeScript workspace output and local secrets.
 node_modules/
+.pnpm-store/
 .next/
+.next-mvp/
 coverage/
 playwright-report/
 test-results/
 tmp/
 *.tsbuildinfo
+debug.log
+e2e-result.txt
 .env
 .env.*
 !.env.example

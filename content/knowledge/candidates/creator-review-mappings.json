@@ -1,0 +1,44 @@
+[
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-001",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["training-frequency", "training-volume", "progressive-overload"],
+    "suggestedMovementIds": [],
+    "supplementPurpose": "补充了解三分化训练的组织思路；不能替代阿野基于权威资料给出的频率、训练量和渐进建议。"
+  },
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-002",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["exercise-learning", "warm-up"],
+    "suggestedMovementIds": ["bench-press"],
+    "supplementPurpose": "补充胸肩三头训练日的动作观察；动作技术点必须逐项与权威资料和安全边界核对。"
+  },
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-003",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["training-intensity", "rest-intervals", "training-frequency"],
+    "suggestedMovementIds": [],
+    "supplementPurpose": "补充 RM、RPE、组间休息等术语的通俗解释；术语解释不等于个体训练处方。"
+  },
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-004",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["exercise-learning", "training-volume"],
+    "suggestedMovementIds": ["row", "vertical-pull"],
+    "supplementPurpose": "补充背部训练动作观察；不能把视频中的组数、重量或动作提示直接当成适合所有人的方案。"
+  },
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-005",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["exercise-learning", "warm-up", "recovery"],
+    "suggestedMovementIds": ["hinge-deadlift", "split-squat-lunge", "squat"],
+    "supplementPurpose": "补充腿部训练动作观察；出现疼痛、伤病或疾病相关问题时不展示该媒体卡。"
+  },
+  {
+    "contentId": "content-douyin-kaishengwang-sanfenzhi-006",
+    "draftStatus": "unreviewed",
+    "suggestedTopics": ["exercise-learning", "recovery"],
+    "suggestedMovementIds": ["row", "vertical-pull"],
+    "supplementPurpose": "补充不同训练习惯的经验交流；经验分享不能单独作为科学结论或训练处方。"
+  }
+]

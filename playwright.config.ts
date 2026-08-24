@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: false,
+  // The test server intentionally uses process-local demo quota/auth state;
+  // parallel workers would make otherwise independent browser contexts share it.
+  workers: 1,
   retries: 0,
   reporter: 'line',
   use: {
@@ -39,15 +42,4 @@ export default defineConfig({
       },
     },
   ],
-  webServer: {
-    command:
-      'corepack pnpm --filter @wild-force/web build && corepack pnpm --filter @wild-force/web start --hostname 127.0.0.1 --port 3100',
-    url: 'http://127.0.0.1:3100/api/health',
-    reuseExistingServer: false,
-    timeout: 120_000,
-    env: {
-      APP_ENV: 'test',
-      APP_VERSION: 'foundation-e2e',
-    },
-  },
 });

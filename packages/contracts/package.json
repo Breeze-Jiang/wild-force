@@ -5,8 +5,11 @@
   "type": "module",
   "exports": {
     "./demo-chat": "./src/demo-chat.ts",
+    "./feedback": "./src/feedback.ts",
+    "./history": "./src/history.ts",
     "./health": "./src/health.ts",
-    "./knowledge": "./src/knowledge.ts"
+    "./knowledge": "./src/knowledge.ts",
+    "./live-chat": "./src/live-chat.ts"
   },
   "dependencies": {
     "zod": "4.4.3"

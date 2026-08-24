@@ -1,0 +1,21 @@
+name: wild-force
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: wf_owner
+      POSTGRES_PASSWORD: wild_force_local_owner
+      POSTGRES_DB: wild_force
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - wild-force-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U wf_owner -d wild_force"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  wild-force-postgres-data:

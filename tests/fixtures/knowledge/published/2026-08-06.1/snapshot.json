@@ -96,6 +96,7 @@
     "version": "2026-08-06.1",
     "createdAt": "2026-08-06T00:00:00.000+00:00",
     "schemaVersion": "1",
+    "publicationProfile": "authority-core",
     "previousVersion": null,
     "recordIds": {
       "creators": [],
@@ -117,6 +118,6 @@
       "coveredTopicCount": 1,
       "coveredMovementCount": 0
     },
-    "snapshotFingerprint": "sha256:ba6f50bcbaf55c77b46d27bc17f804eb82823f783fadefb6badf0c740aca91e8"
+    "snapshotFingerprint": "sha256:afc0e94ab6cd7ab4621bdbe05e31ceebb634ae3936e7cda940ede779c7330045"
   }
 }

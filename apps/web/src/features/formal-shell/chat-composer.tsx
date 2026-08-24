@@ -1,8 +1,10 @@
 'use client';
 
-import { DEMO_CHAT_QUESTION } from '@wild-force/contracts/demo-chat';
 import { forwardRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { Button } from '../../components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { Textarea } from '../../components/ui/textarea';
 import styles from './chat-welcome.module.css';
 
 type ChatComposerProps = {
@@ -10,8 +12,12 @@ type ChatComposerProps = {
   generating: boolean;
   announcement: string;
   onChange: (value: string) => void;
-  onSupportedSubmit: (question: typeof DEMO_CHAT_QUESTION) => void;
+  onSubmit: (question: string) => void;
   onStop: () => void;
+  models?: readonly { id: string; label: string; provider: string; model: string }[];
+  modelId?: string;
+  onModelChange?: (modelId: string) => void;
+  onAddCustomModel?: () => void;
 };
 
 type FieldError = { value: string; message: string } | null;
@@ -23,8 +29,12 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
       generating,
       announcement,
       onChange,
-      onSupportedSubmit,
+      onSubmit,
       onStop,
+      models = [],
+      modelId = '',
+      onModelChange,
+      onAddCustomModel,
     },
     ref,
   ) {
@@ -39,17 +49,13 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
         if (typeof ref === 'object') ref?.current?.focus();
         return;
       }
-      if (question !== DEMO_CHAT_QUESTION) {
-        setFieldError({
-          value,
-          message:
-            '当前切片仅演示“新手一周练几次力量训练合适？”，不会用固定内容回答其他问题。',
-        });
+      if (question.length > 2000) {
+        setFieldError({ value, message: '问题最多 2000 个字符。' });
         if (typeof ref === 'object') ref?.current?.focus();
         return;
       }
       setFieldError(null);
-      onSupportedSubmit(DEMO_CHAT_QUESTION);
+      onSubmit(question);
     }
 
     return (
@@ -57,7 +63,7 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
         <label className="sr-only" htmlFor="chat-input">
           向阿野提问
         </label>
-        <textarea
+        <Textarea
           id="chat-input"
           ref={ref}
           value={value}
@@ -71,18 +77,41 @@ export const ChatComposer = forwardRef<HTMLTextAreaElement, ChatComposerProps>(
           }}
         />
         {generating ? (
-          <button
+          <Button
             type="button"
+            variant="danger"
             onClick={(event) => {
               event.preventDefault();
               onStop();
             }}
           >
             停止生成
-          </button>
+          </Button>
         ) : (
-          <button type="submit">发送</button>
+          <Button type="submit" variant="primary">发送</Button>
         )}
+        <div className={styles.composerMeta} aria-hidden="true">
+          <span>{generating ? 'STREAMING / RUNNING' : 'READY / ASK AYE'}</span>
+          <span>{value.length} / 2000</span>
+        </div>
+        {models.length > 0 ? (
+          <label className={styles.modelPicker}>
+            <span>模型</span>
+            <Select value={modelId} onValueChange={(next) => onModelChange?.(next)} disabled={generating}>
+              <SelectTrigger className={styles.modelSelect} aria-label="模型"><SelectValue placeholder="选择模型" /></SelectTrigger>
+              <SelectContent>{models.map((model) => <SelectItem key={model.id} value={model.id}>{model.label} · {model.model}</SelectItem>)}</SelectContent>
+            </Select>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className={styles.modelAdd}
+              onClick={onAddCustomModel}
+            >
+              + 添加自定义模型
+            </Button>
+          </label>
+        ) : null}
         <p id="composer-error" className={styles.error} role="alert">
           {visibleError}
         </p>

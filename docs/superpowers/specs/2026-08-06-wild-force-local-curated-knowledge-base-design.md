@@ -283,7 +283,9 @@ The response contains:
 - optional published creator viewpoints and action demonstrations;
 - explicit `insufficient-evidence` and `medical-safety-boundary` outcomes.
 
-The deterministic first implementation uses normalized Chinese/English terms, controlled synonyms, topic/movement tags and weighted exact matches. It does not pretend to offer vector or model semantics. Ranking weights authoritative claim matches above creator content. Creator demonstrations are added only for matching movements or explicit creator-viewpoint requests.
+The deterministic first implementation uses normalized Chinese/English terms, controlled synonyms, topic/movement tags and weighted exact matches. The approved next seam adds an injectable hybrid interface: normalized keyword score, vector similarity and authority score are combined with explicit default weights `0.50 / 0.35 / 0.15`. Until a real vector provider is separately approved and configured, runtime search reports and uses keyword-only fallback; it does not pretend that vector semantics are active. Ranking weights authoritative claim matches above creator content. Creator demonstrations are added only for matching movements or explicit creator-viewpoint requests.
+
+The vector seam accepts only the bounded query, active snapshot version, filters, result limit and allowed published claim ids. Unknown ids, invalid similarities and out-of-filter hits cannot enter the response. Evaluation uses a deterministic fake retriever; selecting an Embedding model, dimension, distance metric, pgvector version, credentials or paid resource remains outside this slice.
 
 The same retrieval function powers the local search page and future answer orchestration. There is no second UI-only corpus.
 

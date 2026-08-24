@@ -20,9 +20,14 @@ import type {
 import { computeSnapshotFingerprint, stableJson } from './fingerprint.ts';
 import { KnowledgeLoadError, loadActiveSnapshot } from './load.ts';
 import {
+  validateAuthorityCoreBundle,
   validatePublicationBundle,
   type KnowledgeValidationError,
 } from './validate.ts';
+import {
+  projectBundleForProfile,
+  type PublicationProfile,
+} from './publication-profile.ts';
 
 const zeroFingerprint = `sha256:${'0'.repeat(64)}`;
 
@@ -53,6 +58,7 @@ export type PublishSnapshotInput = {
   publishedRoot: string;
   version: string;
   createdAt: string;
+  profile?: PublicationProfile;
 };
 
 async function pathExists(targetPath: string) {
@@ -85,76 +91,24 @@ async function previousVersion(publishedRoot: string): Promise<string | null> {
   }
 }
 
-function publishedProjection(bundle: CandidateBundle) {
-  const creators = bundle.creators.filter(
-    ({ admissionState }) =>
-      admissionState === 'admitted' || admissionState === 'restricted',
-  );
-  const sources = bundle.sources.filter(
-    ({ reviewState }) => reviewState === 'admitted',
-  );
-  const contentItems = bundle.contentItems.filter(
-    ({ reviewState }) => reviewState === 'published',
-  );
-  const claims = bundle.claims.filter(
-    ({ publicationState }) => publicationState === 'published',
-  );
-  const publishedClaimIds = new Set(claims.map(({ id }) => id));
-  const evidenceRelations = bundle.evidenceRelations.filter(({ claimId }) =>
-    publishedClaimIds.has(claimId),
-  );
-  const actionDemos = bundle.actionDemos.filter(
-    ({ publicationState }) => publicationState === 'published',
-  );
-  const publishedRecordIds = new Set(
-    [
-      ...creators,
-      ...sources,
-      ...contentItems,
-      ...claims,
-      ...evidenceRelations,
-      ...actionDemos,
-    ].map(({ id }) => id),
-  );
-  const mixedScopeReview = bundle.reviews.find((review) => {
-    const includesPublished = review.affectedIds.some((id) =>
-      publishedRecordIds.has(id),
-    );
-    const includesUnpublished = review.affectedIds.some(
-      (id) => !publishedRecordIds.has(id),
-    );
-    return includesPublished && includesUnpublished;
-  });
-  if (mixedScopeReview) {
-    throw new KnowledgePublishError(
-      'KNOWLEDGE_PUBLICATION_INVALID',
-      `Review ${mixedScopeReview.id} mixes published and unpublished records.`,
-    );
-  }
-  const reviews = bundle.reviews.filter((review) =>
-    review.affectedIds.every((id) => publishedRecordIds.has(id)),
-  );
-
-  return {
-    schemaVersion: bundle.schemaVersion,
-    creators,
-    sources,
-    contentItems,
-    claims,
-    evidenceRelations,
-    actionDemos,
-    reviews,
-  };
-}
-
 function buildSnapshot(
   bundle: CandidateBundle,
   version: string,
   createdAt: string,
   priorVersion: string | null,
   validationSummary: PublicationValidationSummary,
+  profile: PublicationProfile,
 ): KnowledgeSnapshot {
-  const published = publishedProjection(bundle);
+  let published;
+  try {
+    published = projectBundleForProfile(bundle, profile);
+  } catch (error) {
+    throw new KnowledgePublishError(
+      'KNOWLEDGE_PUBLICATION_INVALID',
+      error instanceof Error ? error.message : 'Publication projection failed.',
+      { cause: error },
+    );
+  }
   const recordIds = {
     creators: published.creators.map(({ id }) => id),
     sources: published.sources.map(({ id }) => id),
@@ -162,6 +116,7 @@ function buildSnapshot(
     claims: published.claims.map(({ id }) => id),
     evidenceRelations: published.evidenceRelations.map(({ id }) => id),
     actionDemos: published.actionDemos.map(({ id }) => id),
+    creatorSupplements: (published.creatorSupplements ?? []).map(({ id }) => id),
     reviews: published.reviews.map(({ id }) => id),
   };
   const contentFingerprints = Object.fromEntries(
@@ -176,6 +131,7 @@ function buildSnapshot(
       version,
       createdAt,
       schemaVersion: bundle.schemaVersion,
+      publicationProfile: profile,
       previousVersion: priorVersion,
       recordIds,
       contentFingerprints,
@@ -198,8 +154,12 @@ export async function publishSnapshot({
   publishedRoot,
   version,
   createdAt,
+  profile = 'full',
 }: PublishSnapshotInput): Promise<KnowledgeSnapshot> {
-  const validation = validatePublicationBundle(bundle);
+  const validation =
+    profile === 'authority-core'
+      ? validateAuthorityCoreBundle(bundle)
+      : validatePublicationBundle(bundle);
   if (validation.errors.length > 0) {
     throw new KnowledgePublishError(
       'KNOWLEDGE_PUBLICATION_INVALID',
@@ -223,6 +183,8 @@ export async function publishSnapshot({
   );
   const lockRoot = path.join(publishedRoot, '.publish-lock');
   let ownsLock = false;
+  let versionRootCreated = false;
+  let activePointerCommitted = false;
 
   try {
     try {
@@ -246,6 +208,7 @@ export async function publishSnapshot({
       createdAt,
       priorVersion,
       validation.summary,
+      profile,
     );
     if (await pathExists(versionRoot)) {
       throw new KnowledgePublishError(
@@ -271,6 +234,7 @@ export async function publishSnapshot({
 
     try {
       await rename(temporaryVersionRoot, versionRoot);
+      versionRootCreated = true;
     } catch (error) {
       if (await pathExists(versionRoot)) {
         throw new KnowledgePublishError(
@@ -287,12 +251,17 @@ export async function publishSnapshot({
       'utf8',
     );
     await rename(temporaryActivePath, activePath);
+    activePointerCommitted = true;
     return parsed;
   } finally {
-    await Promise.all([
+    const cleanupTasks = [
       rm(temporaryVersionRoot, { recursive: true, force: true }),
       rm(temporaryActivePath, { force: true }),
-    ]);
+    ];
+    if (versionRootCreated && !activePointerCommitted) {
+      cleanupTasks.push(rm(versionRoot, { recursive: true, force: true }));
+    }
+    await Promise.all(cleanupTasks);
     if (ownsLock) {
       await rm(lockRoot, { recursive: true, force: true });
     }

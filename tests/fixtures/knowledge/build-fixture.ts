@@ -2,6 +2,7 @@ import type {
   ActionDemo,
   CandidateBundle,
   ContentItem,
+  CreatorSupplement,
   CreatorRecord,
   EvidenceRelation,
   KnowledgeClaim,
@@ -277,6 +278,15 @@ export function buildCompleteFixture(): CandidateBundle {
       };
     },
   );
+  const supplementWork = creatorWorks[0];
+  if (!supplementWork || supplementWork.origin.kind !== 'creator') throw new Error('Synthetic supplement work missing.');
+  const creatorSupplements: CreatorSupplement[] = [{
+    id: 'creator-supplement-synthetic-frequency', creatorWorkId: supplementWork.id,
+    creatorId: supplementWork.origin.creatorId, visibleTitle: '训练频率合成补充',
+    summaryZh: '只用于验证非动作创作者参考资料。', purpose: '只作权威回答后的补充参考。',
+    topicIds: ['training-frequency'], restrictionNotes: ['不作为个体处方'], originalUrl: supplementWork.originalUrl,
+    lastCheckedAt: timestamp, playbackMode: 'external-original', availability: 'available', publicationState: 'published',
+  }];
 
   const publishedIds = [
     ...creators.map(({ id }) => id),
@@ -290,6 +300,7 @@ export function buildCompleteFixture(): CandidateBundle {
     ...authoritativeRelations.map(({ id }) => id),
     ...creatorRelations.map(({ id }) => id),
     ...actionDemos.map(({ id }) => id),
+    ...creatorSupplements.map(({ id }) => id),
   ];
   const reviews: ReviewRecord[] = [
     {
@@ -313,6 +324,7 @@ export function buildCompleteFixture(): CandidateBundle {
       ...creatorRelations,
     ],
     actionDemos,
+    creatorSupplements,
     reviews,
   };
 }

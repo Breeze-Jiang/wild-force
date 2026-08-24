@@ -7,6 +7,7 @@ import { ChatSidebar } from './chat-sidebar';
 import { ChatTranscript } from './chat-transcript';
 import type { IdentityMode } from './contracts';
 import styles from './chat-welcome.module.css';
+import { Button } from '../../components/ui/button';
 import { useLiveAnswer } from './use-live-answer';
 import {
   appendDemoConversationTurn,
@@ -26,9 +27,21 @@ import {
   type DemoQuotaStatus,
 } from './demo-quota-runtime';
 import { signOutAuthSession } from './auth-client';
-import { readAccountHistory } from './account-history-client';
+import {
+  deleteAccountHistoryConversation,
+  readAccountHistory,
+  renameAccountHistoryConversation,
+  selectAccountHistoryAnswerVersion,
+} from './account-history-client';
 import type { ConversationRecord } from '@wild-force/contracts/history';
 import { canApplyDemoHistoryResult } from './history-view-policy';
+import {
+  mergeAccountHistoryConversation,
+  saveAccountHistoryTurn,
+  shouldAppendInitialAccountTurn,
+  type AccountHistorySaveIntent,
+} from './account-history-write';
+import { submitAccountFeedback } from './account-feedback-client';
 
 type HistoryView =
   | { identity: 'guest'; status: 'guest' }
@@ -40,7 +53,7 @@ type HistoryView =
     }
   | {
       identity: 'account';
-      status: 'remote-readonly';
+      status: 'remote-writable';
       conversations: readonly ConversationRecord[];
     }
   | { identity: 'account'; status: 'error'; message: string };
@@ -69,6 +82,8 @@ export function ChatWelcome({
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [input, setInput] = useState('');
+  const [models, setModels] = useState<readonly { id: string; label: string; provider: string; model: string }[]>([]);
+  const [modelId, setModelId] = useState('');
   // Keep the server render deterministic. The real module-memory quota window
   // is read after hydration so Date.now() cannot produce a React hydration
   // mismatch between the server and browser clocks.
@@ -103,10 +118,100 @@ export function ChatWelcome({
   const [historyReloadKey, setHistoryReloadKey] = useState(0);
   const activeConversationIdRef = useRef<string | null>(null);
   const persistedAnswerIdsRef = useRef<Set<string>>(new Set());
+  const pendingCloudSaveRef = useRef<AccountHistorySaveIntent | null>(null);
+  const cloudWriteControllerRef = useRef<AbortController | null>(null);
+  const [cloudSaveState, setCloudSaveState] = useState<
+    'idle' | 'saving' | 'saved' | 'error'
+  >('idle');
   const historyGenerationRef = useRef(0);
   const identityRef = useRef(identity);
   const historyViewRef = useRef(historyView);
   const answer = useLiveAnswer();
+
+  useEffect(() => {
+    const controller = new AbortController();
+    void fetch('/api/models', { signal: controller.signal })
+      .then((response) => response.ok ? response.json() : { models: [] })
+      .then((payload: { models?: { id: string; label: string; provider: string; model: string }[] }) => {
+        if (!payload.models?.length) return;
+        setModels(payload.models);
+        setModelId((current) => current || payload.models?.[0]?.id || '');
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
+
+  const selectAnswerVersion = useCallback(async (answerId: string) => {
+    const logicalTurnId = answer.versions[0]?.answerId;
+    const conversationId = activeConversationIdRef.current ?? answer.conversationId;
+    answer.selectVersion(answerId);
+    if (historyViewRef.current.status !== 'remote-writable' || !logicalTurnId || !conversationId) return;
+    const result = await selectAccountHistoryAnswerVersion({
+      conversationId,
+      turnId: logicalTurnId,
+      answerVersionId: answerId,
+    });
+    if (result.status === 'auth-required') {
+      router.replace('/login');
+      return;
+    }
+    if (result.status === 'success' && 'conversation' in result) {
+      setHistoryView((current) => current.status === 'remote-writable'
+        ? { ...current, conversations: mergeAccountHistoryConversation(current.conversations, result.conversation) }
+        : current);
+    }
+  }, [answer, router]);
+
+  const saveCloudIntent = useCallback(
+    async (intent: AccountHistorySaveIntent) => {
+      const historyGeneration = historyGenerationRef.current;
+      cloudWriteControllerRef.current?.abort();
+      const controller = new AbortController();
+      cloudWriteControllerRef.current = controller;
+      pendingCloudSaveRef.current = intent;
+      setCloudSaveState('saving');
+      const result = await saveAccountHistoryTurn({
+        ...intent,
+        signal: controller.signal,
+      });
+      if (cloudWriteControllerRef.current === controller) {
+        cloudWriteControllerRef.current = null;
+      }
+      if (
+        controller.signal.aborted ||
+        historyGenerationRef.current !== historyGeneration ||
+        identityRef.current !== 'account' ||
+        historyViewRef.current.status !== 'remote-writable'
+      ) {
+        return;
+      }
+      if (result.status === 'auth-required') {
+        pendingCloudSaveRef.current = null;
+        setCloudSaveState('idle');
+        router.replace('/login');
+        return;
+      }
+      if (result.status !== 'success' || !('conversation' in result)) {
+        setCloudSaveState('error');
+        return;
+      }
+      pendingCloudSaveRef.current = null;
+      activeConversationIdRef.current = result.conversation.conversationId;
+      setHistoryView((current) =>
+        current.identity === 'account' && current.status === 'remote-writable'
+          ? {
+              ...current,
+              conversations: mergeAccountHistoryConversation(
+                current.conversations,
+                result.conversation,
+              ),
+            }
+          : current,
+      );
+      setCloudSaveState('saved');
+    },
+    [router],
+  );
 
   const canApplyDemoResult = useCallback(
     (generation: number): boolean =>
@@ -175,6 +280,9 @@ export function ChatWelcome({
     const controller = new AbortController();
     const generation = historyGenerationRef.current + 1;
     historyGenerationRef.current = generation;
+    cloudWriteControllerRef.current?.abort();
+    cloudWriteControllerRef.current = null;
+    pendingCloudSaveRef.current = null;
     if (identity !== 'account') {
       signOutDemoAccount();
       activeConversationIdRef.current = null;
@@ -195,13 +303,13 @@ export function ChatWelcome({
         return;
       }
 
-      if (result.status === 'remote-readonly') {
+      if (result.status === 'remote-writable') {
         signOutDemoAccount();
-        activeConversationIdRef.current =
-          result.conversations[0]?.conversationId ?? null;
+        activeConversationIdRef.current = null;
+        setCloudSaveState('idle');
         setHistoryView({
           identity: 'account',
-          status: 'remote-readonly',
+          status: 'remote-writable',
           conversations: result.conversations,
         });
         return;
@@ -250,6 +358,8 @@ export function ChatWelcome({
     };
   }, [historyReloadKey, identity, router]);
 
+  useEffect(() => () => cloudWriteControllerRef.current?.abort(), []);
+
   useEffect(() => {
     const state = answer.state;
     if (
@@ -261,6 +371,11 @@ export function ChatWelcome({
       !activeConversationIdRef.current ||
       persistedAnswerIdsRef.current.has(state.answerId)
     ) {
+      return;
+    }
+
+    if (!shouldAppendInitialAccountTurn(answer.versions.length)) {
+      persistedAnswerIdsRef.current.add(state.answerId);
       return;
     }
 
@@ -289,7 +404,56 @@ export function ChatWelcome({
       .catch(() => {
         persistedAnswerIdsRef.current.delete(answerId);
       });
-  }, [answer.state, canApplyDemoResult, historyView.status, identity]);
+  }, [answer.state, answer.versions.length, canApplyDemoResult, historyView.status, identity]);
+
+  useEffect(() => {
+    const state = answer.state;
+    if (
+      identity !== 'account' ||
+      historyView.status !== 'remote-writable' ||
+      state.status !== 'complete' ||
+      !state.answerId ||
+      !state.outcome ||
+      !answer.conversationId ||
+      persistedAnswerIdsRef.current.has(state.answerId)
+    ) {
+      return;
+    }
+
+    // Persistent regeneration is finalized atomically by /api/chat after its
+    // reserved slot succeeds. Do not mirror that answer through the initial
+    // turn endpoint, or one logical question would be written twice.
+    if (answer.versions.length > 1) {
+      persistedAnswerIdsRef.current.add(state.answerId);
+      return;
+    }
+
+    persistedAnswerIdsRef.current.add(state.answerId);
+    const intent: AccountHistorySaveIntent = {
+      conversationId: answer.conversationId,
+      title: state.question.trim().slice(0, 200),
+      createBeforeAppend: activeConversationIdRef.current === null,
+      turn: {
+        turnId: state.answerId,
+        question: state.question,
+        answerVersion: {
+          answerVersionId: state.answerId,
+          answer: state.text,
+          citations: state.citations,
+          outcome: state.outcome,
+          ...(state.metadata ? { metadata: state.metadata } : {}),
+        },
+      },
+    };
+    void saveCloudIntent(intent);
+  }, [
+    answer.conversationId,
+    answer.state,
+    answer.versions.length,
+    historyView.status,
+    identity,
+    saveCloudIntent,
+  ]);
 
   const closeMobile = useCallback(() => {
     setMobileOpen(false);
@@ -308,6 +472,7 @@ export function ChatWelcome({
     }
 
     signOutDemoAccount();
+    cloudWriteControllerRef.current?.abort();
     historyGenerationRef.current += 1;
     setHistoryView({ identity: 'guest', status: 'guest' });
     answer.reset();
@@ -318,6 +483,10 @@ export function ChatWelcome({
     answer.reset();
     setInput('');
     persistedAnswerIdsRef.current = new Set();
+    pendingCloudSaveRef.current = null;
+    cloudWriteControllerRef.current?.abort();
+    cloudWriteControllerRef.current = null;
+    setCloudSaveState('idle');
     if (identity === 'account' && historyView.status === 'demo') {
       const conversationId = `conversation-${Date.now()}`;
       const historyGeneration = historyGenerationRef.current;
@@ -351,8 +520,8 @@ export function ChatWelcome({
       <p className={styles.demoNote}>
         {identity !== 'account'
           ? '游客对话仅保存在当前页面 · 已审核知识优先'
-          : historyView.status === 'remote-readonly'
-            ? '账号云端历史已连接（当前只读）· 已审核知识优先'
+          : historyView.status === 'remote-writable'
+            ? '账号云端历史已连接 · 已审核知识优先'
             : historyView.status === 'demo'
               ? '账号历史为本地演示内存 · 已审核知识优先'
               : historyView.status === 'error'
@@ -369,7 +538,7 @@ export function ChatWelcome({
           onCloseMobile={closeMobile}
           onNewChat={resetConversation}
           conversations={
-            historyView.status === 'demo' || historyView.status === 'remote-readonly'
+            historyView.status === 'demo' || historyView.status === 'remote-writable'
               ? historyView.conversations
               : []
           }
@@ -387,6 +556,34 @@ export function ChatWelcome({
             void handleExportHistory();
           }}
           onRenameConversation={(conversationId, title) => {
+            if (historyView.status === 'remote-writable') {
+              const historyGeneration = historyGenerationRef.current;
+              void renameAccountHistoryConversation({ conversationId, title }).then((result) => {
+                if (
+                  historyGenerationRef.current !== historyGeneration ||
+                  historyViewRef.current.status !== 'remote-writable'
+                ) return;
+                if (result.status === 'auth-required') {
+                  router.replace('/login');
+                } else if (result.status === 'success' && 'conversation' in result) {
+                  setHistoryView((current) =>
+                    current.identity === 'account' && current.status === 'remote-writable'
+                      ? {
+                          ...current,
+                          conversations: mergeAccountHistoryConversation(
+                            current.conversations,
+                            result.conversation,
+                          ),
+                        }
+                      : current,
+                  );
+                  setCloudSaveState('saved');
+                } else {
+                  setCloudSaveState('error');
+                }
+              });
+              return;
+            }
             if (historyView.status !== 'demo') return;
             const historyGeneration = historyGenerationRef.current;
             void renameDemoConversation({
@@ -402,6 +599,37 @@ export function ChatWelcome({
               .catch(() => undefined);
           }}
           onDeleteConversation={(conversationId) => {
+            if (historyView.status === 'remote-writable') {
+              const historyGeneration = historyGenerationRef.current;
+              void deleteAccountHistoryConversation({ conversationId }).then((result) => {
+                if (
+                  historyGenerationRef.current !== historyGeneration ||
+                  historyViewRef.current.status !== 'remote-writable'
+                ) return;
+                if (result.status === 'auth-required') {
+                  router.replace('/login');
+                } else if (result.status === 'success') {
+                  setHistoryView((current) =>
+                    current.identity === 'account' && current.status === 'remote-writable'
+                      ? {
+                          ...current,
+                          conversations: current.conversations.filter(
+                            (item) => item.conversationId !== conversationId,
+                          ),
+                        }
+                      : current,
+                  );
+                  if (activeConversationIdRef.current === conversationId) {
+                    activeConversationIdRef.current = null;
+                    answer.reset();
+                  }
+                  setCloudSaveState('saved');
+                } else {
+                  setCloudSaveState('error');
+                }
+              });
+              return;
+            }
             if (historyView.status !== 'demo') return;
             const historyGeneration = historyGenerationRef.current;
             void removeDemoConversation({
@@ -428,22 +656,27 @@ export function ChatWelcome({
           id="chat-main"
           className={styles.workspace}
           tabIndex={-1}
-          inert={mobileOpen ? true : undefined}
         >
           <header className={styles.topbar}>
-            <button
+            <Button
               ref={mobileToggleRef}
               className={styles.mobileToggle}
+              variant="outline"
               type="button"
               aria-controls="chat-sidebar"
               aria-expanded={mobileOpen}
               onClick={() => {
-                setCollapsed(false);
-                setMobileOpen(true);
+                // Let the triggering click finish before Radix mounts the
+                // modal sheet. This prevents Playwright/touch activation from
+                // racing a parent render and detaching the trigger node.
+                window.setTimeout(() => {
+                  setCollapsed(false);
+                  setMobileOpen(true);
+                }, 0);
               }}
             >
               会话
-            </button>
+            </Button>
             <div>
               <b>KNOWLEDGE MODE</b>
               <small>已审核知识优先 · 模型补充明确标注</small>
@@ -452,9 +685,9 @@ export function ChatWelcome({
               本地演示限额 · 剩余 {visibleQuotaStatus.remaining} 次 · {quotaResetLabel} 恢复
             </span>
             {identity === 'account' ? (
-              <button type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
-                {historyView.status === 'remote-readonly' ? '退出登录' : '退出登录演示'}
-              </button>
+              <Button variant="ghost" type="button" onClick={() => void handleSignOut()} disabled={signingOut}>
+                {historyView.status === 'remote-writable' ? '退出登录' : '退出登录演示'}
+              </Button>
             ) : (
               <span>游客对话不会保存</span>
             )}
@@ -463,18 +696,60 @@ export function ChatWelcome({
                 {authStatus}
               </span>
             ) : null}
+            {identity === 'account' && historyView.status === 'remote-writable' ? (
+              cloudSaveState === 'error' ? (
+                <span role="status" aria-live="polite">
+                  云端保存失败
+                  <Button
+                    variant="ghost"
+                    type="button"
+                    onClick={() => {
+                      const intent = pendingCloudSaveRef.current;
+                      if (intent) void saveCloudIntent(intent);
+                    }}
+                  >
+                    重试保存
+                  </Button>
+                </span>
+              ) : cloudSaveState === 'saving' ? (
+                <span role="status" aria-live="polite">正在保存到云端…</span>
+              ) : cloudSaveState === 'saved' ? (
+                <span role="status" aria-live="polite">已保存到云端</span>
+              ) : null
+            ) : null}
           </header>
 
           <ChatTranscript
             state={answer.state}
             turns={answer.turns}
+            versions={answer.versions}
+            selectedVersionIndex={answer.selectedVersionIndex}
+            isRegenerating={answer.isRegenerating}
+            onSelectVersion={(answerId) => void selectAnswerVersion(answerId)}
+            onRegenerate={() => answer.regenerate(historyView.status === 'remote-writable')}
             onSelectPrompt={(question) => {
               setInput(question);
               inputRef.current?.focus();
             }}
             onRetry={answer.retry}
+            feedbackMode={
+              identity === 'account' && historyView.status === 'remote-writable'
+                ? 'persistent'
+                : identity === 'account' && historyView.status === 'demo'
+                  ? 'demo'
+                  : 'page'
+            }
             onSubmitFeedback={
-              identity === 'account' && historyView.status === 'demo'
+              identity === 'account' && historyView.status === 'remote-writable'
+                ? async (submission) => {
+                    const result = await submitAccountFeedback(submission);
+                    if (result.status === 'success') return;
+                    if (result.status === 'auth-required') {
+                      router.replace('/login');
+                    }
+                    throw new Error(result.message);
+                  }
+                : identity === 'account' && historyView.status === 'demo'
                 ? async (submission) => {
                     await submitDemoFeedback(submission);
                   }
@@ -506,10 +781,14 @@ export function ChatWelcome({
                 return;
               }
               setQuotaBlockMessage('');
-              answer.start(question);
+              answer.start(question, modelId || undefined);
             }}
             onStop={answer.stop}
             announcement={quotaBlockMessage || answer.announcement}
+            models={models}
+            modelId={modelId}
+            onModelChange={setModelId}
+            onAddCustomModel={() => router.push(`/settings/models?identity=${identity}`)}
           />
         </section>
       </div>

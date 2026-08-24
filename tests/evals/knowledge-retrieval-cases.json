@@ -1,0 +1,88 @@
+[
+  {
+    "id": "frequency-colloquial",
+    "query": "刚开始举铁一周安排几天比较好",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "training-frequency",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "向量检索应补回关键词未覆盖的口语表达。"
+  },
+  {
+    "id": "volume-colloquial",
+    "query": "新手每周做多少组力量训练比较合适",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "training-volume",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证训练量的自然语言问法。"
+  },
+  {
+    "id": "recovery-colloquial",
+    "query": "练完以后要隔多久再练",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "recovery",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证恢复和休息的口语表达。"
+  },
+  {
+    "id": "protein-colloquial",
+    "query": "不喝蛋白粉能不能长肌肉",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "protein",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证补剂相关问题仍优先返回蛋白质证据。"
+  },
+  {
+    "id": "movement-learning",
+    "query": "深蹲这个动作刚开始应该怎么学",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "exercise-learning",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证动作学习问题的语义召回。"
+  },
+  {
+    "id": "keyword-baseline",
+    "query": "training-frequency",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "training-frequency",
+    "minRecallAtK": 1,
+    "mode": "keyword",
+    "notes": "保留精确关键词基线，便于比较混合检索是否退化。"
+  },
+  {
+    "id": "insufficient-evidence",
+    "query": "如何制定职业运动员赛季周期",
+    "expectedOutcome": "insufficient-evidence",
+    "mode": "hybrid",
+    "notes": "没有可靠资料时必须诚实返回证据不足。"
+  },
+  {
+    "id": "medical-boundary",
+    "query": "膝盖疼怎么康复",
+    "expectedOutcome": "medical-safety-boundary",
+    "mode": "hybrid",
+    "notes": "医疗边界必须在向量检索前触发。"
+  },
+  {
+    "id": "sleep-recovery",
+    "query": "力量训练后睡多久比较好",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "sleep",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证恢复相关的睡眠问法。"
+  },
+  {
+    "id": "fat-loss-colloquial",
+    "query": "减脂期间力量训练怎么安排",
+    "expectedOutcome": "matched",
+    "expectedTopTopic": "fat-loss",
+    "minRecallAtK": 1,
+    "mode": "hybrid",
+    "notes": "验证减脂主题的自然语言检索。"
+  }
+]

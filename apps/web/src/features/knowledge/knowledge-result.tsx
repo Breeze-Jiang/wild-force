@@ -6,6 +6,7 @@ import type {
   PublishedSourceRecord,
 } from '@wild-force/contracts/knowledge';
 import styles from './knowledge.module.css';
+import { Button } from '../../components/ui/button';
 
 const evidenceStrengthLabels = {
   high: '高',
@@ -71,8 +72,10 @@ function SourceDisclosure({
 
   return (
     <section className={styles.sources}>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        className={styles.sourcesToggle}
         aria-expanded={open}
         aria-controls={regionId}
         aria-label={`${open ? '收起' : '展开'} ${sources.length} 条权威来源`}
@@ -80,7 +83,7 @@ function SourceDisclosure({
       >
         <span>SOURCES / {String(sources.length).padStart(2, '0')}</span>
         <span>{open ? '收起' : '展开'}</span>
-      </button>
+      </Button>
       {open ? (
         <div id={regionId} className={styles.sourceGrid} role="region" aria-label="权威来源">
           {sources.map((source) => (

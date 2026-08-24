@@ -6,6 +6,8 @@ const fingerprintSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const snapshotVersionSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}\.\d+$/);
+const publicationProfileSchema = z.enum(['full', 'authority-core']);
+export { publicationProfileSchema };
 const nonEmptyTextSchema = z.string().trim().min(1);
 const nonEmptyTextsSchema = z.array(nonEmptyTextSchema);
 const httpUrlSchema = z.url().refine(
@@ -386,6 +388,30 @@ export const publishedActionDemoSchema = z.discriminatedUnion(
   ],
 );
 
+const creatorSupplementBaseShape = {
+  id: idSchema,
+  creatorWorkId: idSchema,
+  creatorId: idSchema,
+  visibleTitle: nonEmptyTextSchema,
+  summaryZh: nonEmptyTextSchema,
+  purpose: nonEmptyTextSchema,
+  topicIds: z.array(idSchema).min(1).refine((ids) => new Set(ids).size === ids.length, {
+    message: 'creator supplement topic ids must be unique',
+  }),
+  restrictionNotes: nonEmptyTextsSchema,
+  originalUrl: httpUrlSchema,
+  lastCheckedAt: isoTimestampSchema,
+  playbackMode: z.literal('external-original'),
+  availability: z.literal('available'),
+  publicationState: z.enum(['candidate', 'reviewed', 'published', 'rejected', 'retired']),
+};
+
+export const creatorSupplementSchema = z.object(creatorSupplementBaseShape).strict();
+export const publishedCreatorSupplementSchema = z.object({
+  ...creatorSupplementBaseShape,
+  publicationState: z.literal('published'),
+}).strict();
+
 export const reviewRecordSchema = z
   .object({
     id: idSchema,
@@ -413,6 +439,7 @@ export const candidateBundleSchema = z
     claims: z.array(knowledgeClaimSchema),
     evidenceRelations: z.array(evidenceRelationSchema),
     actionDemos: z.array(actionDemoSchema),
+    creatorSupplements: z.array(creatorSupplementSchema).optional(),
     reviews: z.array(reviewRecordSchema),
   })
   .strict();
@@ -438,6 +465,7 @@ export const snapshotManifestSchema = z
     version: snapshotVersionSchema,
     createdAt: isoTimestampSchema,
     schemaVersion: z.literal('1'),
+    publicationProfile: publicationProfileSchema,
     previousVersion: snapshotVersionSchema.nullable(),
     recordIds: z
       .object({
@@ -447,6 +475,7 @@ export const snapshotManifestSchema = z
         claims: z.array(idSchema),
         evidenceRelations: z.array(idSchema),
         actionDemos: z.array(idSchema),
+        creatorSupplements: z.array(idSchema).optional(),
         reviews: z.array(idSchema),
       })
       .strict(),
@@ -471,6 +500,7 @@ const publishedKnowledgeBundleSchema = z
     claims: z.array(publishedKnowledgeClaimSchema),
     evidenceRelations: z.array(evidenceRelationSchema),
     actionDemos: z.array(publishedActionDemoSchema),
+    creatorSupplements: z.array(publishedCreatorSupplementSchema).optional(),
     reviews: z.array(reviewRecordSchema),
   })
   .strict();
@@ -495,6 +525,7 @@ export const knowledgeSnapshotSchema = publishedKnowledgeBundleSchema
       claims: snapshot.claims.map(({ id }) => id),
       evidenceRelations: snapshot.evidenceRelations.map(({ id }) => id),
       actionDemos: snapshot.actionDemos.map(({ id }) => id),
+      ...(snapshot.creatorSupplements ? { creatorSupplements: snapshot.creatorSupplements.map(({ id }) => id) } : {}),
       reviews: snapshot.reviews.map(({ id }) => id),
     };
     const allRecordIds = Object.values(expectedRecordIds).flat();
@@ -509,7 +540,7 @@ export const knowledgeSnapshotSchema = publishedKnowledgeBundleSchema
     for (const key of Object.keys(expectedRecordIds) as Array<
       keyof typeof expectedRecordIds
     >) {
-      if (!sameValues(snapshot.manifest.recordIds[key], expectedRecordIds[key])) {
+      if (!sameValues(snapshot.manifest.recordIds[key] ?? [], expectedRecordIds[key] ?? [])) {
         context.addIssue({
           code: 'custom',
           message: `manifest.recordIds.${key} must match snapshot records`,
@@ -595,6 +626,7 @@ const knowledgeSearchResultSchema = z
     relations: z.array(evidenceRelationSchema),
     creatorViewpoints: z.array(publishedCreatorContentItemSchema),
     actionDemos: z.array(publishedActionDemoSchema),
+    creatorSupplements: z.array(publishedCreatorSupplementSchema).optional(),
   })
   .strict();
 
@@ -657,11 +689,14 @@ export type PublishedKnowledgeClaim = z.infer<
 export type EvidenceRelation = z.infer<typeof evidenceRelationSchema>;
 export type ActionDemo = z.infer<typeof actionDemoSchema>;
 export type PublishedActionDemo = z.infer<typeof publishedActionDemoSchema>;
+export type CreatorSupplement = z.infer<typeof creatorSupplementSchema>;
+export type PublishedCreatorSupplement = z.infer<typeof publishedCreatorSupplementSchema>;
 export type ReviewRecord = z.infer<typeof reviewRecordSchema>;
 export type CandidateBundle = z.infer<typeof candidateBundleSchema>;
 export type PublicationValidationSummary = z.infer<
   typeof publicationValidationSummarySchema
 >;
+export type PublicationProfile = z.infer<typeof publicationProfileSchema>;
 export type SnapshotManifest = z.infer<typeof snapshotManifestSchema>;
 export type ActiveSnapshotPointer = z.infer<
   typeof activeSnapshotPointerSchema

@@ -7,4 +7,5 @@ strictPeerDependencies: true
 autoInstallPeers: false
 
 allowBuilds:
+  esbuild: false
   sharp: true

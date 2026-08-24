@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import type { DemoSource } from '@wild-force/contracts/demo-chat';
 import styles from './chat-welcome.module.css';
+import { Button } from '../../components/ui/button';
 
 export function AnswerSources({
   sources,
@@ -13,8 +14,10 @@ export function AnswerSources({
 
   return (
     <section className={styles.sources}>
-      <button
+      <Button
         type="button"
+        variant="ghost"
+        className={styles.sourcesToggle}
         aria-label={open ? '收起 2 条来源' : '展开 2 条来源'}
         aria-expanded={open}
         aria-controls="demo-answer-sources"
@@ -22,7 +25,7 @@ export function AnswerSources({
       >
         <span>SOURCES / 02</span>
         <span>{open ? '收起' : '展开'}</span>
-      </button>
+      </Button>
       {open ? (
         <div
           id="demo-answer-sources"

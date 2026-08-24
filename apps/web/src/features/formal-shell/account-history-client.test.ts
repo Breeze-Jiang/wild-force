@@ -1,5 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
-import { readAccountHistory } from './account-history-client';
+import {
+  appendAccountHistoryAnswerVersion,
+  appendAccountHistoryTurn,
+  createAccountHistoryConversation,
+  deleteAccountHistoryConversation,
+  readAccountHistory,
+  renameAccountHistoryConversation,
+  selectAccountHistoryAnswerVersion,
+} from './account-history-client';
 
 const conversation = {
   conversationId: 'conversation-cloud-1',
@@ -25,7 +33,7 @@ describe('account history client', () => {
     await expect(
       readAccountHistory({ fetchImpl: fetchImpl as typeof fetch }),
     ).resolves.toEqual({
-      status: 'remote-readonly',
+      status: 'remote-writable',
       conversations: [conversation],
     });
     expect(fetchImpl).toHaveBeenCalledWith('/api/history', {
@@ -117,5 +125,136 @@ describe('account history client', () => {
         signal: controller.signal,
       }),
     ).resolves.toEqual({ status: 'aborted' });
+  });
+
+  it('creates and appends with strict same-origin timestamp-free requests', async () => {
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse(200, { conversation }),
+    );
+    const turn = {
+      turnId: 'turn-1',
+      question: '新手一周练几次？',
+      answerVersion: {
+        answerVersionId: 'answer-1', answer: '每周两到三次。', citations: [], outcome: 'answered' as const,
+      },
+    };
+
+    await expect(
+      createAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        title: conversation.title,
+        fetchImpl: fetchImpl as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'success', conversation });
+    await expect(
+      appendAccountHistoryTurn({
+        conversationId: conversation.conversationId,
+        turn,
+        fetchImpl: fetchImpl as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'success', conversation });
+
+    expect(fetchImpl).toHaveBeenNthCalledWith(1, '/api/history', {
+      method: 'POST',
+      credentials: 'same-origin',
+      cache: 'no-store',
+      headers: { accept: 'application/json', 'content-type': 'application/json' },
+      body: JSON.stringify({
+        conversationId: conversation.conversationId,
+        title: conversation.title,
+      }),
+    });
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2,
+      `/api/history/${conversation.conversationId}/turns`,
+      expect.objectContaining({ body: JSON.stringify({ turn }) }),
+    );
+  });
+
+  it('renames and deletes cloud conversations without client identity fields', async () => {
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(200, { conversation }))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+
+    await expect(
+      renameAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        title: '新标题',
+        fetchImpl: fetchImpl as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'success', conversation });
+    await expect(
+      deleteAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        fetchImpl: fetchImpl as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'success' });
+
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      1,
+      `/api/history/${conversation.conversationId}`,
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ title: '新标题' }) }),
+    );
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2,
+      `/api/history/${conversation.conversationId}`,
+      expect.objectContaining({ method: 'DELETE' }),
+    );
+  });
+
+  it('appends and selects answer versions through strict resource paths', async () => {
+    const fetchImpl = vi.fn(async () => jsonResponse(200, { conversation }));
+    const answerVersion = {
+      answerVersionId: 'answer-2', answer: '第二版回答。', citations: [], outcome: 'answered' as const,
+    };
+    await appendAccountHistoryAnswerVersion({
+      conversationId: 'conversation-1', turnId: 'turn-1', answerVersion,
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    await selectAccountHistoryAnswerVersion({
+      conversationId: 'conversation-1', turnId: 'turn-1', answerVersionId: 'answer-1',
+      fetchImpl: fetchImpl as typeof fetch,
+    });
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      1, '/api/history/conversation-1/turns/turn-1/versions',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ answerVersion }) }),
+    );
+    expect(fetchImpl).toHaveBeenNthCalledWith(
+      2, '/api/history/conversation-1/turns/turn-1/selection',
+      expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ answerVersionId: 'answer-1' }) }),
+    );
+  });
+
+  it('fails closed for write errors and distinguishes lost authentication', async () => {
+    const authRequired = vi.fn(async () =>
+      jsonResponse(401, { error: 'AUTH_REQUIRED', message: 'provider detail' }),
+    );
+    const conflict = vi.fn(async () =>
+      jsonResponse(409, { error: 'HISTORY_CONFLICT', message: 'provider detail' }),
+    );
+    const malformed = vi.fn(async () => jsonResponse(200, { conversation: null }));
+
+    await expect(
+      renameAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        title: '新标题',
+        fetchImpl: authRequired as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'auth-required' });
+    await expect(
+      createAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        title: conversation.title,
+        fetchImpl: conflict as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'error', message: '云端历史保存失败，请重试。' });
+    await expect(
+      createAccountHistoryConversation({
+        conversationId: conversation.conversationId,
+        title: conversation.title,
+        fetchImpl: malformed as typeof fetch,
+      }),
+    ).resolves.toEqual({ status: 'error', message: '云端历史保存失败，请重试。' });
   });
 });

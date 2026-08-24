@@ -16,7 +16,7 @@ describe('account history view policy', () => {
   it.each([
     { operationGeneration: 3, currentGeneration: 4, identity: 'account' as const, historyStatus: 'demo' as const },
     { operationGeneration: 4, currentGeneration: 4, identity: 'guest' as const, historyStatus: 'demo' as const },
-    { operationGeneration: 4, currentGeneration: 4, identity: 'account' as const, historyStatus: 'remote-readonly' as const },
+    { operationGeneration: 4, currentGeneration: 4, identity: 'account' as const, historyStatus: 'remote-writable' as const },
     { operationGeneration: 4, currentGeneration: 4, identity: 'account' as const, historyStatus: 'error' as const },
   ])('rejects a stale or non-demo operation %#', (input) => {
     expect(canApplyDemoHistoryResult(input)).toBe(false);

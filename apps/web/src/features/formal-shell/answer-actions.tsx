@@ -1,11 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type {
   DemoAnswerBlock,
   DemoSource,
 } from '@wild-force/contracts/demo-chat';
-import { trapFocus } from './focus-trap';
+import { Button } from '../../components/ui/button';
+import { Checkbox } from '../../components/ui/checkbox';
+import { Textarea } from '../../components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog';
 import styles from './chat-welcome.module.css';
 
 const FEEDBACK_REASONS = [
@@ -53,22 +56,9 @@ export function AnswerActions({
   const [note, setNote] = useState('');
   const [feedbackError, setFeedbackError] = useState('');
   const [announcement, setAnnouncement] = useState('');
-  const dialogRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const firstReasonRef = useRef<HTMLInputElement>(null);
+  const firstReasonRef = useRef<HTMLButtonElement>(null);
   const downTriggerRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!dialogOpen) return;
-    headingRef.current?.focus();
-
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') closeDialog();
-      else if (dialogRef.current) trapFocus(dialogRef.current, event);
-    }
-    document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
-  }, [dialogOpen]);
 
   function closeDialog() {
     setDialogOpen(false);
@@ -102,11 +92,12 @@ export function AnswerActions({
   return (
     <section className={styles.answerActions} aria-label="回答操作">
       <div>
-        <button type="button" onClick={() => void copyAnswer()}>
+        <Button type="button" variant="ghost" onClick={() => void copyAnswer()}>
           复制回答
-        </button>
-        <button
+        </Button>
+        <Button
           type="button"
+          variant="ghost"
           aria-pressed={vote === 'up'}
           onClick={() => {
             setVote('up');
@@ -114,10 +105,11 @@ export function AnswerActions({
           }}
         >
           有帮助
-        </button>
-        <button
+        </Button>
+        <Button
           ref={downTriggerRef}
           type="button"
+          variant="ghost"
           aria-pressed={vote === 'down'}
           onClick={() => {
             setFeedbackError('');
@@ -125,45 +117,38 @@ export function AnswerActions({
           }}
         >
           需改进
-        </button>
+        </Button>
       </div>
       <p role="status" aria-live="polite">
         {announcement}
       </p>
 
-      {dialogOpen ? (
-        <div className={styles.dialogBackdrop}>
-          <div
-            ref={dialogRef}
-            className={styles.feedbackDialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="feedback-heading"
-          >
-            <header>
+      <Dialog open={dialogOpen} onOpenChange={(open) => { if (!open) closeDialog(); }}>
+        <DialogContent className={styles.feedbackDialog} onOpenAutoFocus={(event) => { event.preventDefault(); headingRef.current?.focus(); }}>
+            <DialogHeader>
               <div>
                 <small>本地演示，不会上传</small>
-                <h2 id="feedback-heading" ref={headingRef} tabIndex={-1}>
+                <DialogTitle ref={headingRef} tabIndex={-1}>
                   告诉我们哪里需要改进
-                </h2>
+                </DialogTitle>
               </div>
-              <button type="button" onClick={closeDialog}>
+              <Button type="button" variant="ghost" onClick={closeDialog}>
                 关闭反馈
-              </button>
-            </header>
+              </Button>
+            </DialogHeader>
+            <DialogDescription className="sr-only">请选择反馈原因后提交。</DialogDescription>
             <fieldset>
               <legend>选择至少一个原因</legend>
               {FEEDBACK_REASONS.map((reason, index) => (
                 <label key={reason}>
-                  <input
+                  <Checkbox
                     ref={index === 0 ? firstReasonRef : undefined}
-                    type="checkbox"
                     checked={selectedReasons.has(reason)}
-                    onChange={(event) => {
+                    onCheckedChange={(checked) => {
                       setFeedbackError('');
                       setSelectedReasons((current) => {
                         const next = new Set(current);
-                        if (event.target.checked) next.add(reason);
+                        if (checked === true) next.add(reason);
                         else next.delete(reason);
                         return next;
                       });
@@ -175,7 +160,7 @@ export function AnswerActions({
             </fieldset>
             <label className={styles.feedbackNote}>
               补充说明（可选）
-              <textarea
+              <Textarea
                 rows={3}
                 value={note}
                 onChange={(event) => setNote(event.target.value)}
@@ -184,17 +169,16 @@ export function AnswerActions({
             <p className={styles.error} role="alert">
               {feedbackError}
             </p>
-            <footer>
-              <button type="button" onClick={closeDialog}>
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={closeDialog}>
                 取消
-              </button>
-              <button type="button" onClick={submitFeedback}>
+              </Button>
+              <Button type="button" variant="primary" onClick={submitFeedback}>
                 提交本地反馈
-              </button>
-            </footer>
-          </div>
-        </div>
-      ) : null}
+              </Button>
+            </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

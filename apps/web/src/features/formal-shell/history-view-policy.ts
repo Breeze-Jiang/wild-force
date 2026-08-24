@@ -4,7 +4,7 @@ export type AccountHistoryViewStatus =
   | 'guest'
   | 'loading'
   | 'demo'
-  | 'remote-readonly'
+  | 'remote-writable'
   | 'error';
 
 export function canApplyDemoHistoryResult(input: {

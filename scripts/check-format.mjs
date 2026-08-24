@@ -38,6 +38,7 @@ const extensions = new Set([
 ]);
 const ignoredDirectories = new Set([
   '.next',
+  '.next-mvp',
   'coverage',
   'node_modules',
   'playwright-report',

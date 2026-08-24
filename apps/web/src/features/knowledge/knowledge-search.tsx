@@ -11,6 +11,10 @@ import type {
 } from '@wild-force/contracts/knowledge';
 import { KnowledgeResult } from './knowledge-result';
 import styles from './knowledge.module.css';
+import { Button } from '../../components/ui/button';
+import { Input } from '../../components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../components/ui/select';
+import { Skeleton } from '../../components/ui/skeleton';
 
 type SearchState =
   | { status: 'idle' }
@@ -192,7 +196,7 @@ export function KnowledgeSearch() {
       <form className={styles.searchForm} onSubmit={submit} noValidate>
         <label className={styles.queryField}>
           <span>健身问题</span>
-          <input
+          <Input
             ref={inputRef}
             name="query"
             type="search"
@@ -208,34 +212,31 @@ export function KnowledgeSearch() {
             }}
           />
         </label>
-        <button className={styles.searchButton} type="submit">
+        <Button className={styles.searchButton} variant="primary" type="submit" disabled={state.status === 'loading'}>
           {state.status === 'loading' ? '正在检索…' : '检索知识'}
-        </button>
+        </Button>
         <div className={styles.filters}>
           <label>
             <span>主题</span>
-            <select value={topic} onChange={(event) => setTopic(event.target.value)}>
-              <option value="">全部主题</option>
+            <Select value={topic} onValueChange={setTopic}>
+              <SelectTrigger className={styles.filterSelect} aria-label="主题"><SelectValue placeholder="全部主题" /></SelectTrigger>
+              <SelectContent>
               {topicOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
               ))}
-            </select>
+              </SelectContent>
+            </Select>
           </label>
           <label>
             <span>动作</span>
-            <select
-              value={movement}
-              onChange={(event) => setMovement(event.target.value)}
-            >
-              <option value="">全部动作</option>
+            <Select value={movement} onValueChange={setMovement}>
+              <SelectTrigger className={styles.filterSelect} aria-label="动作"><SelectValue placeholder="全部动作" /></SelectTrigger>
+              <SelectContent>
               {movementOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
+                <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
               ))}
-            </select>
+              </SelectContent>
+            </Select>
           </label>
           <p>适用范围：健康成年新手</p>
         </div>
@@ -248,9 +249,10 @@ export function KnowledgeSearch() {
         </p>
         <div className={styles.suggestions} role="group" aria-label="示例问题">
           {suggestedQueries.map((suggestion) => (
-            <button
+            <Button
               key={suggestion}
               type="button"
+              variant="ghost"
               onClick={() => {
                 setQuery(suggestion);
                 setInputError('');
@@ -259,7 +261,7 @@ export function KnowledgeSearch() {
             >
               <span>{suggestion}</span>
               <span aria-hidden="true">↗</span>
-            </button>
+            </Button>
           ))}
         </div>
       </form>
@@ -270,7 +272,7 @@ export function KnowledgeSearch() {
       <div className={styles.resultRegion} aria-busy={state.status === 'loading'}>
         {state.status === 'loading' ? (
           <div className={styles.loadingState}>
-            <span className={styles.loadingLine} aria-hidden="true" />
+            <Skeleton className={styles.loadingLine} />
             <p>正在核对活动快照与证据关系…</p>
           </div>
         ) : null}

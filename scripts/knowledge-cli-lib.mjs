@@ -167,6 +167,7 @@ export function mergeCandidateBundles(bundles, appendedReviews = []) {
       ({ evidenceRelations }) => evidenceRelations,
     ),
     actionDemos: bundles.flatMap(({ actionDemos }) => actionDemos),
+    creatorSupplements: bundles.flatMap(({ creatorSupplements = [] }) => creatorSupplements),
     reviews: [
       ...bundles.flatMap(({ reviews }) => reviews),
       ...appendedReviews,

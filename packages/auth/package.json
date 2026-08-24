@@ -1,0 +1,30 @@
+{
+  "name": "@wild-force/auth",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./policy": "./src/policy.ts",
+    "./repository": "./src/repository.ts",
+    "./service": "./src/service.ts",
+    "./quota-repository": "./src/quota-repository.ts",
+    "./postgres-quota-repository": "./src/postgres-quota-repository.ts",
+    "./quota-service": "./src/quota-service.ts",
+    "./trusted-context": "./src/trusted-context.ts",
+    "./chat-quota-boundary": "./src/chat-quota-boundary.ts",
+    "./chat-auth-quota": "./src/chat-auth-quota.ts",
+    "./better-auth-adapter": "./src/better-auth-adapter.ts",
+    "./better-auth-context": "./src/better-auth-context.ts",
+    "./drizzle-adapter": "./src/drizzle-adapter.ts"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "vitest": "4.1.10"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "better-auth": "1.6.25"
+  }
+}

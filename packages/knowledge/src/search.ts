@@ -32,6 +32,21 @@ const MEDICAL_BOUNDARY_MESSAGE =
 const INSUFFICIENT_EVIDENCE_MESSAGE =
   '当前已发布并审核的知识不足以可靠回答这个问题。';
 
+// The request contract uses a stable machine key while the curated corpus
+// keeps the reviewed population scope in Chinese. Keep this translation at
+// the retrieval boundary so stored evidence remains readable and auditable.
+const POPULATION_ALIASES: Record<string, readonly string[]> = {
+  'healthy adult beginners': [
+    'healthy adult beginners',
+    '健康成年力量训练新手',
+    '健康成年人',
+    '希望减脂的健康成年人',
+    '进行规律阻力训练的健康成年人',
+    '进行规律训练的健康成年人',
+    '健康成年训练者',
+  ],
+};
+
 export type KnowledgeSearchInput = Omit<KnowledgeSearchRequest, 'limit'> & {
   limit?: number;
 };
@@ -60,6 +75,33 @@ function queryTerms(normalizedQuery: string) {
   return uniqueSorted(normalizedQuery.split(' ').filter(Boolean));
 }
 
+function queryMatchTerms(normalizedQuery: string, terms: string[]) {
+  const chunks = normalizedQuery.match(/[\u3400-\u9fff]+/g) ?? [];
+  const ngrams: string[] = [];
+  for (const chunk of chunks) {
+    for (const size of [2, 3]) {
+      if (chunk.length < size) continue;
+      for (let index = 0; index <= chunk.length - size; index += 1) {
+        ngrams.push(chunk.slice(index, index + size));
+      }
+    }
+  }
+  return uniqueSorted([...terms, ...ngrams]);
+}
+
+function longChineseMatchBonus(
+  claim: KnowledgeClaim,
+  normalizedQuery: string,
+  terms: string[],
+) {
+  if ([...normalizedQuery].length <= 8) return 0;
+  const fields = [...claim.searchKeywords, ...claim.synonyms];
+  const matchedTerms = queryMatchTerms(normalizedQuery, terms).filter((term) =>
+    fields.some((field) => fieldMatches(field, term, [term])),
+  );
+  return Math.min(matchedTerms.length, 8);
+}
+
 function fieldMatches(
   field: string,
   normalizedQuery: string,
@@ -81,10 +123,30 @@ function fieldMatches(
 
 function matchesPopulation(claim: KnowledgeClaim, population: string) {
   const normalizedPopulation = normalizeKnowledgeText(population);
+  const acceptedPopulations = POPULATION_ALIASES[normalizedPopulation] ?? [
+    normalizedPopulation,
+  ];
   return claim.population.some(
     (candidate) =>
-      normalizeKnowledgeText(candidate) === normalizedPopulation,
+      acceptedPopulations.includes(normalizeKnowledgeText(candidate)),
   );
+}
+
+export function claimMatchesKnowledgeFilters(
+  claim: KnowledgeClaim,
+  request: KnowledgeSearchRequest,
+) {
+  if (request.topic && claim.topic !== request.topic) return false;
+  if (
+    request.movement &&
+    !claim.relatedMovementIds.includes(request.movement)
+  ) {
+    return false;
+  }
+  if (request.population && !matchesPopulation(claim, request.population)) {
+    return false;
+  }
+  return true;
 }
 
 function scoreClaim(
@@ -93,16 +155,7 @@ function scoreClaim(
   normalizedQuery: string,
   terms: string[],
 ) {
-  if (request.topic && claim.topic !== request.topic) return null;
-  if (
-    request.movement &&
-    !claim.relatedMovementIds.includes(request.movement)
-  ) {
-    return null;
-  }
-  if (request.population && !matchesPopulation(claim, request.population)) {
-    return null;
-  }
+  if (!claimMatchesKnowledgeFilters(claim, request)) return null;
 
   let score = 0;
   if (
@@ -125,6 +178,7 @@ function scoreClaim(
   ) {
     score += 30;
   }
+  score += longChineseMatchBonus(claim, normalizedQuery, terms);
   if (request.topic) score += 25;
   if (request.movement) score += 25;
   if (request.population && score > 0) score += 15;
@@ -140,7 +194,7 @@ function relationOrder(left: EvidenceRelation, right: EvidenceRelation) {
   );
 }
 
-type SearchIndexes = {
+export type SearchIndexes = {
   contentById: Map<string, KnowledgeSnapshot['contentItems'][number]>;
   sourceById: Map<string, KnowledgeSnapshot['sources'][number]>;
   relationsByClaimId: Map<string, EvidenceRelation[]>;
@@ -148,9 +202,10 @@ type SearchIndexes = {
     string,
     Map<string, KnowledgeSnapshot['actionDemos']>
   >;
+  creatorSupplementsByTopic: Map<string, NonNullable<KnowledgeSnapshot['creatorSupplements']>>;
 };
 
-function buildSearchIndexes(snapshot: KnowledgeSnapshot): SearchIndexes {
+export function buildSearchIndexes(snapshot: KnowledgeSnapshot): SearchIndexes {
   const relationsByClaimId = new Map<string, EvidenceRelation[]>();
   for (const relation of snapshot.evidenceRelations) {
     const relations = relationsByClaimId.get(relation.claimId) ?? [];
@@ -179,15 +234,26 @@ function buildSearchIndexes(snapshot: KnowledgeSnapshot): SearchIndexes {
     }
   }
 
+  const creatorSupplementsByTopic = new Map<string, NonNullable<KnowledgeSnapshot['creatorSupplements']>>();
+  for (const supplement of snapshot.creatorSupplements ?? []) {
+    for (const topic of supplement.topicIds) {
+      const supplements = creatorSupplementsByTopic.get(topic) ?? [];
+      supplements.push(supplement);
+      creatorSupplementsByTopic.set(topic, supplements);
+    }
+  }
+  for (const supplements of creatorSupplementsByTopic.values()) supplements.sort((left, right) => compareCodePoints(left.id, right.id));
+
   return {
     contentById: new Map(snapshot.contentItems.map((item) => [item.id, item])),
     sourceById: new Map(snapshot.sources.map((source) => [source.id, source])),
     relationsByClaimId,
     actionDemosByCreatorWorkId,
+    creatorSupplementsByTopic,
   };
 }
 
-function buildResult(
+export function buildSearchResult(
   indexes: SearchIndexes,
   claim: KnowledgeSnapshot['claims'][number],
   score: number,
@@ -219,8 +285,6 @@ function buildResult(
     creatorWorkIds.add(content.id);
     return [content];
   });
-  creatorViewpoints.sort((left, right) => compareCodePoints(left.id, right.id));
-
   const movementIds = movement ? [movement] : claim.relatedMovementIds;
   const actionDemoIds = new Set<string>();
   const actionDemos = [...creatorWorkIds]
@@ -238,6 +302,15 @@ function buildResult(
       });
     })
     .sort((left, right) => compareCodePoints(left.id, right.id));
+  const creatorSupplements = indexes.creatorSupplementsByTopic.get(claim.topic) ?? [];
+  for (const supplement of creatorSupplements) {
+    if (creatorWorkIds.has(supplement.creatorWorkId)) continue;
+    const content = indexes.contentById.get(supplement.creatorWorkId);
+    if (content?.origin.kind !== 'creator') continue;
+    creatorWorkIds.add(content.id);
+    creatorViewpoints.push(content);
+  }
+  creatorViewpoints.sort((left, right) => compareCodePoints(left.id, right.id));
 
   return {
     claim,
@@ -246,6 +319,7 @@ function buildResult(
     relations,
     creatorViewpoints,
     actionDemos,
+    creatorSupplements,
   };
 }
 
@@ -322,7 +396,7 @@ export function searchKnowledge(
 
   const indexes = buildSearchIndexes(snapshot);
   const results = scored.map(({ claim, score }) =>
-    buildResult(indexes, claim, score, request.movement),
+    buildSearchResult(indexes, claim, score, request.movement),
   );
   return knowledgeSearchResponseSchema.parse({
     outcome: 'matched',

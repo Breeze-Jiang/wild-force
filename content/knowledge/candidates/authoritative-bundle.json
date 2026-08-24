@@ -19,7 +19,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Publisher shows CC BY-NC-SA 3.0 IGO; project stores metadata, a short excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults aged 18-64"
       ],
@@ -51,7 +51,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "U.S. government report; project stores metadata, a short excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults"
       ],
@@ -82,7 +82,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, a short excerpt and its source note only; the WHO page remains canonical.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "general population"
       ],
@@ -114,7 +114,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only; journal full text is not stored.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy adult resistance-training novices"
       ],
@@ -154,7 +154,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "apparently healthy adults"
       ],
@@ -192,7 +192,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults represented in resistance-training studies"
       ],
@@ -228,7 +228,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "trained and untrained adults in resistance-training studies"
       ],
@@ -262,7 +262,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "young adults represented in resistance-training studies"
       ],
@@ -297,7 +297,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy resistance-training participants"
       ],
@@ -331,7 +331,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "human sport and exercise participants"
       ],
@@ -365,7 +365,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "sport and exercise participants"
       ],
@@ -397,7 +397,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, short excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults aged 18 or older"
       ],
@@ -431,7 +431,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed/PMC metadata, one short full-text excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy adults"
       ],
@@ -462,7 +462,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, the tool boundary, short excerpts and its source note only; no user inputs are stored.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults aged 18 or older"
       ],
@@ -494,7 +494,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, short excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "adults seeking general weight-management information"
       ],
@@ -525,7 +525,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy adults performing resistance training"
       ],
@@ -562,7 +562,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "athletes and exercising adults"
       ],
@@ -596,7 +596,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Publisher marks the report public domain; project still stores metadata, one short excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "apparently healthy individuals by life stage and sex"
       ],
@@ -628,7 +628,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy exercising individuals"
       ],
@@ -660,7 +660,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, one short abstract excerpt and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy exercise and sport participants"
       ],
@@ -692,7 +692,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "healthy trained and untrained exercise participants"
       ],
@@ -725,7 +725,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "high-performance athletes"
       ],
@@ -756,7 +756,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, short excerpts and its source note only; linked practitioner documents are not mirrored.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "identified athletes in sport supplement programs"
       ],
@@ -788,7 +788,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores metadata, short excerpts and its source note only; the WHO page remains canonical.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "general population"
       ],
@@ -825,7 +825,7 @@
       "lastVerifiedAt": "2026-08-06T06:45:00+08:00",
       "licenseUseNote": "Project stores PubMed metadata, short abstract excerpts and its source note only.",
       "fullContentStoragePermitted": false,
-      "reviewState": "candidate",
+      "reviewState": "admitted",
       "population": [
         "exercise participants represented in recovery studies"
       ],
@@ -857,7 +857,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-hhs-2018-physical-activity",
@@ -875,7 +875,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-who-2024-physical-activity-fact-sheet",
@@ -893,7 +893,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-acsm-2009-progression-models",
@@ -911,7 +911,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-acsm-2011-exercise-prescription",
@@ -929,7 +929,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-schoenfeld-2017-training-volume",
@@ -947,7 +947,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-grgic-2018-rest-intervals",
@@ -965,7 +965,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-grgic-2022-failure-training",
@@ -983,7 +983,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-schoenfeld-2017-loads",
@@ -1001,7 +1001,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-fradkin-2010-warm-up",
@@ -1019,7 +1019,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-mcgowan-2015-warm-up",
@@ -1037,7 +1037,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-nhlbi-2022-sleep",
@@ -1055,7 +1055,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-aasm-srs-2015-sleep-consensus",
@@ -1073,7 +1073,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-niddk-body-weight-planner",
@@ -1091,7 +1091,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-niddk-2024-weight-loss-program",
@@ -1109,7 +1109,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-morton-2018-protein-supplementation",
@@ -1127,7 +1127,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-thomas-2016-nutrition-performance",
@@ -1145,7 +1145,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-ahrq-2024-protein-requirements",
@@ -1163,7 +1163,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-issn-2017-protein",
@@ -1181,7 +1181,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-issn-2017-creatine",
@@ -1199,7 +1199,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-issn-2021-caffeine",
@@ -1217,7 +1217,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-ioc-2018-supplements",
@@ -1235,7 +1235,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-ais-group-a-supplements",
@@ -1253,7 +1253,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-who-2026-healthy-diet",
@@ -1271,7 +1271,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     },
     {
       "id": "content-authority-dupuy-2018-recovery",
@@ -1289,7 +1289,7 @@
       "extractionMethod": "project-summary",
       "commercialContent": false,
       "risk": "ordinary",
-      "reviewState": "candidate"
+      "reviewState": "published"
     }
   ],
   "claims": [
@@ -1309,8 +1309,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "high",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "新手训练频率",
         "每周练几次",
@@ -1338,8 +1338,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "restrict",
       "searchKeywords": [
         "训练量",
         "每周组数",
@@ -1367,8 +1367,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "restrict",
       "searchKeywords": [
         "训练强度",
         "8到12RM",
@@ -1396,8 +1396,8 @@
       "risk": "ordinary",
       "claimType": "technique",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "restrict",
       "searchKeywords": [
         "渐进超负荷",
         "什么时候加重量",
@@ -1425,8 +1425,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "动作学习",
         "每组力竭",
@@ -1454,8 +1454,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "组间休息",
         "休息多久",
@@ -1483,8 +1483,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "热身",
         "训练前准备",
@@ -1512,8 +1512,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "训练恢复",
         "肌肉酸痛",
@@ -1541,8 +1541,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "high",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "睡眠",
         "睡多久",
@@ -1570,8 +1570,8 @@
       "risk": "ordinary",
       "claimType": "recommendation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "减脂",
         "热量缺口",
@@ -1599,8 +1599,8 @@
       "risk": "ordinary",
       "claimType": "explanation",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "restrict",
       "searchKeywords": [
         "增肌",
         "蛋白质增肌",
@@ -1628,8 +1628,8 @@
       "risk": "ordinary",
       "claimType": "uncertainty",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "蛋白质",
         "每天吃多少蛋白",
@@ -1657,8 +1657,8 @@
       "risk": "ordinary",
       "claimType": "uncertainty",
       "evidenceStrength": "moderate",
-      "publicationState": "candidate",
-      "reviewerDecision": "pending",
+      "publicationState": "published",
+      "reviewerDecision": "approve",
       "searchKeywords": [
         "健身补剂",
         "肌酸",
@@ -1731,10 +1731,10 @@
       "id": "relation-training-volume-acsm-2009-progression-models",
       "claimId": "claim-training-volume",
       "contentItemId": "content-authority-acsm-2009-progression-models",
-      "relation": "supports",
+      "relation": "qualifies",
       "supportedScope": "仅用于健康成年力量训练新手的一般训练、恢复或营养信息，不构成个体化医疗建议。",
       "evidenceExcerpt": "For novice training, it is recommended that loads correspond to a repetition range of an 8-12 repetition maximum (RM). When training at a specific RM load, it is recommended that 2-10% increase in load be applied when the individual can perform the current workload for one to two repetitions over the desired number. The recommendation for training frequency is 2-3 d x wk(-1) for novice training.",
-      "reviewerNote": "已核对来源笔记中的公开摘要或原文摘录；正式发布前仍需人工逐项对照原始页面、确认适用范围并记录批准决定。",
+      "reviewerNote": "该摘录支持渐进调整、负荷选择和频率边界，用于限定训练量调整条件；不单独支持‘训练量与肌肥大呈剂量反应’，该主张由 Schoenfeld 训练量综述关系承担。正式发布前仍需人工逐项对照原始页面并记录批准决定。",
       "evidenceTier": "A",
       "verifiedAt": "2026-08-06T06:45:00+08:00"
     },

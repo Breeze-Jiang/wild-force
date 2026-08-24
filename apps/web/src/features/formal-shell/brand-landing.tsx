@@ -1,47 +1,78 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { Button } from '../../components/ui/button';
 import styles from './portal-shell.module.css';
+
+const SOURCE_LANDING_URL = '/source-landing';
 
 export function BrandLanding() {
   const router = useRouter();
-  const [leaving, setLeaving] = useState(false);
+  const frameRef = useRef<HTMLIFrameElement>(null);
 
-  function openPortal() {
-    if (leaving) return;
-    setLeaving(true);
+  useEffect(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
 
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      router.push('/login');
-      return;
+    let removeClickListener: (() => void) | undefined;
+    const attachTimer = window.setInterval(attachSourceNavigation, 250);
+
+    function attachSourceNavigation() {
+      if (!frame) return;
+      const document = frame.contentDocument;
+      if (!document) return;
+      removeClickListener?.();
+
+      for (const link of Array.from(document.querySelectorAll('a'))) {
+        const label = link.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        if (!/^(ENTER HERE|OPEN THE TRAIL)/i.test(label)) continue;
+        link.setAttribute('href', '/login');
+        link.setAttribute('target', '_top');
+      }
+
+      const onClick = (event: MouseEvent) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        const button = target.closest('button, a');
+        const label = button?.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+        if (!/^(ENTER HERE|OPEN THE TRAIL)/i.test(label)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        router.push('/login');
+      };
+
+      document.addEventListener('click', onClick, true);
+      removeClickListener = () => document.removeEventListener('click', onClick, true);
     }
 
-    window.setTimeout(() => router.push('/login'), 220);
-  }
+    frame.addEventListener('load', attachSourceNavigation);
+    return () => {
+      frame.removeEventListener('load', attachSourceNavigation);
+      removeClickListener?.();
+      window.clearInterval(attachTimer);
+    };
+  }, [router]);
 
   return (
-    <section
-      className={styles.landing}
-      aria-labelledby="landing-title"
-      data-leaving={leaving}
-    >
-      <p className={styles.eyebrow}>THE INNER FRONTIER / 内在边界</p>
-      <h1 id="landing-title">AWAKEN THE FORCE WITHIN</h1>
-      <p className={styles.copy}>
-        让证据穿过噪音。
-        <br />
-        和阿野一起，更清楚地训练。
-      </p>
-      <button
+    <section className={styles.landing} aria-label="野性力量落地页">
+      <iframe
+        ref={frameRef}
+        className={styles.sourceFrame}
+        src={SOURCE_LANDING_URL}
+        title="野性力量原始落地页"
+      />
+      <Button
         type="button"
-        className={styles.openButton}
-        onClick={openPortal}
-        disabled={leaving}
+        variant="ghost"
+        className={styles.sourceA11yOpen}
+        aria-label="OPEN"
+        onClick={() => router.push('/login')}
       >
-        OPEN <span aria-hidden="true">↗</span>
-      </button>
-      <p className={styles.foot}>WILD FORCE · EST. 2026</p>
+        OPEN
+      </Button>
+      <span className={styles.sourceA11yBrand}>WILD FORCE</span>
+      <h1 className={styles.sourceA11yTitle}>AWAKEN THE FORCE WITHIN</h1>
     </section>
   );
 }
